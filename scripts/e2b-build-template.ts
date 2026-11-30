@@ -13,7 +13,7 @@ const positiveInt = (name: string): number | undefined => {
   return n;
 };
 
-const baseName = process.env.E2B_TEMPLATE_NAME ?? "qm-base";
+const baseName = process.env.E2B_TEMPLATE_NAME ?? "cos-base";
 const cpuCount = positiveInt("E2B_TEMPLATE_CPUS");
 const memoryMB = positiveInt("E2B_TEMPLATE_MEMORY_MB");
 const resources = { ...(cpuCount ? { cpuCount } : {}), ...(memoryMB ? { memoryMB } : {}) };
