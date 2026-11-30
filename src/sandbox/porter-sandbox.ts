@@ -42,10 +42,10 @@ import type {
 
 const WORKSPACE_BASENAME = "workspace";
 const GUEST_PROBE_TIMEOUT_SEC = 10;
-const EGRESS_TAG = "qm-egress";
-const SCOPE_TAG = "qm-scope";
-const KIND_TAG = "qm-kind";
-const DEFAULT_PORTER_SANDBOX_IMAGE = "ghcr.io/porter-dev/qm-sandbox:latest";
+const EGRESS_TAG = "cos-egress";
+const SCOPE_TAG = "cos-scope";
+const KIND_TAG = "cos-kind";
+const DEFAULT_PORTER_SANDBOX_IMAGE = "ghcr.io/porter-dev/cos-sandbox:latest";
 
 interface BodyEntry {
   name: string;
@@ -79,7 +79,7 @@ const bodyName = (slug: string): string => `${slug}-${randomUUID().slice(0, 5)}`
 
 export function createPorterSandbox(opts: PorterSandboxOptions): Sandbox {
   const image = opts.image ?? DEFAULT_PORTER_SANDBOX_IMAGE;
-  const prefix = opts.namePrefix ?? "qm";
+  const prefix = opts.namePrefix ?? "cos";
   const homeDir = opts.homeDir ?? "/root";
   const ttlSec = opts.ttlSec ?? 28_800;
   const defaultTimeoutSec = opts.defaultTimeoutSec ?? 600;
