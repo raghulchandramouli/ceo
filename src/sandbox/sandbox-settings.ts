@@ -57,7 +57,7 @@ function awsSandboxEnv(env: NodeJS.ProcessEnv): AwsSandboxEnv {
   return {
     region: env.AWS_SANDBOX_REGION ?? env.AWS_REGION ?? env.AWS_DEFAULT_REGION ?? "us-west-2",
     ...(env.AWS_SANDBOX_PROFILE ? { profile: env.AWS_SANDBOX_PROFILE } : {}),
-    imageIdentifier: env.AWS_SANDBOX_IMAGE ?? "qm-microvm-sandbox",
+    imageIdentifier: env.AWS_SANDBOX_IMAGE ?? "cos-microvm-sandbox",
     ...(env.AWS_SANDBOX_IMAGE_VERSION ? { imageVersion: env.AWS_SANDBOX_IMAGE_VERSION } : {}),
     ...(env.AWS_SANDBOX_EXEC_ROLE_ARN ? { executionRoleArn: env.AWS_SANDBOX_EXEC_ROLE_ARN } : {}),
     ...(ingress ? { ingressConnectorArns: ingress } : {}),
@@ -89,7 +89,7 @@ function localSandboxEnv(env: NodeJS.ProcessEnv): LocalSandboxEnv {
     ...(env.LOCAL_SANDBOX_IMAGE ? { image: env.LOCAL_SANDBOX_IMAGE } : {}),
     ...(env.LOCAL_SANDBOX_DOCKER_BIN ? { dockerBin: env.LOCAL_SANDBOX_DOCKER_BIN } : {}),
     ...optNum(env, "LOCAL_SANDBOX_CPUS", "cpus"),
-    ...(env.QM_CORE_CONTAINER ? { coreContainer: env.QM_CORE_CONTAINER } : {}),
+    ...(env.COS_CORE_CONTAINER ? { coreContainer: env.COS_CORE_CONTAINER } : {}),
     ...optNum(env, "SANDBOX_TIMEOUT_SEC", "defaultTimeoutSec"),
   };
 }
@@ -600,7 +600,7 @@ export function sandboxSettings(env: NodeJS.ProcessEnv): SandboxSettings {
   }
   if (sandboxBackend === "superserve" && !env.SUPERSERVE_TEMPLATE?.trim()) {
     throw new Error(
-      "SANDBOX_BACKEND=superserve requires SUPERSERVE_TEMPLATE, the ready qm-agent-<release> template that carries the agent toolchain.",
+      "SANDBOX_BACKEND=superserve requires SUPERSERVE_TEMPLATE, the ready cos-agent-<release> template that carries the agent toolchain.",
     );
   }
   return {
