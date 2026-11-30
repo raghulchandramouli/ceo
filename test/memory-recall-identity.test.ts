@@ -60,7 +60,7 @@ test("a full first-provider batch leaves room for a relevant hit from the next p
   assert.equal(hits[1]?.fact, "acme:4821 (2026-10-30; fact) The launch moved to Friday");
 });
 
-test("search shows a brain ref only for a provider QM can forget through", async () => {
+test("search shows a brain ref only for a provider COS can forget through", async () => {
   const fact = { id: "21", text: "Prefers aisle seats", date: "2026-10-30", kind: "fact" };
   const recipe = createMcpMemoryProvider({
     read: { client: structuredRecall(() => [fact]), tool: "memory_recall", timeoutMs: 1000 },
