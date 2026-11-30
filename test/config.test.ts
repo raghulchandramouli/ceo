@@ -13,7 +13,7 @@ import { boolEnv, numEnv } from "../src/util/env.ts";
 import { withoutTenant } from "../src/tenants/context.ts";
 import { enabledSandboxBackends } from "../src/sandbox/sandbox-settings.ts";
 
-const RENDER_IMAGE = `ghcr.io/yc-software/qm/sandbox-base:${"c".repeat(40)}@sha256:${"d".repeat(64)}`;
+const RENDER_IMAGE = `ghcr.io/yc-software/cos/sandbox-base:${"c".repeat(40)}@sha256:${"d".repeat(64)}`;
 
 const productionEnv = {
   NODE_ENV: "production",
@@ -23,7 +23,7 @@ const productionEnv = {
   PORTAL_IDENTITY_SECRET: "portal",
   CONNECTOR_SECRET_KEY: "connector-secret-0123456789abcdef",
   SANDBOX_BACKEND: "local",
-  DATABASE_URL: "postgres://qm@localhost/qm",
+  DATABASE_URL: "postgres://cos@localhost/cos",
   PUBLIC_PORT: "8000",
 } as const;
 
@@ -56,8 +56,8 @@ test("capability compression is explicitly enabled after verifier rollout", () =
 test("ORG_BRAND_* parses into a validated branding default", () => {
   assert.equal(loadConfig({}).brandingDefault, undefined);
   assert.deepEqual(
-    loadConfig({ ORG_BRAND_ACCENT: "#6366f1", ORG_BRAND_MARK: "Q", ORG_BRAND_SELF_LABEL: "qm" }).brandingDefault,
-    { accent: "#6366f1", mark: "Q", selfLabel: "qm" },
+    loadConfig({ ORG_BRAND_ACCENT: "#6366f1", ORG_BRAND_MARK: "Q", ORG_BRAND_SELF_LABEL: "cos" }).brandingDefault,
+    { accent: "#6366f1", mark: "Q", selfLabel: "cos" },
   );
   assert.equal(loadConfig({ ORG_BRAND_ACCENT: "#abcde" }).brandingDefault, undefined);
   assert.deepEqual(loadConfig({ ORG_BRAND_MARK: 'a"bc' }).brandingDefault, { mark: "ab" });
@@ -150,8 +150,8 @@ test("agent security posture defaults to auto and validates named modes", () => 
   }
 });
 
-test("QM_CORE_CONTAINER reaches the local sandbox settings", () => {
-  assert.equal(loadConfig({ QM_CORE_CONTAINER: "qm-acme-core" }).localSandbox.coreContainer, "qm-acme-core");
+test("COS_CORE_CONTAINER reaches the local sandbox settings", () => {
+  assert.equal(loadConfig({ COS_CORE_CONTAINER: "cos-acme-core" }).localSandbox.coreContainer, "cos-acme-core");
 });
 
 test("sharing posture defaults to isolated and accepts only isolated or open", () => {
@@ -315,9 +315,9 @@ for (const primary of ["render", "local"] as const) {
     };
     for (const database of [undefined, "", "  "])
       assert.throws(() => loadConfig({ ...env, DATABASE_URL: database }), /required core secrets: DATABASE_URL/);
-    const config = loadConfig({ ...env, DATABASE_URL: "postgres://qm@localhost/qm" });
+    const config = loadConfig({ ...env, DATABASE_URL: "postgres://cos@localhost/cos" });
     assert.ok(enabledSandboxBackends(config).includes("render"));
-    assert.equal(config.databaseUrl, "postgres://qm@localhost/qm");
+    assert.equal(config.databaseUrl, "postgres://cos@localhost/cos");
     assert.ok(enabledSandboxBackends(loadConfig({ ...env, NODE_ENV: "development" })).includes("render"));
   });
 
@@ -470,13 +470,13 @@ test("SANDBOX_BACKEND: unset defaults to local (dev only); the retired secondary
     /SUPERSERVE_TEMPLATE/,
   );
   assert.throws(
-    () => loadConfig({ SANDBOX_BACKEND: " superserve ", SUPERSERVE_TEMPLATE: "qm-agent-1.0.0" }),
+    () => loadConfig({ SANDBOX_BACKEND: " superserve ", SUPERSERVE_TEMPLATE: "cos-agent-1.0.0" }),
     /SUPERSERVE_API_KEY/,
   );
   assert.equal(
     loadConfig({
       SANDBOX_BACKEND: "superserve",
-      SUPERSERVE_TEMPLATE: "qm-agent-1.0.0",
+      SUPERSERVE_TEMPLATE: "cos-agent-1.0.0",
       SUPERSERVE_API_KEY: "ss_live_k",
       SUPERSERVE_CONFIG_GENERATION: "7",
     }).superserveSandbox.configGeneration,
@@ -487,7 +487,7 @@ test("SANDBOX_BACKEND: unset defaults to local (dev only); the retired secondary
     () =>
       loadConfig({
         SANDBOX_BACKEND: "superserve",
-        SUPERSERVE_TEMPLATE: "qm-agent-1.0.0",
+        SUPERSERVE_TEMPLATE: "cos-agent-1.0.0",
         SUPERSERVE_API_KEY: "ss_live_k",
         SUPERSERVE_CONFIG_GENERATION: "later",
       }),
@@ -496,7 +496,7 @@ test("SANDBOX_BACKEND: unset defaults to local (dev only); the retired secondary
   assert.equal(
     loadConfig({
       SANDBOX_BACKEND: "superserve",
-      SUPERSERVE_TEMPLATE: "qm-agent-1.0.0",
+      SUPERSERVE_TEMPLATE: "cos-agent-1.0.0",
       SUPERSERVE_API_KEY: "ss_live_k",
     }).sandboxBackend,
     "superserve",
@@ -505,7 +505,7 @@ test("SANDBOX_BACKEND: unset defaults to local (dev only); the retired secondary
     () =>
       loadConfig({
         SANDBOX_BACKEND: "superserve",
-        SUPERSERVE_TEMPLATE: "qm-agent-1.0.0",
+        SUPERSERVE_TEMPLATE: "cos-agent-1.0.0",
         SUPERSERVE_API_KEY: "ss_live_k",
       }),
     "a single-process dev instance needs no durable store",
@@ -529,13 +529,13 @@ test("SANDBOX_BACKEND: unset defaults to local (dev only); the retired secondary
     loadConfig({
       SANDBOX_BACKEND: "local",
       SANDBOX_SCOPE_BACKENDS: '{"channel":"superserve"}',
-      SUPERSERVE_TEMPLATE: "qm-agent-1.0.0",
+      SUPERSERVE_TEMPLATE: "cos-agent-1.0.0",
       SUPERSERVE_API_KEY: "ss_live_k",
     }),
   );
   assert.ok(
     enabledSandboxBackends(
-      loadConfig({ SANDBOX_BACKEND: "local", SUPERSERVE_API_KEY: "ss_live_k", SUPERSERVE_TEMPLATE: "qm-agent-1.0.0" }),
+      loadConfig({ SANDBOX_BACKEND: "local", SUPERSERVE_API_KEY: "ss_live_k", SUPERSERVE_TEMPLATE: "cos-agent-1.0.0" }),
     ).includes("superserve"),
   );
   assert.ok(
@@ -547,10 +547,10 @@ test("SANDBOX_BACKEND: unset defaults to local (dev only); the retired secondary
   assert.equal(
     loadConfig({
       SANDBOX_BACKEND: "superserve",
-      SUPERSERVE_TEMPLATE: " qm-agent-1.0.0 ",
+      SUPERSERVE_TEMPLATE: " cos-agent-1.0.0 ",
       SUPERSERVE_API_KEY: "ss_live_k",
     }).superserveSandbox?.template,
-    "qm-agent-1.0.0",
+    "cos-agent-1.0.0",
   );
 });
 
@@ -636,9 +636,9 @@ test("the deploy runner image falls back to the sandbox image", () => {
     PORTER_DEPLOY_CLUSTER_ID: "9",
     PORTER_DEPLOY_API_TOKEN: "tok",
     PORTER_DEPLOY_APPS_DOMAIN: "apps.example.com",
-    PORTER_SANDBOX_IMAGE: "localhost:5000/qm-sandbox:latest",
+    PORTER_SANDBOX_IMAGE: "localhost:5000/cos-sandbox:latest",
   });
-  assert.equal(config.porterDeploy.runnerImage, "localhost:5000/qm-sandbox:latest");
+  assert.equal(config.porterDeploy.runnerImage, "localhost:5000/cos-sandbox:latest");
 });
 
 test("DEPLOY_PROVIDER=porter refuses to boot without a cluster and tolerates a missing apps domain", () => {
@@ -775,9 +775,9 @@ test("DEPLOY_APPS_DOMAIN must be a bare DNS name, normalized to lowercase withou
 });
 
 test("the portal session secret doubles as the deploy-apps viewer secret when a login URL exists", () => {
-  const derived = loadConfig({ PORTAL_SESSION_SECRET: "shared", PUBLIC_WEB_URL: "https://qm.example.com" });
+  const derived = loadConfig({ PORTAL_SESSION_SECRET: "shared", PUBLIC_WEB_URL: "https://cos.example.com" });
   assert.equal(derived.deployAppsSessionSecret, "shared");
-  assert.equal(derived.deployAppsLoginUrl, "https://qm.example.com");
+  assert.equal(derived.deployAppsLoginUrl, "https://cos.example.com");
   const noUrl = loadConfig({ PORTAL_SESSION_SECRET: "shared" });
   assert.equal(
     noUrl.deployAppsSessionSecret,
@@ -787,7 +787,7 @@ test("the portal session secret doubles as the deploy-apps viewer secret when a 
   const explicit = loadConfig({
     PORTAL_SESSION_SECRET: "shared",
     DEPLOY_APPS_SESSION_SECRET: "own",
-    PUBLIC_WEB_URL: "https://qm.example.com",
+    PUBLIC_WEB_URL: "https://cos.example.com",
   });
   assert.equal(explicit.deployAppsSessionSecret, "own");
 });
@@ -795,15 +795,15 @@ test("the portal session secret doubles as the deploy-apps viewer secret when a 
 test("the deploy-apps sign-in address defaults to the public web URL", () => {
   const derived = loadConfig({
     DEPLOY_APPS_SESSION_SECRET: "s",
-    PUBLIC_WEB_URL: "https://qm.example.com/",
+    PUBLIC_WEB_URL: "https://cos.example.com/",
   });
-  assert.equal(derived.deployAppsLoginUrl, "https://qm.example.com");
+  assert.equal(derived.deployAppsLoginUrl, "https://cos.example.com");
   assert.equal(derived.deployAppsSessionSecret, "s");
   assert.equal(derived.deployAppsLoginPath, "/auth/login");
   assert.equal(
     loadConfig({
       DEPLOY_APPS_SESSION_SECRET: "s",
-      PUBLIC_WEB_URL: "https://qm.example.com",
+      PUBLIC_WEB_URL: "https://cos.example.com",
       DEPLOY_APPS_LOGIN_PATH: "/auth/trusted/login",
     }).deployAppsLoginPath,
     "/auth/trusted/login",
@@ -812,7 +812,7 @@ test("the deploy-apps sign-in address defaults to the public web URL", () => {
   const explicit = loadConfig({
     DEPLOY_APPS_SESSION_SECRET: "s",
     DEPLOY_APPS_LOGIN_URL: "https://portal.example.com/",
-    PUBLIC_WEB_URL: "https://qm.example.com",
+    PUBLIC_WEB_URL: "https://cos.example.com",
   });
   assert.equal(explicit.deployAppsLoginUrl, "https://portal.example.com");
   assert.throws(() => loadConfig({ DEPLOY_APPS_SESSION_SECRET: "s" }), /DEPLOY_APPS_LOGIN_URL or PUBLIC_WEB_URL/);
@@ -854,12 +854,12 @@ test("Smolmachines lifecycle, egress, and snapshot knobs are parsed into Config"
     SMOLMACHINES_TOKEN: "smk_test",
     SMOLMACHINES_AUTOSTOP_SEC: "900",
     EGRESS_PROXY_URL: "https://proxy.example.com",
-    SMOLMACHINES_SNAPSHOT_S3_BUCKET: "qm-home-snapshots",
+    SMOLMACHINES_SNAPSHOT_S3_BUCKET: "cos-home-snapshots",
     SMOLMACHINES_SNAPSHOT_INTERVAL_SEC: "300",
   });
   assert.equal(config.smolmachinesSandbox.autoStopSec, 900);
   assert.equal(config.smolmachinesSandbox.egressProxyUrl, "https://proxy.example.com");
-  assert.equal(config.smolmachinesSandbox.snapshotS3Bucket, "qm-home-snapshots");
+  assert.equal(config.smolmachinesSandbox.snapshotS3Bucket, "cos-home-snapshots");
   assert.equal(config.smolmachinesSandbox.snapshotIntervalSec, 300);
   const bare = loadConfig({ SMOLMACHINES_TOKEN: "smk_test" });
   assert.equal(bare.smolmachinesSandbox.autoStopSec, undefined);
@@ -899,12 +899,12 @@ test("legacy sandbox scope defaults are parsed for upgrade", () => {
 test("Fly shared application name is passed to the deployment provider", () => {
   const config = loadConfig({
     DEPLOY_PROVIDER: "fly",
-    FLY_DEPLOY_SHARED_APP_NAME: "qm-example-apps",
+    FLY_DEPLOY_SHARED_APP_NAME: "cos-example-apps",
     FLY_DEPLOY_WIREGUARD_PEERS: "[]",
     FLY_DEPLOY_API_TOKEN: "test-token",
     FLY_DEPLOY_DATA_VOLUME_SIZE_GB: "1",
   });
-  assert.equal(config.flyDeploy.sharedAppName, "qm-example-apps");
+  assert.equal(config.flyDeploy.sharedAppName, "cos-example-apps");
   assert.equal(config.flyDeploy.dataVolumeSizeGb, 1);
 });
 
@@ -945,7 +945,7 @@ test("the spend export token is optional, strong, trimmed and never shared with 
   assert.throws(() => loadConfig({ ...env, SPEND_EXPORT_TOKEN: `${env.SPEND_EXPORT_TOKEN}\n` }), /SPEND_EXPORT_TOKEN/);
   for (const name of [
     "CORE_SIGNING_SECRET",
-    "QM_SLACK_SERVICE_TOKEN",
+    "COS_SLACK_SERVICE_TOKEN",
     "DEPLOY_APPS_SESSION_SECRET",
     "SLACK_SIGNING_SECRET",
   ]) {
@@ -985,7 +985,7 @@ test("Render app publishing needs a complete source, project, and environment", 
     DEPLOY_PROVIDER: "render",
     RENDER_API_KEY: "rnd_key",
     RENDER_WORKSPACE_ID: "tea-test",
-    RENDER_DEPLOY_REPO: "https://github.com/acme/qm.git",
+    RENDER_DEPLOY_REPO: "https://github.com/acme/cos.git",
     RENDER_DEPLOY_BRANCH: "main",
     RENDER_MINIO_SERVICE_ID: "srv-minio",
     RENDER_PROJECT_ID: "prj-test",
@@ -993,7 +993,7 @@ test("Render app publishing needs a complete source, project, and environment", 
     GIT_SHA: "a".repeat(40),
   };
   const source = loadConfig(env).renderDeploy.source;
-  assert.deepEqual(source, { repo: "https://github.com/acme/qm", branch: "main", commit: "a".repeat(40) });
+  assert.deepEqual(source, { repo: "https://github.com/acme/cos", branch: "main", commit: "a".repeat(40) });
   assert.throws(
     () => loadConfig({ ...env, GIT_SHA: "main" }),
     /requires RENDER_DEPLOY_REPO, RENDER_DEPLOY_BRANCH, and GIT_SHA/,
