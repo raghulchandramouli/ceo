@@ -140,7 +140,7 @@ conversations under the persona.
 skills, crons, credentials, Slack channels, who has access, and history, each with its own
 add control for people whose role allows it:
 
-- **Skills**: "New skill" opens the skill editor homed in `persona:<id>`; "Ask QM" opens a
+- **Skills**: "New skill" opens the skill editor homed in `persona:<id>`; "Ask COS" opens a
   chat wearing the persona with a request started.
 - **Crons**: "New cron" opens a chat wearing the persona; a cron made there runs as it.
 - **Credentials** (owner): attach one of your own credentials or detach one.
@@ -158,7 +158,7 @@ add control for people whose role allows it:
 
 ## Forking
 
-Forking has one owner, the `persona-fork` skill; the page's Fork button asks QM to run it.
+Forking has one owner, the `persona-fork` skill; the page's Fork button asks COS to run it.
 It uses only these APIs: create a persona, copy instructions, icon and description, copy
 skills as snapshots, then offer to attach the forker's own credentials. Credentials and
 access are never copied.
