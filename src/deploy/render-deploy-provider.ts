@@ -12,8 +12,8 @@ import { createRenderAppNetwork } from "./render-app-network.ts";
 import { appEnv } from "./shared-deploy-provider.ts";
 
 const FAILED = new Set(["build_failed", "update_failed", "pre_deploy_failed", "canceled", "deactivated"]);
-const OWNER_MARKER = "QM_DEPLOYMENT_ID";
-const RENDER_APP_AUTH_HEADER = "x-qm-render-app-token";
+const OWNER_MARKER = "COS_DEPLOYMENT_ID";
+const RENDER_APP_AUTH_HEADER = "x-cos-render-app-token";
 const GATEWAY_TOKEN_TTL_MS = 30 * 60_000;
 const GATEWAY_TOKEN_STEP_MS = 10 * 60_000;
 const READINESS_PROBE_MS = 250;
@@ -84,7 +84,7 @@ export interface RenderDeployProviderOptions {
 export function createRenderDeployProvider(opts: RenderDeployProviderOptions): DeployProvider {
   const api = createRenderApi(opts);
   const fetchImpl = opts.fetchImpl ?? fetch;
-  const prefix = "qm-app";
+  const prefix = "cos-app";
   const region = opts.region ?? "oregon";
   const timeout = opts.deployTimeoutMs ?? 600_000;
   const poll = opts.pollIntervalMs ?? 2_000;
@@ -175,7 +175,7 @@ export function createRenderDeployProvider(opts: RenderDeployProviderOptions): D
   }
 
   async function probe(address: DeployEndpoint): Promise<Response> {
-    const response = await fetchImpl(`https://${address.host}:${address.port}/__qm_ready`, {
+    const response = await fetchImpl(`https://${address.host}:${address.port}/__cos_ready`, {
       headers: address.proxyHeaders,
       redirect: "manual",
       signal: AbortSignal.timeout(3_000),
@@ -280,7 +280,7 @@ export function createRenderDeployProvider(opts: RenderDeployProviderOptions): D
             probeFailure = error;
             return undefined;
           });
-          const ready = response?.status === 204 && response.headers.get("x-qm-render-app-ready") === readinessNonce;
+          const ready = response?.status === 204 && response.headers.get("x-cos-render-app-ready") === readinessNonce;
           if (ready && deploy.commit?.id !== runnerCommit) {
             await save({ ...record, pending: undefined });
             throw new Error("The Render app runner was built from a different Git commit");
@@ -375,7 +375,7 @@ export function createRenderDeployProvider(opts: RenderDeployProviderOptions): D
         dockerfilePath: "deploy/render-runner/Dockerfile",
         dockerCommand: "",
       },
-      healthCheckPath: "/__qm_ready",
+      healthCheckPath: "/__cos_ready",
     };
     const bootstrap = {
       ...runtime,
@@ -420,12 +420,12 @@ export function createRenderDeployProvider(opts: RenderDeployProviderOptions): D
     const readinessNonce = randomBytes(32).toString("base64url");
     const envVars = Object.entries({
       PORT: "8080",
-      QM_RENDER_APP_TOKEN: record.token,
+      COS_RENDER_APP_TOKEN: record.token,
       [OWNER_MARKER]: publishedApp.id,
     }).map(([key, value]) => ({ key, value }));
     const secretFiles = [
       {
-        name: "qm-render-artifact.json",
+        name: "cos-render-artifact.json",
         content: JSON.stringify({
           ...artifact,
           readinessNonce,
