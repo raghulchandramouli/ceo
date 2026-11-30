@@ -105,7 +105,7 @@ test("forwarded app hosts fail closed before core routes when gateway configurat
     try {
       const result = await httpGet((server.address() as AddressInfo).port, "/healthz", {
         Host: "app.other.example.com",
-        "x-qm-app-host": "1",
+        "x-cos-app-host": "1",
       });
       assert.equal(result.status, "deployGateSecret" in config ? 404 : 503);
     } finally {
@@ -468,7 +468,7 @@ test("org-wide app access admits only signed-in org members", async () => {
     assert.equal((await visit("carol@example.com")).status, 403, "someone who left the org is not the org");
     await app.shareApp(d.id, scopeId("org", "acme"), null, { createdBy: "alice@example.com" });
     assert.equal((await visit("bob@example.com")).status, 403, "back to restricted closes it");
-    const hostTenant = `SELECT qm_tenant_for_app_host($1)::text AS tenant`;
+    const hostTenant = `SELECT cos_tenant_for_app_host($1)::text AS tenant`;
     assert.deepEqual(await owner.q(hostTenant, ["orgsite-teamsite"]), [{ tenant: TEST_TENANT }]);
     assert.deepEqual(await owner.q(hostTenant, ["teamsite"]), [{ tenant: TEST_TENANT }]);
     await owner.q(`UPDATE tenants SET settings = settings - 'handle' WHERE id = $1`, [TEST_TENANT]);
