@@ -37,7 +37,7 @@ async function seed(built: ReturnType<typeof start>["built"]) {
       container: "C1",
       ts: "101.000100",
       authorId: "UBOT",
-      authorName: "qm",
+      authorName: "cos",
       text: "on it — here is the plan",
       self: true,
       createdAt: 2000,
