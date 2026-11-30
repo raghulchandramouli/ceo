@@ -11,9 +11,9 @@ import { testMigratedDatabaseUrl, createTestMapTables } from "./support/test-dat
 import { appUrl, ownerUrl } from "./support/test-tenant.ts";
 
 const UNTENANTED: Record<string, string> = {
-  qm_schema_migrations: "records which migrations the whole database has applied",
+  cos_schema_migrations: "records which migrations the whole database has applied",
   tenants: "is the tenant registry, keyed by the tenant id itself and read through its own policy",
-  qm_settings: "holds install-level settings the process reads, no tenant data",
+  cos_settings: "holds install-level settings the process reads, no tenant data",
   source_auth_replay: "holds random replay nonces for signed internal calls",
   instance_heartbeats: "records the liveness of core processes",
   auth_broker_sessions: "holds identity-provider sign-in sessions, which exist before a tenant is chosen",
