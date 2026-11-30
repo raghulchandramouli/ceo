@@ -40,6 +40,6 @@ test("codex subscription requests reach chatgpt.com with the bare model id on bo
     assert.ok(request, `${method} must reach the provider request: ${response.errorMessage ?? "no error"}`);
     assert.match(request.url, /^https:\/\/chatgpt\.com\/backend-api\//);
     assert.equal(request.body.model, "gpt-5.6-sol", `${method} must send the provider's own model id`);
-    assert.equal(response.model, "codex/gpt-5.6-sol", `${method} keeps QM's namespaced id on the assistant message`);
+    assert.equal(response.model, "codex/gpt-5.6-sol", `${method} keeps COS's namespaced id on the assistant message`);
   }
 });
