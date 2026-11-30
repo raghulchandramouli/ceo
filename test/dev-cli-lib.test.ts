@@ -40,7 +40,7 @@ import { buildChildSpecs, type SpecInputs } from "../scripts/dev/supervisor/spec
 import type { LeaseInfo } from "../scripts/dev/lib/types.ts";
 
 function tmpStore(): string {
-  const store = mkdtempSync(join(tmpdir(), "qm-dev-test-"));
+  const store = mkdtempSync(join(tmpdir(), "cos-dev-test-"));
   ensureStore(store);
   return store;
 }
@@ -149,7 +149,7 @@ test("status and doctor report invalid configured slots and continue", () => {
   try {
     addSlot(store, 1);
     addSlot(store, 999999);
-    const env = { ...process.env, QM_POOL_STORE: store, DEV_INSTANCE_BASE_PORT: "8080" };
+    const env = { ...process.env, COS_POOL_STORE: store, DEV_INSTANCE_BASE_PORT: "8080" };
     const status = spawnSync(process.execPath, ["scripts/dev/cli.ts", "status", "--json"], { encoding: "utf8", env });
     assert.equal(status.status, 0, status.stderr);
     const rows = JSON.parse(status.stdout);
@@ -229,7 +229,7 @@ test("meta round-trips and lease staleness follows pids + heartbeat", () => {
   const store = tmpStore();
   claimSlotLock("pool1", store);
   const lock = lockDir("pool1", store);
-  const worktree = mkdtempSync(join(tmpdir(), "qm-wt-"));
+  const worktree = mkdtempSync(join(tmpdir(), "cos-wt-"));
   writeMeta(lock, { slot: "pool1", worktree, booting: "1", owner_pid: String(process.pid) });
   assert.equal(readMeta(lock).worktree, worktree);
 
@@ -257,7 +257,7 @@ test("reclaim never touches a lease with a fresh heartbeat and live supervisor",
   const store = tmpStore();
   claimSlotLock("pool1", store);
   const lock = lockDir("pool1", store);
-  const worktree = mkdtempSync(join(tmpdir(), "qm-wt-"));
+  const worktree = mkdtempSync(join(tmpdir(), "cos-wt-"));
   const oldEpoch = Math.floor(Date.now() / 1000) - 3 * 86_400;
   writeMeta(lock, { slot: "pool1", worktree, created_epoch: String(oldEpoch) });
   writeHeartbeat(lock, "live");
@@ -271,7 +271,7 @@ test("reclaim never touches a booting lease whose owner is alive, even from a pr
   const store = tmpStore();
   claimSlotLock("pool1", store);
   const lock = lockDir("pool1", store);
-  const worktree = mkdtempSync(join(tmpdir(), "qm-wt-"));
+  const worktree = mkdtempSync(join(tmpdir(), "cos-wt-"));
   const oldEpoch = Math.floor(Date.now() / 1000) - 3 * 86_400;
   writeMeta(lock, {
     slot: "pool1",
@@ -291,7 +291,7 @@ test("legacy lease (no heartbeat) keeps the not-today age reclaim rule", () => {
   const store = tmpStore();
   claimSlotLock("pool1", store);
   const lock = lockDir("pool1", store);
-  const worktree = mkdtempSync(join(tmpdir(), "qm-wt-"));
+  const worktree = mkdtempSync(join(tmpdir(), "cos-wt-"));
   const oldEpoch = Math.floor(Date.now() / 1000) - 3 * 86_400;
   writeMeta(lock, { slot: "pool1", worktree, created_epoch: String(oldEpoch) });
   const lease = listLeases(store)[0] as LeaseInfo;
@@ -301,7 +301,7 @@ test("legacy lease (no heartbeat) keeps the not-today age reclaim rule", () => {
 });
 
 test("env assembly precedence: caller > login shell > dev.env > worktree .env", async () => {
-  const worktree = mkdtempSync(join(tmpdir(), "qm-wt-"));
+  const worktree = mkdtempSync(join(tmpdir(), "cos-wt-"));
   mkdirSync(join(worktree, ".git"));
   writeFileSync(
     join(worktree, ".env"),
@@ -309,8 +309,8 @@ test("env assembly precedence: caller > login shell > dev.env > worktree .env", 
   );
   const liveEnv = join(worktree, "dev.env");
   writeFileSync(liveEnv, "ANTHROPIC_API_KEY=from-liveenv\nLIVE_ONLY=live\n");
-  const prevLive = process.env.QM_DEV_ENV;
-  process.env.QM_DEV_ENV = liveEnv;
+  const prevLive = process.env.COS_DEV_ENV;
+  process.env.COS_DEV_ENV = liveEnv;
   const noise: string[] = [];
   const log = (m: string) => noise.push(m);
 
@@ -371,8 +371,8 @@ test("env assembly precedence: caller > login shell > dev.env > worktree .env", 
     probeLoginShell: async () => "",
   });
   assert.equal(openaiOnly.env.MODEL_PROVIDER, "openai");
-  if (prevLive === undefined) delete process.env.QM_DEV_ENV;
-  else process.env.QM_DEV_ENV = prevLive;
+  if (prevLive === undefined) delete process.env.COS_DEV_ENV;
+  else process.env.COS_DEV_ENV = prevLive;
   rmSync(worktree, { recursive: true, force: true });
 });
 
@@ -419,7 +419,7 @@ test("supervised children share the selected dev org", () => {
     watch: false,
     webUiBasePath: "/",
     slack: { botToken: "xoxb-test", appToken: "xapp-test" },
-    databaseUrl: "postgres://localhost/qm",
+    databaseUrl: "postgres://localhost/cos",
     adminGrantsSeed: "",
     coreSigningSecret: "",
     portalSessionSecret: "secret",
@@ -443,7 +443,7 @@ test("child specs disable environment Slack tokens when no Slack tokens are supp
     baseEnv: { SLACK_BOT_TOKEN: "inherited-bot", SLACK_APP_TOKEN: "inherited-app" },
     watch: false,
     webUiBasePath: "/",
-    databaseUrl: "postgres://localhost/qm",
+    databaseUrl: "postgres://localhost/cos",
     adminGrantsSeed: "",
     coreSigningSecret: "",
     portalSessionSecret: "secret",
@@ -492,7 +492,7 @@ test("dev errors preserve messages without calling custom object stringifiers", 
 });
 
 test("Slack-only dependency preparation needs no web installation or build", async () => {
-  const worktree = mkdtempSync(join(tmpdir(), "qm-dev-deps-"));
+  const worktree = mkdtempSync(join(tmpdir(), "cos-dev-deps-"));
   try {
     mkdirSync(join(worktree, "node_modules/emoji-datasource"), { recursive: true });
     await ensureDeps(worktree, { web: false, webUiBasePath: "/" }, () => {
@@ -517,7 +517,7 @@ test("dev CLI rejects invalid or conflicting surface selection before startup", 
 });
 
 test("spawnCommand routes Windows batch shims through cmd.exe with quoted arguments", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm dev shim "));
+  const dir = mkdtempSync(join(tmpdir(), "cos dev shim "));
   try {
     const shim = join(dir, "npm.cmd");
     writeFileSync(shim, "");
