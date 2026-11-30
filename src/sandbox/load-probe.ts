@@ -12,7 +12,7 @@ export interface LoadSample {
   diskTotalGb: number;
 }
 
-const MARKER = "__QM_LOAD__";
+const MARKER = "__COS_LOAD__";
 
 const PROBE = [
   `io=$(awk '/^full/{split($3,a,"=");print a[2];exit}' /proc/pressure/io 2>/dev/null)`,
@@ -22,13 +22,13 @@ const PROBE = [
   `ina=$(awk '/^(total_)?inactive_file /{print $2;exit}' /sys/fs/cgroup/memory.stat /sys/fs/cgroup/memory/memory.stat 2>/dev/null)`,
   `mem=$(awk -v l="$lim" -v c="$cur" -v i="\${ina:-0}" '/^MemTotal:/{t=$2}/^MemAvailable:/{a=$2}END{if(!t)exit;u=(t-a)*1024;t*=1024;if(l~/^[0-9]+$/&&l<t&&c~/^[0-9]+$/){t=l;u=c-i}print int(u/1048576), int(t/1048576)}' /proc/meminfo 2>/dev/null)`,
   `dsk=$(df -Pk . 2>/dev/null | awk 'NR==2{print $3, $2}')`,
-  `printf '\\n${MARKER} %s %s %s %s %s %s\\n' "\${io:--}" "\${ld:--}" "\${mem:-- -}" "\${dsk:-- -}" "\${__qm_t0:--}" "\${__qm_t1:--}"`,
+  `printf '\\n${MARKER} %s %s %s %s %s %s\\n' "\${io:--}" "\${ld:--}" "\${mem:-- -}" "\${dsk:-- -}" "\${__cos_t0:--}" "\${__cos_t1:--}"`,
 ].join("\n");
 
-const UPTIME = (name: string): string => `{ read ${name} __qm_idle < /proc/uptime; } 2>/dev/null || ${name}=-`;
+const UPTIME = (name: string): string => `{ read ${name} __cos_idle < /proc/uptime; } 2>/dev/null || ${name}=-`;
 
 export const withLoadProbe = (command: string): string =>
-  `${UPTIME("__qm_t0")}\n(eval ${shq(command)})\n__qm_rc=$?\n${UPTIME("__qm_t1")}\n(set +eu\n${PROBE}\n) 2>/dev/null\n(exit $__qm_rc)`;
+  `${UPTIME("__cos_t0")}\n(eval ${shq(command)})\n__cos_rc=$?\n${UPTIME("__cos_t1")}\n(set +eu\n${PROBE}\n) 2>/dev/null\n(exit $__cos_rc)`;
 
 const num = (raw: string | undefined): number | null => {
   if (raw === undefined || raw === "-") return null;
