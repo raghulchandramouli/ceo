@@ -21,7 +21,7 @@ const B = randomUUID();
 
 before(() => bindBootTenant(async () => undefined));
 
-const hydrated = (writes: Array<{ path: string }>): boolean => writes.some((w) => w.path.startsWith("/tmp/qm-data-"));
+const hydrated = (writes: Array<{ path: string }>): boolean => writes.some((w) => w.path.startsWith("/tmp/cos-data-"));
 
 test("app data on a shared host: each tenant reads only its own snapshot, never a shared key", async () => {
   const { s3 } = fakeS3(
@@ -45,7 +45,7 @@ test("app data on a shared host: each tenant reads only its own snapshot, never 
 test("app data on a shared host: snapshots land under the tenant's own key", async () => {
   const { api, vms } = fakeApi();
   const { fetchImpl } = fakeDaemon({
-    readB64: (p) => (p.startsWith("/tmp/qm-data-") ? Buffer.from(`${boundTenant()}`).toString("base64") : ""),
+    readB64: (p) => (p.startsWith("/tmp/cos-data-") ? Buffer.from(`${boundTenant()}`).toString("base64") : ""),
   });
   const { s3, objects } = fakeS3();
   const store = tenantMap<StoredDeployBody>();
