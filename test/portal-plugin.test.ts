@@ -21,9 +21,9 @@ test("portal signs /d/ ingress with the principal as the canonical tail (core-ve
 });
 
 test("portal proxy omits empty URL ports so http.request uses protocol defaults", () => {
-  assert.equal(requestPort(new URL("http://qm-web-ui.flycast")), undefined);
-  assert.equal(requestPort(new URL("https://qm-web-ui.flycast")), undefined);
-  assert.equal(requestPort(new URL("http://qm-web-ui.flycast:8080")), "8080");
+  assert.equal(requestPort(new URL("http://cos-web-ui.flycast")), undefined);
+  assert.equal(requestPort(new URL("https://cos-web-ui.flycast")), undefined);
+  assert.equal(requestPort(new URL("http://cos-web-ui.flycast:8080")), "8080");
 });
 
 test("parseAdminGrants: unset keeps the seeded defaults (returns undefined)", () => {
