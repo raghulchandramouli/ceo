@@ -83,7 +83,7 @@ test("a Slack channel transcript groups a speaker's run, shows who posted, and r
     },
     items: [
       said("UserMessage", 1, "deploys broke", { name: "Pete", overheard: true }),
-      said("UserMessage", 2, "@qm DM me", { name: "T", speakerId: "tester" }),
+      said("UserMessage", 2, "@cos DM me", { name: "T", speakerId: "tester" }),
       item("ToolCall", { seq: 3, turnId: "t", callId: "c", tool: "slack", body: { action: "reach" } }),
       item("ToolResult", { seq: 4, turnId: "t", callId: "c", tool: "slack", body: { ok: true } }),
       said("SteeringMessage", 5, "thanks!", { name: "T", speakerId: "tester" }),
@@ -99,7 +99,7 @@ test("a Slack channel transcript groups a speaker's run, shows who posted, and r
         const at = (seq: number, kind: Parameters<typeof item>[0], tool: string, body: Record<string, unknown>) =>
           item(kind, { seq, createdAt: seq * 1000, turnId, callId: `${turnId}${seq - (seq % 2)}`, tool, body });
         const run = [
-          item("UserMessage", { seq: 9 + n * 10, turnId, text: "@qm go", body: { name: "T", speakerId: "tester" } }),
+          item("UserMessage", { seq: 9 + n * 10, turnId, text: "@cos go", body: { name: "T", speakerId: "tester" } }),
         ];
         if (n)
           return [
@@ -125,19 +125,19 @@ test("a Slack channel transcript groups a speaker's run, shows who posted, and r
     assert.deepEqual(
       rows.map((row) => [
         Boolean(row.querySelector(":scope > .speaker-label")),
-        row.querySelector<HTMLElement & { content?: string }>(".slack-wire-text > qm-markdown")?.content,
+        row.querySelector<HTMLElement & { content?: string }>(".slack-wire-text > cos-markdown")?.content,
         row.querySelector(":scope > .speaker-label > .brand-mark > img")?.getAttribute("src"),
         row.classList.contains("continued-row"),
       ]),
       [
         [true, "deploys broke", undefined, false],
-        [true, "@qm DM me", undefined, false],
+        [true, "@cos DM me", undefined, false],
         [false, "thanks\\!", undefined, true],
         [true, undefined, "https://avatars.slack-edge.com/app_72.png", false],
         [true, undefined, "https://x/ada.png", false],
-        [true, "@qm go", undefined, false],
+        [true, "@cos go", undefined, false],
         [true, undefined, "https://avatars.slack-edge.com/app_72.png", false],
-        [true, "@qm go", undefined, false],
+        [true, "@cos go", undefined, false],
       ],
     );
     assert.equal(rows[4]!.querySelector(".slack-reaction")!.textContent!.replaceAll(/\s/g, ""), "👀1");
