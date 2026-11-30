@@ -38,7 +38,7 @@ function normalizeEmail(raw: string): string {
 }
 
 function clientIpOf(req: IncomingMessage): string {
-  const forwarded = req.headers["x-qm-client-ip"];
+  const forwarded = req.headers["x-cos-client-ip"];
   const declared = typeof forwarded === "string" ? forwarded.trim() : "";
   return declared || req.socket.remoteAddress || "unknown";
 }
@@ -208,15 +208,15 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
 
   const cookieSignature = (token: string): string =>
     createHmac("sha256", cfg.tokenSecret)
-      .update(`qm-auth.browser.v1\n${cfg.issuer}\n${cfg.clientId}\n${token}`)
+      .update(`cos-auth.browser.v1\n${cfg.issuer}\n${cfg.clientId}\n${token}`)
       .digest("base64url");
 
   const rememberedToken = (req: IncomingMessage): string | undefined => {
     const values = (req.headers.cookie ?? "")
       .split(";")
       .map((part) => part.trim())
-      .filter((part) => part.startsWith("qm_idp_session="));
-    const value = values.length === 1 ? values[0]!.slice("qm_idp_session=".length) : "";
+      .filter((part) => part.startsWith("cos_idp_session="));
+    const value = values.length === 1 ? values[0]!.slice("cos_idp_session=".length) : "";
     const [token, signature] = value.split(".");
     return /^[A-Za-z0-9_-]{43}\.[A-Za-z0-9_-]{43}$/.test(value) &&
       token &&
@@ -227,7 +227,7 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
   };
 
   const sessionCookie = (token: string, session: RememberedSession): string =>
-    `qm_idp_session=${token}.${cookieSignature(token)}; HttpOnly; Secure; SameSite=Lax; Path=${cfg.publicPath || "/"}; Max-Age=${Math.max(0, Math.floor((session.expiresAtMs - now()) / 1000))}`;
+    `cos_idp_session=${token}.${cookieSignature(token)}; HttpOnly; Secure; SameSite=Lax; Path=${cfg.publicPath || "/"}; Max-Age=${Math.max(0, Math.floor((session.expiresAtMs - now()) / 1000))}`;
 
   async function issueCode(
     res: ServerResponse,
@@ -504,7 +504,7 @@ export function createAuthHandler(deps: AuthDeps): (req: IncomingMessage, res: S
     const idOk = credentials !== null && safeEqual(credentials.id, cfg.clientId);
     const secretOk = credentials !== null && safeEqual(credentials.secret, cfg.clientSecret);
     if (!idOk || !secretOk) {
-      res.writeHead(401, noStore({ "content-type": "application/json", "www-authenticate": `Basic realm="qm-auth"` }));
+      res.writeHead(401, noStore({ "content-type": "application/json", "www-authenticate": `Basic realm="cos-auth"` }));
       return void res.end(JSON.stringify({ error: "invalid_client" }));
     }
     let raw: string;
