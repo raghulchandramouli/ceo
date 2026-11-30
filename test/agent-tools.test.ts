@@ -747,7 +747,7 @@ test("a result over the inline cap keeps its head and tail and parks the full te
   const pool = createPgPool(url);
   const session = await store.getOrCreateByThread("web:park", "dm", scopeId("personal", "U1"));
   const writer = { sessionId: session.id };
-  await pool.q("INSERT INTO qm_settings(key, value) VALUES ('tool_result_inline_tokens', '100')");
+  await pool.q("INSERT INTO cos_settings(key, value) VALUES ('tool_result_inline_tokens', '100')");
   const clock = { at: Date.now() };
   const bytes = createMemoryDurableByteStore();
   const outputs = createPostgresToolOutputStore({ pool, bytesFor: () => bytes, now: () => clock.at });
@@ -786,7 +786,7 @@ test("a result over the inline cap keeps its head and tail and parks the full te
   assert.equal(parked.text.length, output.chars);
   assert.ok(parked.text.includes("line 1999"));
 
-  await pool.q("UPDATE qm_settings SET value = '0' WHERE key = 'tool_result_inline_tokens'");
+  await pool.q("UPDATE cos_settings SET value = '0' WHERE key = 'tool_result_inline_tokens'");
   clock.at += 60_000;
   emitted.length = 0;
   ref.emit = sink(emitted);
@@ -803,7 +803,7 @@ test("a quarantined result over the inline cap never stores the withheld text", 
   await createPostgresSessionStore(url).getOrCreateByThread("web:quarantine-park", "dm", scopeId("personal", "U1"));
   const pool = createPgPool(url);
   await pool.q(
-    "INSERT INTO qm_settings(key, value) VALUES ('tool_result_inline_tokens', '100') ON CONFLICT (key) DO UPDATE SET value = '100'",
+    "INSERT INTO cos_settings(key, value) VALUES ('tool_result_inline_tokens', '100') ON CONFLICT (key) DO UPDATE SET value = '100'",
   );
   const bytes = createMemoryDurableByteStore();
   const outputs = createPostgresToolOutputStore({ pool, bytesFor: () => bytes });
@@ -4011,7 +4011,7 @@ const clientTool = (name: string, timeoutMs?: number): ClientToolDeclaration => 
   ...(timeoutMs !== undefined ? { timeoutMs } : {}),
 });
 
-test("declared client tools follow qm's own tools, in name order whatever the declaration order", () => {
+test("declared client tools follow cos's own tools, in name order whatever the declaration order", () => {
   const core = createAgentTools({ current: fakeToolContext() }).map((t) => t.name);
   const names = (declared: ClientToolDeclaration[]) =>
     createAgentTools({ current: fakeToolContext() }, { clientTools: declared }).map((t) => t.name);
