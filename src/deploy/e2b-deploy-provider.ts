@@ -32,7 +32,7 @@ export const E2B_DEPLOY_IDLE_TIMEOUT_SEC = 600;
 const ALWAYS_ON_TIMEOUT_MS = 24 * 3600_000;
 const RESOLVE_CACHE_MS_DEFAULT = 15_000;
 const RESOLVE_CACHE_MAX = 500;
-const DEPLOY_TAG = "qm-deploy";
+const DEPLOY_TAG = "cos-deploy";
 const TRAFFIC_TOKEN_HEADER = "e2b-traffic-access-token";
 
 export interface StoredE2bDeployBody {
@@ -57,7 +57,7 @@ export interface E2bDeployProviderOptions {
 
 export function createE2bDeployProvider(opts: E2bDeployProviderOptions): DeployProvider {
   const client = opts.client;
-  const prefix = opts.namePrefix ?? "qm";
+  const prefix = opts.namePrefix ?? "cos";
   const appPort = opts.appPort ?? APP_PORT_DEFAULT;
   const readyWindowSec = opts.readyWindowSec ?? READY_WINDOW_SEC_DEFAULT;
   const idleTimeoutMs = (opts.idleTimeoutSec ?? E2B_DEPLOY_IDLE_TIMEOUT_SEC) * 1000;
@@ -83,7 +83,7 @@ export function createE2bDeployProvider(opts: E2bDeployProviderOptions): DeployP
   async function unpackTree(session: E2bSession, guestDir: string, dir: string): Promise<void> {
     const entries = await bundleEntries(dir);
     if (!entries.length) return;
-    const tar = `${HOME_DIR}/.qm-bundle-${randomUUID()}.tar`;
+    const tar = `${HOME_DIR}/.cos-bundle-${randomUUID()}.tar`;
     await session.writeFileBytes(tar, await makeTar(entries));
     const r = await runE2bScript(session, extractBundle(tar, guestDir), 120);
     if (r.code !== 0) throw execFailure(`e2b deploy: unpacking into ${guestDir}`, r);
