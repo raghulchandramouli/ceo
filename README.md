@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/qm-logo.png" alt="QM" width="120">
+  <img src="docs/images/cos-logo.png" alt="COS" width="120">
 </p>
 
 <div align="center">
@@ -7,19 +7,19 @@
 **A multiplayer agent harness for teams. In Slack and on the web.**<br>
 Run it in your own cloud, with your own models and keys.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/yc-software/qm/cicd.yml?branch=main&label=CI&style=flat-square)](https://github.com/yc-software/qm/actions/workflows/cicd.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/yc-software/cos/cicd.yml?branch=main&label=CI&style=flat-square)](https://github.com/yc-software/cos/actions/workflows/cicd.yml)
 [![license](https://img.shields.io/badge/license-MIT-4c1?style=flat-square)](./LICENSE)
 [![node](https://img.shields.io/badge/node-24.15%2B-3178c6?style=flat-square)](./package.json)
-[![npm](https://img.shields.io/npm/v/@yc-software/qm?label=npm&color=000&style=flat-square)](https://www.npmjs.com/package/@yc-software/qm)
+[![npm](https://img.shields.io/npm/v/@yc-software/cos?label=npm&color=000&style=flat-square)](https://www.npmjs.com/package/@yc-software/cos)
 
-[Deploy](#deploy-it-for-your-org) · [How it works](#how-it-works) · [Security model](#security-and-secrets) · [Customize](#customize-your-instance) · [Contribute](#contributing) · [Documentation](https://labs.ycombinator.com/qm/)
+[Deploy](#deploy-it-for-your-org) · [How it works](#how-it-works) · [Security model](#security-and-secrets) · [Customize](#customize-your-instance) · [Contribute](#contributing) · [Documentation](https://labs.ycombinator.com/cos/)
 
 </div>
 
 ## Overview
 
 Most agents are designed like personal assistants. You can make one work for a whole
-team, but it quickly gets complex. QM is designed for teams. Everyone gets
+team, but it quickly gets complex. COS is designed for teams. Everyone gets
 their own isolated workspace, and can also collaborate with the agent in channels, group messages, and projects.
 
 Each person and each room has its own scoped memory, files, keychain view, permissions,
@@ -27,22 +27,22 @@ crons, web apps, and durable sandbox.
 
 Agents are always on. Each one has its own computer and memory, and keeps working on
 schedules and webhooks while you're away. Hosted always-on agents like ChatGPT Dots and
-Grok Bot run in the vendor's cloud on the vendor's models. QM runs in yours.
+Grok Bot run in the vendor's cloud on the vendor's models. COS runs in yours.
 
 It's built with open source in mind. Pick your own model and switch between models; Pi
 runs models from many providers, so a deployment isn't tied to any single vendor.
 
 ## Setup
 
-Tell your coding agent of choice `Let's deploy https://github.com/yc-software/qm`. From here, it should follow the deployment guide in this repo.
+Tell your coding agent of choice `Let's deploy https://github.com/yc-software/cos`. From here, it should follow the deployment guide in this repo.
 
-An easy way to run QM yourself is with [DigitalOcean](https://marketplace.digitalocean.com/apps/yc-qm), [E2B](https://e2b.dev/docs/agents/qm), [Render](https://render.com/docs/deploy-yc-qm), or [Superserve](https://docs.superserve.ai/integrations/agent-platforms/qm).
+An easy way to run COS yourself is with [DigitalOcean](https://marketplace.digitalocean.com/apps/yc-cos), [E2B](https://e2b.dev/docs/agents/cos), [Render](https://render.com/docs/deploy-yc-cos), or [Superserve](https://docs.superserve.ai/integrations/agent-platforms/cos).
 
-If you'd rather a fully hosted option, you can try [Agent 37](https://www.agent37.com/qm).
+If you'd rather a fully hosted option, you can try [Agent 37](https://www.agent37.com/cos).
 
-If you're an infra provider interested in offering a hosted version of QM, feel free to reach out.
+If you're an infra provider interested in offering a hosted version of COS, feel free to reach out.
 
-If you're at a bigger company and are interested in a hosted version of QM, let us know [here](https://docs.google.com/forms/d/e/1FAIpQLSfEAhWOYgGHSNHHm7Ae5rS0qH72tZgjA32jDvNmhfFMGsTfOg/viewform).
+If you're at a bigger company and are interested in a hosted version of COS, let us know [here](https://docs.google.com/forms/d/e/1FAIpQLSfEAhWOYgGHSNHHm7Ae5rS0qH72tZgjA32jDvNmhfFMGsTfOg/viewform).
 
 ## Features
 
@@ -98,7 +98,7 @@ to generate the response. A Postgres persistence layer holds user data, session 
 and other durable state. The agent has a small, fixed tool surface; one of those tools is
 `execute`, which runs commands in the scope's own isolated sandbox — its durable computer,
 where installed tools stay installed. Core also serves the public front door: sign-in, the optional built-in
-auth broker, and the web UI, whose browser bundle ships as a static release that `qm ui publish` can update
+auth broker, and the web UI, whose browser bundle ships as a static release that `cos ui publish` can update
 without restarting core. These modules communicate with core over its HTTP API.
 See [the core-hosted front door](docs/combined-services.md) for configuration and migration;
 Slack is an optional in-process plugin that core starts
@@ -109,13 +109,13 @@ uses Bolt; the web UI builds with Vite and renders with Lit.
 
 The core itself is generic. Everything specific to one team — org config, custom tools
 and skills, sandbox image, infrastructure — lives in a **deployment directory** that the
-[`qm` CLI](./cli/README.md) validates and deploys. Every substrate (session store,
+[`cos` CLI](./cli/README.md) validates and deploys. Every substrate (session store,
 sandbox, memory) sits behind an interface. Memory can also be routed by scope to
 [external providers](./docs/memory-providers.md) while retaining the built-in notebook.
 
 ## Security and secrets
 
-QM's approach follows local coding agents like OpenCode, Codex, and Claude Code: the
+COS's approach follows local coding agents like OpenCode, Codex, and Claude Code: the
 agent acts as the person it's working for, with their credentials and permissions, and
 everything it does is audited. An org picks one security posture, which narrower scopes
 can only tighten:
@@ -148,11 +148,11 @@ known limitations.
 
 ## Deploy it for your org
 
-Create an organization-owned deployment repository that depends on `@yc-software/qm`:
+Create an organization-owned deployment repository that depends on `@yc-software/cos`:
 
 ```bash
-npm exec --yes --package=@yc-software/qm@latest -- \
-  qm init . --org <slug> --target <aws|render|fly>
+npm exec --yes --package=@yc-software/cos@latest -- \
+  cos init . --org <slug> --target <aws|render|fly>
 npm install
 ```
 
@@ -175,11 +175,11 @@ not a public issue.
 
 ## Customize your instance
 
-Choose how you want to customize QM:
+Choose how you want to customize COS:
 
 - **Config, tools, skills, and services:** use the deployment repository above. It
-  pins `@yc-software/qm` and uses that release's runtime images; no source copy is needed.
-- **Changes to QM itself:** keep your own source fork, public or private. You may
+  pins `@yc-software/cos` and uses that release's runtime images; no source copy is needed.
+- **Changes to COS itself:** keep your own source fork, public or private. You may
   modify any part of core, including the runtime, plugins, CLI, docs, and CI.
   Contributing those changes upstream is optional.
 
@@ -189,12 +189,12 @@ For a private source fork, create a standalone private repository, outside GitHu
 fork network. Seed only `main` and explicitly set it as the default branch:
 
 ```bash
-gh repo create <org>/qm-private --private
-git clone --single-branch --branch main --no-tags git@github.com:yc-software/qm qm-private
-git -C qm-private remote rename origin upstream
-git -C qm-private remote add origin git@github.com:<org>/qm-private
-git -C qm-private push -u origin main
-gh repo edit <org>/qm-private --default-branch main
+gh repo create <org>/cos-private --private
+git clone --single-branch --branch main --no-tags git@github.com:yc-software/cos cos-private
+git -C cos-private remote rename origin upstream
+git -C cos-private remote add origin git@github.com:<org>/cos-private
+git -C cos-private push -u origin main
+gh repo edit <org>/cos-private --default-branch main
 ```
 
 Do not seed with `git push --mirror`: it copies unrelated upstream branches and tags,
@@ -222,10 +222,10 @@ After completing the provider setup in [`deployment.md`](./deployment.md), build
 deploy your modified services explicitly:
 
 ```bash
-node cli/bin/qm.ts check --config <deployment-dir>/qm.config.jsonc
-node cli/bin/qm.ts plan --config <deployment-dir>/qm.config.jsonc --build-from .
-node cli/bin/qm.ts up --config <deployment-dir>/qm.config.jsonc --build-from .
-node cli/bin/qm.ts check --config <deployment-dir>/qm.config.jsonc --live
+node cli/bin/cos.ts check --config <deployment-dir>/cos.config.jsonc
+node cli/bin/cos.ts plan --config <deployment-dir>/cos.config.jsonc --build-from .
+node cli/bin/cos.ts up --config <deployment-dir>/cos.config.jsonc --build-from .
+node cli/bin/cos.ts check --config <deployment-dir>/cos.config.jsonc --live
 ```
 
 Use this checkout's CLI when changing the CLI itself. Without `--build-from`, the
@@ -236,24 +236,24 @@ image builds; service builds do not replace that step.
 
 ### Keep it current
 
-For a source fork, `update-qm` merges upstream changes while preserving intentional
+For a source fork, `update-cos` merges upstream changes while preserving intentional
 local behavior. Land sync PRs with their merge ancestry intact, never squash or rebase
 them. Conflicts are expected maintenance work, not a requirement to discard
 customizations. Use `upstream-pr` only when you want to contribute a generic change;
 it prepares a clean upstream branch without private deployment data or history.
 
-For a package deployment, upgrade the exact `@yc-software/qm` dependency and lockfile,
+For a package deployment, upgrade the exact `@yc-software/cos` dependency and lockfile,
 review contract changes and generated assets, then validate and deploy. There is no
 upstream source history to merge.
 
 ## Going deeper
 
-- [labs.ycombinator.com/qm](https://labs.ycombinator.com/qm/) — the documentation site
+- [labs.ycombinator.com/cos](https://labs.ycombinator.com/cos/) — the documentation site
 - [`docs/getting-started.md`](./docs/getting-started.md) — first run, end to end
-- [`cli/README.md`](./cli/README.md) — the `qm` CLI and the deployment directory contract
+- [`cli/README.md`](./cli/README.md) — the `cos` CLI and the deployment directory contract
 - [`docs/deploy-directory.md`](./docs/deploy-directory.md) — the deployment directory in full
 - [`docs/principal-links.md`](./docs/principal-links.md) — one person, several sign-ins: linking principals
-- [`docs/porter.md`](./docs/porter.md) — running qm on Porter
+- [`docs/porter.md`](./docs/porter.md) — running cos on Porter
 - [`docs/superserve.md`](./docs/superserve.md) — using Superserve for agent sandboxes
 - [`.env.example`](./.env.example) — every knob, documented in place
 - [`docs/swarms.md`](./docs/swarms.md) — durable agent pools, scoped messages, and blank Modal workers
@@ -262,4 +262,4 @@ upstream source history to merge.
 
 ## License
 
-Except where otherwise noted, QM is available under the [MIT License](./LICENSE).
+Except where otherwise noted, COS is available under the [MIT License](./LICENSE).
