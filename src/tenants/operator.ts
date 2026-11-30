@@ -9,11 +9,11 @@ import { errMessage } from "../util/errors.ts";
 type Db = Pick<PgPool, "q">;
 
 const TENANT_USAGE = `usage:
-  qm tenant create [--brand-name <name>] [--partner-chat-account <account>]
+  cos tenant create [--brand-name <name>] [--partner-chat-account <account>]
                                                   create a tenant; reuse a bound account without changing settings
-  qm tenant list                                  list tenants
-  qm tenant settings set <tenant> <key> <json>    set one setting (null removes it); keys: ${TENANT_SETTING_KEYS.join(", ")}
-  qm tenant members add <tenant> <email> [--admin]
+  cos tenant list                                  list tenants
+  cos tenant settings set <tenant> <key> <json>    set one setting (null removes it); keys: ${TENANT_SETTING_KEYS.join(", ")}
+  cos tenant members add <tenant> <email> [--admin]
                                                   add a member to the tenant's directory, optionally as org admin`;
 
 export class TenantCommandError extends Error {}
@@ -66,9 +66,9 @@ async function setTenantSetting(db: Db, tenant: string, key: string, json: strin
   const value = settingValue(key, json);
   const rows = await withTenant(tenantArg(tenant), () =>
     value === null
-      ? db.q("UPDATE tenants SET settings = settings - $1 WHERE id = qm_bound_tenant() RETURNING id", [key])
+      ? db.q("UPDATE tenants SET settings = settings - $1 WHERE id = cos_bound_tenant() RETURNING id", [key])
       : db.q(
-          "UPDATE tenants SET settings = settings || jsonb_build_object($1::text, $2::jsonb) WHERE id = qm_bound_tenant() RETURNING id",
+          "UPDATE tenants SET settings = settings || jsonb_build_object($1::text, $2::jsonb) WHERE id = cos_bound_tenant() RETURNING id",
           [key, JSON.stringify(value)],
         ),
   );
@@ -81,7 +81,7 @@ async function addTenantMember(db: Db, tenant: string, email: string, admin: boo
     throw new TenantCommandError("expected an email address");
   const org = orgId();
   await withTenant(tenantArg(tenant), async () => {
-    if (!(await db.q("SELECT 1 FROM tenants WHERE id = qm_bound_tenant()")).length)
+    if (!(await db.q("SELECT 1 FROM tenants WHERE id = cos_bound_tenant()")).length)
       throw new TenantCommandError(`no tenant ${tenant}`);
     await db.q(
       `INSERT INTO directory_members (org_id, principal_id, display_name, display_name_lc, type)
