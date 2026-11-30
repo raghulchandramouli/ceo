@@ -11,13 +11,13 @@ const upstream = createServer((req: IncomingMessage, res) => {
 await new Promise<void>((r) => upstream.listen(0, r));
 const upstreamUrl = `http://localhost:${(upstream.address() as AddressInfo).port}`;
 
-process.env.PUBLIC_WEB_URL = "https://qm.example.com";
+process.env.PUBLIC_WEB_URL = "https://cos.example.com";
 process.env.PORTAL_SESSION_SECRET = "apps-domain-defaults-portal-secret";
 process.env.CORE_SIGNING_SECRET = "apps-domain-defaults-core-secret";
 process.env.CORE_API_URL = upstreamUrl;
 delete process.env.PORTAL_APPS_DOMAIN;
 delete process.env.PORTAL_COOKIE_DOMAIN;
-process.env.DEPLOY_APPS_DOMAIN = "apps.qm.example.com";
+process.env.DEPLOY_APPS_DOMAIN = "apps.cos.example.com";
 
 const { derivedCookieDomain, bootChecks } = await import("../src/index.ts");
 
@@ -26,7 +26,7 @@ test.after(() => {
 });
 
 test("a stale parent-domain cookie is recognised only when the apps domain sits under the portal host", () => {
-  assert.equal(derivedCookieDomain("qm.example.com", "apps.qm.example.com"), "qm.example.com");
+  assert.equal(derivedCookieDomain("cos.example.com", "apps.cos.example.com"), "cos.example.com");
   assert.equal(derivedCookieDomain("Example.com", "APPS.example.COM"), "example.com");
   assert.equal(
     derivedCookieDomain("portal.example.com", "apps.example.com"),
