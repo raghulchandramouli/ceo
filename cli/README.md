@@ -1,24 +1,24 @@
-# `qm`
+# `cos`
 
-The standalone deployment CLI for QM. The normative directory schema,
+The standalone deployment CLI for COS. The normative directory schema,
 security guarantees, target behavior, and lifecycle are in
-[`docs/deploy-directory.md`](../docs/deploy-directory.md). `qm init` materializes
+[`docs/deploy-directory.md`](../docs/deploy-directory.md). `cos init` materializes
 the agent-consumable package runbook into the deployment repository.
 
 ```bash
-npm exec --yes --package=@yc-software/qm@latest -- \
-  qm init . --org acme --target aws
+npm exec --yes --package=@yc-software/cos@latest -- \
+  cos init . --org acme --target aws
 npm install
-npm exec qm -- check
-npm exec qm -- infra render
-npm exec qm -- doctor
-npm exec qm -- infra build-image
-npm exec qm -- plan
-npm exec qm -- up --yes
-npm exec qm -- check --live
+npm exec cos -- check
+npm exec cos -- infra render
+npm exec cos -- doctor
+npm exec cos -- infra build-image
+npm exec cos -- plan
+npm exec cos -- up --yes
+npm exec cos -- check --live
 ```
 
-This package is published to npm as `@yc-software/qm`, with npm provenance attesting the
+This package is published to npm as `@yc-software/cos`, with npm provenance attesting the
 building workflow. A release is one dispatch of `.github/workflows/release.yml` from
 `main`: it signs and pushes the first-party images, publishes the package pinning their
 digests, and then tags `v<version>` and creates the GitHub release with the resolved
@@ -28,7 +28,7 @@ tag that already exists stops the release rather than moving. The checked-in ima
 a deployment overrides with real digests. The packed-artifact test exercises the consumer
 path locally.
 
-The CLI deploys long-running QM services; it is not the runtime. Docker runs
+The CLI deploys long-running COS services; it is not the runtime. Docker runs
 them locally, Fly runs them as Fly apps with Fly Machines for agent computers, and AWS
 runs digest-pinned tasks on ECS Fargate (amd64 by default for first-party services) with Lambda MicroVM agent computers.
 
@@ -45,52 +45,52 @@ deployment and migration reject platform mismatches before accessing AWS.
 `init --target docker` scaffolds a local test drive. Core serves the web UI and
 sign-in at `http://localhost:8082` and its API at `http://localhost:8080`, with
 the built-in sign-in broker. Put the first administrator in `ADMIN_GRANTS`
-(`qm setup` asks for it and derives `AUTH_ALLOWED_EMAILS`), run `qm up`, then
-`qm admin-login` for a sign-in link; no email transport is needed. Sign-in
+(`cos setup` asks for it and derives `AUTH_ALLOWED_EMAILS`), run `cos up`, then
+`cos admin-login` for a sign-in link; no email transport is needed. Sign-in
 accepts plain HTTP only when `publicUrl` is a loopback address.
 
 To upgrade a deployment that ran separate `web-ui`, `portal` or `auth`
 containers, once:
 
-1. In `qm.config.jsonc`, remove `"web-ui"` and `"portal"` from `services`, set
+1. In `cos.config.jsonc`, remove `"web-ui"` and `"portal"` from `services`, set
    `publicUrl` to `http://localhost:8082` (base port + 2), keep or add
    `"auth"`, set `env.auth.AUTH_EMAIL_TRANSPORT` to `"resend"` or `"smtp"`, and
    add `"secretEnv": { "core": { "ADMIN_GRANTS": "ADMIN_GRANTS" } }`.
-2. Run `qm setup`. It asks for `ADMIN_GRANTS` and generates the sign-in secrets.
-3. Run `qm down`. It removes every container of the deployment, including the
+2. Run `cos setup`. It asks for `ADMIN_GRANTS` and generates the sign-in secrets.
+3. Run `cos down`. It removes every container of the deployment, including the
    old ones, and keeps the database and data volumes.
-4. Run `qm up`, then `qm admin-login`.
+4. Run `cos up`, then `cos admin-login`.
 
 ## Render
 
 ```bash
-npm exec qm -- init . --org acme --target render \
-  --repo https://github.com/acme/qm --branch main
+npm exec cos -- init . --org acme --target render \
+  --repo https://github.com/acme/cos --branch main
 npm install
-npm exec qm -- setup
-npm exec qm -- check
-npm exec qm -- plan
-npm exec qm -- up
-npm exec qm -- check --live
+npm exec cos -- setup
+npm exec cos -- check
+npm exec cos -- plan
+npm exec cos -- up
+npm exec cos -- check --live
 ```
 
 Render initialization requires `--repo` and `--branch` for a source checkout that
 contains Render support. Set `render.workspaceId` and the email access gate before setup. Render builds
-every service from Git and creates one project for the QM services, Postgres,
+every service from Git and creates one project for the COS services, Postgres,
 and bundled MinIO; no AWS account or external object store is needed. Normal
-`qm up` runs keep the selected MinIO source commit. Use
-`qm up --upgrade-minio` to upgrade MinIO to the selected source commit.
+`cos up` runs keep the selected MinIO source commit. Use
+`cos up --upgrade-minio` to upgrade MinIO to the selected source commit.
 The [Render runbook](templates/deployment/references/render.md) covers updates,
 rollback, custom domains, archive and restore, and permanent cleanup.
 
 ## Deployment directory
 
 ```text
-qm.config.jsonc
+cos.config.jsonc
 package.json
 package-lock.json
 deployment.md
-.codex/skills/deploy-qm/
+.codex/skills/deploy-cos/
 .env.example
 .env
 slack-app-manifest.yml
@@ -104,7 +104,7 @@ plugins/<name>/Dockerfile
 infra/
 ```
 
-`qm.config.jsonc` is committed and contains no secret values. `.env` is ignored.
+`cos.config.jsonc` is committed and contains no secret values. `.env` is ignored.
 `package.json` pins the CLI package at the exact version that scaffolded the
 directory — `contract: 1` is only the compatibility floor — so every checkout
 resolves the same interpreter; upgrade the pin deliberately.
@@ -115,30 +115,30 @@ computed secret names, tools, skills, and plugins without network access; `up`, 
 `plan` renders the deployment; AWS mutation requires `up --yes`.
 
 For a single-host Docker deployment, `sandbox.backend: "local"` runs each agent
-computer in its own container. `qm up` builds the local runtime from the CLI's
+computer in its own container. `cos up` builds the local runtime from the CLI's
 pinned sandbox base, mounts the host Docker socket into trusted core, and connects
 core to each sandbox's private network. An explicit `sandbox.image` uses that
 runnable local image instead.
 
 On AWS, `up` verifies under the deploy lease that RDS point-in-time recovery
 is current (its `LatestRestorableTime` must lag by at most
-`QM_AWS_DB_MAX_RESTORE_LAG_MS`, default 10 minutes) and records the pre-deploy
+`COS_AWS_DB_MAX_RESTORE_LAG_MS`, default 10 minutes) and records the pre-deploy
 timestamp in the deployment manifest it precedes. `rollback` restores code and
 configuration only, so it prints that timestamp as the matching data restore
 point (`aws rds restore-db-instance-to-point-in-time`);
 `aws.predeployDbSnapshot: false` opts out.
 
 On AWS, `up` waits for every rolling service to reach `COMPLETED` with a single
-deployment, polling until `QM_AWS_ROLLOUT_DEADLINE_MS` (default 20 minutes); a
+deployment, polling until `COS_AWS_ROLLOUT_DEADLINE_MS` (default 20 minutes); a
 timeout rolls the changed services back. ECS stops the old tasks once they exit
 or their `stopTimeout` elapses (core drains for `SHUTDOWN_DRAIN_MS`, 30 s by
 default, and its `stopTimeout` defaults to that drain plus 30 s so core can hand
 turns back before ECS kills it), and a turn cut off there resumes on the new tasks. Core images older
-than this release protect their task while a turn runs, so the first `qm up`
+than this release protect their task while a turn runs, so the first `cos up`
 that replaces them cannot finish before their longest in-flight turn ends
 (protection expires after 60 minutes at most); run that one deploy with a
 longer deadline or when no long turn is in flight. The candidate migration task
-and the private live-session canary also wait up to `QM_AWS_ROLLOUT_DEADLINE_MS`
+and the private live-session canary also wait up to `COS_AWS_ROLLOUT_DEADLINE_MS`
 (default 30 minutes for them); a task still running then is left to finish, and a
 migration that outlasts it fails `up` before any service changes.
 
@@ -159,7 +159,7 @@ deployment's processes shut down cleanly, or about forty seconds after their las
 heartbeat if they die. Background work therefore follows the most recently started
 deployment that has `BACKGROUND_WORK_ENABLED` on: to hand it to another stack, start
 that stack with background work enabled; to hand it back, stop that stack's core
-tasks (`qm down`) or turn its background work off. Turning background work on for a
+tasks (`cos down`) or turn its background work off. Turning background work on for a
 stack whose flag is already on replaces no tasks, so rolling back to a stack that
 never turned its flag off means turning the newer stack's background work off.
 
@@ -189,8 +189,8 @@ The generic upload path refuses changes to either control credential while a
 controlled deployment is recorded, because replacing credentials before every
 running process has them would break the live session check.
 
-Batch operators can set `QM_DEPLOY_PROGRESS_FILE` to a new absolute file path and
-`QM_DEPLOY_PROGRESS_TOKEN` to a unique attempt identifier for candidate `up --yes`.
+Batch operators can set `COS_DEPLOY_PROGRESS_FILE` to a new absolute file path and
+`COS_DEPLOY_PROGRESS_TOKEN` to a unique attempt identifier for candidate `up --yes`.
 After all forward service updates have been submitted, the CLI atomically creates
 a private JSON receipt with `phase: "monitoring"`, `token`, `orgId`, and `targets`
 (the selected workload-to-task-definition mapping). It then continues health
@@ -233,11 +233,11 @@ sandbox build [--from image] [--tag tag] [--dry-run]
 
 ## Administrator login without email
 
-After deployment, run `qm admin-login` to print a single-use login URL valid for
+After deployment, run `cos admin-login` to print a single-use login URL valid for
 five minutes. Open it and confirm the displayed administrator email. The command
 uses the deployment's existing `PORTAL_SESSION_SECRET` and the email in
 `ADMIN_GRANTS`; if several admins are configured, select one with `--email`.
-QM checks that the selected account still has `org_admin` access when the link
+COS checks that the selected account still has `org_admin` access when the link
 is redeemed. The command creates no account or role grant.
 
 Run it from the deployment directory with its `.env`, or use `--config` and
@@ -246,15 +246,15 @@ Run it from the deployment directory with its `.env`, or use `--config` and
 environment. The CLI prints only the URL, which is a temporary login credential;
 do not publish it or put it in shared logs.
 
-`qm setup` offers email setup separately. Skip it to use administrator login
+`cos setup` offers email setup separately. Skip it to use administrator login
 without Resend or SMTP. For ordinary users before email is ready, the broker can
 accept passwords: hash one with `node plugins/auth/src/hash-password.ts
-user@example.com` and store the output with `qm secrets set AUTH_PASSWORD_USERS`.
+user@example.com` and store the output with `cos secrets set AUTH_PASSWORD_USERS`.
 This is meant for onboarding; switch to email links or an identity provider
-afterwards. To enable ordinary email login later, rerun `qm setup`
+afterwards. To enable ordinary email login later, rerun `cos setup`
 and configure the selected transport's complete credential set and sender,
 then push secrets and redeploy. Missing email credentials disable email sign-in;
-QM and `qm admin-login` remain available, even if a sender is still configured.
+COS and `cos admin-login` remain available, even if a sender is still configured.
 
 Deployment commands accept `--config`, `--env-file`, and `--sandbox-dir`;
 `admin-login` uses only `--config` and `--env-file`. `dev` remains
@@ -262,12 +262,12 @@ the contributor worktree loop and is separate from the portable deployment contr
 
 ## Package contract
 
-The `@yc-software/qm/contract` export is the supported programmatic surface for
+The `@yc-software/cos/contract` export is the supported programmatic surface for
 conformance tests. It exposes the contract version, parsing/rendering
 functions, and provider ids without registering arbitrary runtime plugins.
 Incompatible directory
 changes increment the contract major; optional fields may be added within a
 major.
 
-Its one runtime dependency is Nodemailer, which `qm check` uses to verify SMTP credentials. It shells out to Docker with Buildx, Flyctl,
+Its one runtime dependency is Nodemailer, which `cos check` uses to verify SMTP credentials. It shells out to Docker with Buildx, Flyctl,
 the AWS CLI, and Git. Terraform is operator-run against the module generated by `init`.
