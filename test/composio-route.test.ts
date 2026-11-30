@@ -50,7 +50,7 @@ function fixture() {
     acl,
     config: { resolveSharingPostureDurable: async () => undefined } as unknown as ServerDeps["config"],
     composioReturns: testMap(),
-    portalUrl: "https://qm.example",
+    portalUrl: "https://cos.example",
     auditLog: {
       record: (_t: unknown, e: { action: string; resource?: string }) => audits.push(e),
     } as unknown as ServerDeps["auditLog"],
@@ -144,9 +144,9 @@ function fixture() {
   return { invoke, own, shared, link, calls, replies, deps, app, audits, signOff };
 }
 
-const SETTINGS = "https://qm.example/?view=settings";
+const SETTINGS = "https://cos.example/?view=settings";
 const STATE = "composio-return-state-0001";
-const RETURN_URL = `https://qm.example/s/chat?composioReturn=${STATE}`;
+const RETURN_URL = `https://cos.example/s/chat?composioReturn=${STATE}`;
 
 test("Composio requires a verified actor and never uses another person's key", async () => {
   const f = fixture();
@@ -334,7 +334,7 @@ test("authorization supplies the callback and account binding without accepting 
     assert.equal(r.status, 400);
   }
   assert.equal(f.calls.length, 0);
-  const callbackUrl = "https://qm.example/s/chat?composioReturn=nonce";
+  const callbackUrl = "https://cos.example/s/chat?composioReturn=nonce";
   f.link();
   const r = await f.invoke("/v1/composio/authorize", { toolkit: "gmail", callbackUrl }, null, privateCap);
   assert.equal(r.data.accountId, "ca_test");
@@ -531,7 +531,7 @@ test("Slack connection links verified workspace identity to the web owner and pe
     const started = await f.invoke("/v1/composio/slack/authorize", { returnTo: "/settings", state: STATE });
     assert.equal(started.status, 200);
     const callback = JSON.parse(String(f.calls[1]!.init?.body)).callback_url;
-    assert.equal(callback, `https://qm.example/settings?slackReturn=${STATE}`);
+    assert.equal(callback, `https://cos.example/settings?slackReturn=${STATE}`);
     const account = {
       id: "ca_test",
       user_id: composioUserId(orgId(), "alice"),
@@ -864,7 +864,7 @@ test("the callback redirects only within the web origin and never caches", async
   await f.own();
   const key = `${composioUserId(orgId(), "alice")}:ca_test`;
   for (const [url, status, location] of [
-    ["https://qm.example//evil.example/path", 303, "https://qm.example//evil.example/path"],
+    ["https://cos.example//evil.example/path", 303, "https://cos.example//evil.example/path"],
     ["https://evil.example/path", 400, undefined],
   ] as const) {
     await f.deps.composioReturns!.put(key, { url, toolkit: "gmail", expiresAt: Date.now() + 60_000 });
@@ -884,7 +884,7 @@ test("expired callback returns are discarded after successful browser verificati
   await f.own();
   const key = `${composioUserId(orgId(), "alice")}:ca_test`;
   await f.deps.composioReturns!.put(key, {
-    url: "https://qm.example/old",
+    url: "https://cos.example/old",
     toolkit: "gmail",
     expiresAt: Date.now() - 1,
   });
