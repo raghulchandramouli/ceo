@@ -20,7 +20,7 @@ function make(extra: Record<string, unknown> = {}): Sandbox {
   return createAgent37Sandbox({
     ...singleProcessDeps(),
     apiKey: FAKE_AGENT37_API_KEY,
-    namePrefix: "qmt",
+    namePrefix: "cost",
     fetchImpl: fake.fetchImpl,
     ...extra,
   });
@@ -201,7 +201,7 @@ test("command output is bounded and spool files are removed on rejection", async
     sandbox.run(h, `python3 -c "print('x' * (${17 * 1024 * 1024}), end='')"`),
     /output exceeds 16777216 bytes/,
   );
-  const leftovers = await sandbox.run(h, "ls /home/node/.qm-exec-* 2>/dev/null | wc -l");
+  const leftovers = await sandbox.run(h, "ls /home/node/.cos-exec-* 2>/dev/null | wc -l");
   assert.equal(leftovers.stdout.trim(), "2", "only the inspection command's stdout/stderr spools exist");
 });
 
@@ -217,7 +217,7 @@ test("an already-aborted command is never executed", async () => {
 test("an instance already named after the scope is adopted instead of duplicated", async () => {
   await fake.fetchImpl("https://api.agent37.com/v1/instances", {
     method: "POST",
-    body: JSON.stringify({ name: sandboxScopeName("qmt", scope) }),
+    body: JSON.stringify({ name: sandboxScopeName("cost", scope) }),
   });
   const h = await sandbox.provision(scope);
   assert.equal(h.coldStart, false);
@@ -232,7 +232,7 @@ test("timeouts beyond the API's sync exec ceiling run detached and poll to compl
   assert.equal(r.code, 9);
   assert.equal(r.stdout.trim(), "long-path-ok");
   assert.equal(r.stderr.trim(), "warn");
-  const leftovers = await sandbox.run(h, "ls /home/node/.qm-exec-*.rc 2>/dev/null | wc -l");
+  const leftovers = await sandbox.run(h, "ls /home/node/.cos-exec-*.rc 2>/dev/null | wc -l");
   assert.equal(leftovers.stdout.trim(), "0");
 });
 
@@ -360,8 +360,8 @@ test("a refusal on exec parks the turn instead of failing it generically", async
 });
 
 test("a computer's chosen image is its instance template", async () => {
-  const s = make({ template: "qm-base", imageFor: async (id: string) => (id === scope ? "toolchain" : undefined) });
+  const s = make({ template: "cos-base", imageFor: async (id: string) => (id === scope ? "toolchain" : undefined) });
   const chosen = await s.provision(scope);
   const plain = await s.provision(scopeId("personal", "other"));
-  assert.deepEqual([fake.instance(chosen.id)?.template, fake.instance(plain.id)?.template], ["toolchain", "qm-base"]);
+  assert.deepEqual([fake.instance(chosen.id)?.template, fake.instance(plain.id)?.template], ["toolchain", "cos-base"]);
 });
