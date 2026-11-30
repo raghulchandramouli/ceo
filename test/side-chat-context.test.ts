@@ -69,7 +69,7 @@ test("side-chat context excludes copied history, tools, footers, private memory,
 test("parent reads persisted side-chat exchanges on its next turn without a synthetic parent turn", async () => {
   const inputs: AgentTurnInput[] = [];
   const mock = createMockAgent();
-  const { app } = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "qm-side-context-")) }), {
+  const { app } = buildApp(testConfig({ dataDir: mkdtempSync(join(tmpdir(), "cos-side-context-")) }), {
     agent: {
       ...mock,
       runTurn: async (input) => {
