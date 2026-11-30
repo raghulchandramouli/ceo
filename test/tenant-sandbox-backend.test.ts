@@ -133,7 +133,7 @@ describeTwoTenants("per-tenant sandbox backend", (db) => {
     const made: SuperserveShape[] = [];
     const ran: string[] = [];
     const sandbox = tenantSuperserveSandbox(
-      { apiKey: "deploy-key", namePrefix: "qm", template: "deploy-tpl" },
+      { apiKey: "deploy-key", namePrefix: "cos", template: "deploy-tpl" },
       (shape) => {
         made.push(shape);
         return {
@@ -148,14 +148,14 @@ describeTwoTenants("per-tenant sandbox backend", (db) => {
     await withTenant(a, () => sandbox.run(handle, "true"));
     assert.deepEqual(ran, ["moved-key", "deploy-key", "moved-key"]);
     assert.deepEqual(made, [
-      { apiKey: "deploy-key", namePrefix: "qm", template: "deploy-tpl" },
-      { apiKey: "moved-key", namePrefix: tenantNamePrefix("qm", a), template: "moved-tpl" },
-      { apiKey: "deploy-key", namePrefix: tenantNamePrefix("qm", b), template: "deploy-tpl" },
+      { apiKey: "deploy-key", namePrefix: "cos", template: "deploy-tpl" },
+      { apiKey: "moved-key", namePrefix: tenantNamePrefix("cos", a), template: "moved-tpl" },
+      { apiKey: "deploy-key", namePrefix: tenantNamePrefix("cos", b), template: "deploy-tpl" },
     ]);
-    await set(a, { superserveApiKey: "moved-key", superserveNamePrefix: "qm-moved", superserveTemplate: "moved-tpl" });
+    await set(a, { superserveApiKey: "moved-key", superserveNamePrefix: "cos-moved", superserveTemplate: "moved-tpl" });
     try {
       await withTenant(a, () => sandbox.run(handle, "true"));
-      assert.deepEqual(made.at(-1), { apiKey: "moved-key", namePrefix: "qm-moved", template: "moved-tpl" });
+      assert.deepEqual(made.at(-1), { apiKey: "moved-key", namePrefix: "cos-moved", template: "moved-tpl" });
     } finally {
       await set(a, { sandboxBackend: "superserve", superserveApiKey: "moved-key", superserveTemplate: "moved-tpl" });
     }
@@ -163,7 +163,7 @@ describeTwoTenants("per-tenant sandbox backend", (db) => {
 
   test("Superserve without any key for the tenant is refused, and unbound work fails closed", async () => {
     const [a, b] = db.tenants;
-    const sandbox = tenantSuperserveSandbox({ namePrefix: "qm", template: "deploy-tpl" }, () =>
+    const sandbox = tenantSuperserveSandbox({ namePrefix: "cos", template: "deploy-tpl" }, () =>
       fakeBackend("superserve", []),
     );
     const handle: SandboxHandle = { id: "x", rootDir: "/w" };
@@ -177,24 +177,27 @@ describeTwoTenants("per-tenant sandbox backend", (db) => {
 
   test("the same scope reaches a differently named Superserve sandbox per tenant", async () => {
     const [a, b] = db.tenants;
-    await set(a, { superserveApiKey: "moved-key", superserveNamePrefix: "qm-moved" });
+    await set(a, { superserveApiKey: "moved-key", superserveNamePrefix: "cos-moved" });
     const fake = installFakeSuperserve();
     try {
       const keys: string[] = [];
-      const sandbox = tenantSuperserveSandbox({ apiKey: "deploy-key", namePrefix: "qmt" }, ({ apiKey, namePrefix }) => {
-        keys.push(apiKey);
-        return createSuperserveSandbox({
-          store: db.maps.map<StoredSuperserveSandbox>("superserve_sandbox_bodies"),
-          ...singleProcessDeps(),
-          client: fake.client,
-          namePrefix,
-          configEpoch: 1,
-        });
-      });
+      const sandbox = tenantSuperserveSandbox(
+        { apiKey: "deploy-key", namePrefix: "cost" },
+        ({ apiKey, namePrefix }) => {
+          keys.push(apiKey);
+          return createSuperserveSandbox({
+            store: db.maps.map<StoredSuperserveSandbox>("superserve_sandbox_bodies"),
+            ...singleProcessDeps(),
+            client: fake.client,
+            namePrefix,
+            configEpoch: 1,
+          });
+        },
+      );
       const ha = await withTenant(a, () => sandbox.provision(scope));
       const hb = await withTenant(b, () => sandbox.provision(scope));
-      assert.equal(ha.id, sandboxScopeName("qm-moved", scope));
-      assert.equal(hb.id, sandboxScopeName(tenantNamePrefix("qmt", b), scope));
+      assert.equal(ha.id, sandboxScopeName("cos-moved", scope));
+      assert.equal(hb.id, sandboxScopeName(tenantNamePrefix("cost", b), scope));
       assert.equal((await withTenant(a, () => sandbox.run(ha, "echo a"))).stdout.trim(), "a");
       assert.equal((await withTenant(b, () => sandbox.run(hb, "echo b"))).stdout.trim(), "b");
       assert.deepEqual(keys, ["deploy-key", "moved-key", "deploy-key"]);
