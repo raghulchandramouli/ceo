@@ -34,20 +34,20 @@ function packResults(output: string): PackResult[] {
   return Array.isArray(parsed) ? parsed : Object.values(parsed);
 }
 
-test("the package uses the organization scope while keeping the qm command", () => {
+test("the package uses the organization scope while keeping the cos command", () => {
   const packageManifest = JSON.parse(readFileSync(join(cliDir, "package.json"), "utf8")) as {
     name?: string;
     bin?: Record<string, string>;
   };
-  assert.equal(packageManifest.name, "@yc-software/qm");
-  assert.equal(packageManifest.bin?.qm, "dist/bin/qm.js");
+  assert.equal(packageManifest.name, "@yc-software/cos");
+  assert.equal(packageManifest.bin?.cos, "dist/bin/cos.js");
 });
 
 test(
   "the packed npm artifact creates and operates a standalone deployment repository",
   { timeout: 60_000 },
   async () => {
-    const dir = mkdtempSync(join(tmpdir(), "qm-package-"));
+    const dir = mkdtempSync(join(tmpdir(), "cos-package-"));
     let registry: Server | undefined;
     try {
       const env = { ...process.env, NPM_CONFIG_CACHE: join(dir, "npm-cache") };
@@ -59,7 +59,7 @@ test(
       const packageManifest = JSON.parse(readFileSync(join(cliDir, "package.json"), "utf8")) as Record<string, unknown>;
       const version = packageManifest["version"] as string;
       const published = new Map([
-        ["@yc-software/qm", { manifest: packageManifest, bytes: readFileSync(join(dir, packed[0]!.filename)) }],
+        ["@yc-software/cos", { manifest: packageManifest, bytes: readFileSync(join(dir, packed[0]!.filename)) }],
       ]);
       for (const name of Object.keys(packageManifest["dependencies"] as Record<string, string>)) {
         const source = join(cliDir, "node_modules", name);
@@ -124,9 +124,9 @@ test(
           [
             "exec",
             "--yes",
-            `--package=@yc-software/qm@${version}`,
+            `--package=@yc-software/cos@${version}`,
             "--",
-            "qm",
+            "cos",
             "init",
             ".",
             "--org",
@@ -148,7 +148,7 @@ test(
           cwd: consumer.dir,
           env: { ...env, NPM_CONFIG_REGISTRY: registryUrl },
         });
-        const installed = join(consumer.dir, "node_modules", "@yc-software", "qm");
+        const installed = join(consumer.dir, "node_modules", "@yc-software", "cos");
         assert.equal(lstatSync(installed).isSymbolicLink(), false);
         assert.ok(realpathSync(installed).startsWith(`${realpathSync(consumer.dir)}/`));
         const imageManifest = JSON.parse(readFileSync(join(installed, "manifest.json"), "utf8")) as {
@@ -164,24 +164,24 @@ test(
           dependencies?: Record<string, string>;
         };
         assert.equal(consumerPackage.private, true);
-        assert.equal(consumerPackage.scripts?.deploy, "qm up");
-        assert.equal(consumerPackage.dependencies?.["@yc-software/qm"], version);
+        assert.equal(consumerPackage.scripts?.deploy, "cos up");
+        assert.equal(consumerPackage.dependencies?.["@yc-software/cos"], version);
       }
       await new Promise<void>((resolve, reject) => registry!.close((error) => (error ? reject(error) : resolve())));
       registry = undefined;
-      const bin = join(deployment, "node_modules", ".bin", "qm");
-      const awsBin = join(awsDeployment, "node_modules", ".bin", "qm");
+      const bin = join(deployment, "node_modules", ".bin", "cos");
+      const awsBin = join(awsDeployment, "node_modules", ".bin", "cos");
       rmSync(join(dir, packed[0]!.filename));
 
       assert.ok(existsSync(join(deployment, "deployment.md")));
-      assert.ok(existsSync(join(deployment, ".codex", "skills", "deploy-qm", "SKILL.md")));
+      assert.ok(existsSync(join(deployment, ".codex", "skills", "deploy-cos", "SKILL.md")));
       for (const provider of ["fly", "aws", "slack"]) {
-        assert.ok(existsSync(join(deployment, ".codex", "skills", "deploy-qm", "references", `${provider}.md`)));
+        assert.ok(existsSync(join(deployment, ".codex", "skills", "deploy-cos", "references", `${provider}.md`)));
       }
       assert.equal(statSync(join(deployment, ".env")).mode & 0o777, 0o600);
       assert.doesNotMatch(
         readFileSync(join(deployment, "deployment.md"), "utf8"),
-        /QM_REPO|cli\/bin\/qm\.ts|fresh QM clone|source checkout/i,
+        /COS_REPO|cli\/bin\/cos\.ts|fresh COS clone|source checkout/i,
       );
       assert.match(
         readFileSync(join(deployment, "deployment.md"), "utf8"),
@@ -221,7 +221,7 @@ test(
       assert.match(generatedCoreToml, /\[\[vm\]\]\n\s*size = "performance-2x"\n\s*memory = "4gb"/);
       assert.match(
         execFileSync(bin, ["sandbox", "build", "--dry-run"], { cwd: deployment, encoding: "utf8", env }),
-        /qm-sandbox-base@sha256:a{64}/,
+        /cos-sandbox-base@sha256:a{64}/,
       );
       const outputs = JSON.parse(
         execFileSync(bin, ["outputs", "--json"], { cwd: deployment, encoding: "utf8", env }),
@@ -235,7 +235,7 @@ test(
       execFileSync(bin, ["conformance", "--static"], { cwd: deployment, stdio: "pipe", env });
       assert.match(execFileSync(awsBin, ["check"], { cwd: awsDeployment, encoding: "utf8", env }), /check passed/);
       execFileSync(awsBin, ["infra", "render"], { cwd: awsDeployment, stdio: "pipe", env });
-      const awsConfigPath = join(awsDeployment, "qm.config.jsonc");
+      const awsConfigPath = join(awsDeployment, "cos.config.jsonc");
       writeFileSync(
         awsConfigPath,
         readFileSync(awsConfigPath, "utf8").replace(
@@ -243,7 +243,7 @@ test(
           '"AWS_DEPLOY_IMAGE": $1, "AWS_DEPLOY_IMAGE_VERSION": "1",',
         ),
       );
-      const cluster = "acme-aws-qm";
+      const cluster = "acme-aws-cos";
       const frontDoorTarget = `arn:aws:elasticloadbalancing:us-west-2:000000000000:targetgroup/${cluster}-core-${createHash("sha1").update(`${cluster}:core-public`).digest("hex").slice(0, 6)}/1`;
       const fakeAws = join(dir, "aws");
       writeFileSync(
@@ -270,7 +270,7 @@ else if (command === "ecs describe-services") {
     tags: [{ key: "Deployment", value: "acme-aws" }, { key: "ManagedBy", value: "terraform" }],
   })) });
 } else if (command === "ecs describe-task-definition") json({ taskDefinition: { family: "legacy", containerDefinitions: [] } });
-else if (command === "lambda-microvms get-microvm-image") json({ imageArn: "arn:aws:lambda:us-west-2:000000000000:microvm-image:acme-aws-qm-sandbox" });
+else if (command === "lambda-microvms get-microvm-image") json({ imageArn: "arn:aws:lambda:us-west-2:000000000000:microvm-image:acme-aws-cos-sandbox" });
 else if (command === "lambda-microvms list-microvm-image-versions") json({ items: [{ imageVersion: "1", state: "SUCCESSFUL", status: "ACTIVE" }] });
 else if (command === "secretsmanager get-secret-value") {
   const name = option("--secret-id").split("/").at(-1);
@@ -290,7 +290,7 @@ else if (command === "secretsmanager get-secret-value") {
         env: { ...env, AWS_BIN: fakeAws },
       });
       assert.match(awsPlan, /Plan only/);
-      assert.match(awsPlan, /000000000000\.dkr\.ecr\.us-west-2\.amazonaws\.com\/acme-aws-qm-core@sha256:a{64}/);
+      assert.match(awsPlan, /000000000000\.dkr\.ecr\.us-west-2\.amazonaws\.com\/acme-aws-cos-core@sha256:a{64}/);
       assert.doesNotMatch(awsPlan, /\bPI_(?:MODEL|DETECT_MODEL)\b/);
       execFileSync(awsBin, ["conformance", "--static"], { cwd: awsDeployment, stdio: "pipe", env });
 
@@ -299,7 +299,7 @@ else if (command === "secretsmanager get-secret-value") {
         [
           "--input-type=module",
           "--eval",
-          'import("@yc-software/qm/contract").then((m) => process.stdout.write(String(m.contractVersion)))',
+          'import("@yc-software/cos/contract").then((m) => process.stdout.write(String(m.contractVersion)))',
         ],
         { cwd: deployment, encoding: "utf8" },
       );
@@ -311,7 +311,7 @@ else if (command === "secretsmanager get-secret-value") {
       assert.ok(packed[0]!.files.some(({ path }) => path === "templates/deployment/references/fly.md"));
       assert.ok(packed[0]!.files.some(({ path }) => path === "templates/deployment/references/porter.md"));
       assert.ok(packed[0]!.files.some(({ path }) => path === "templates/fly/core.toml"));
-      assert.ok(!packed[0]!.files.some(({ path }) => path === "src/contract.ts" || path === "bin/qm.ts"));
+      assert.ok(!packed[0]!.files.some(({ path }) => path === "src/contract.ts" || path === "bin/cos.ts"));
     } finally {
       if (registry) await new Promise<void>((resolve) => registry!.close(() => resolve()));
       rmSync(dir, { recursive: true, force: true });
