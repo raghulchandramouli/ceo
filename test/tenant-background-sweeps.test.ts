@@ -353,7 +353,7 @@ describeTwoTenants("background sweeps claim across tenants and work each row und
         store,
         ...singleProcessDeps(),
         client: fake.client,
-        namePrefix: "qmt",
+        namePrefix: "cost",
       });
       const scopes: Pair[] = [
         [scopeId("personal", "alice"), a],
