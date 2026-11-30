@@ -25,7 +25,7 @@ async function mount(content: string): Promise<InstanceType<typeof StableMarkdow
   const block = new StableMarkdown();
   let layout: Promise<void> | undefined;
   block.addEventListener(
-    "qm-content-updating",
+    "cos-content-updating",
     (event) => {
       layout = (event as CustomEvent<Promise<void>>).detail;
     },
@@ -56,7 +56,7 @@ test("rendering works without a global Element constructor", async () => {
 test("a failed render releases its layout notification and can render again", async (t) => {
   const block = await mount("Before");
   let completed = false;
-  block.addEventListener("qm-content-updating", (event) => {
+  block.addEventListener("cos-content-updating", (event) => {
     void (event as CustomEvent<Promise<void>>).detail.then(() => {
       completed = true;
     });
@@ -328,15 +328,15 @@ test("Markdown updates announce their synchronous DOM mutation boundary", async 
   const observed: string[] = [];
   const before = () => observed.push(`before:${block.textContent?.trim()}`);
   const after = () => observed.push(`after:${block.textContent?.trim()}`);
-  document.body.addEventListener("qm-content-updating", before);
-  document.body.addEventListener("qm-content-updated", after);
+  document.body.addEventListener("cos-content-updating", before);
+  document.body.addEventListener("cos-content-updated", after);
   try {
     block.content = "After";
     await block.updateComplete;
     assert.deepEqual(observed, ["before:Before", "after:After"]);
   } finally {
-    document.body.removeEventListener("qm-content-updating", before);
-    document.body.removeEventListener("qm-content-updated", after);
+    document.body.removeEventListener("cos-content-updating", before);
+    document.body.removeEventListener("cos-content-updated", after);
     block.remove();
   }
 });
@@ -352,7 +352,7 @@ test("Markdown completes its layout boundary after nested code finishes renderin
     observed.push(code.textContent ?? "");
     done.resolve();
   };
-  block.addEventListener("qm-content-updated", after);
+  block.addEventListener("cos-content-updated", after);
   try {
     block.content = "```ts\nconst after = 2;\n```";
     await block.updateComplete;
@@ -360,7 +360,7 @@ test("Markdown completes its layout boundary after nested code finishes renderin
     assert.ok(observed.length >= 1);
     assert.match(observed.at(-1)!, /const after = 2;/);
   } finally {
-    block.removeEventListener("qm-content-updated", after);
+    block.removeEventListener("cos-content-updated", after);
     block.remove();
   }
 });
@@ -513,7 +513,7 @@ test("literal HTML remains inert while code and autolinks retain Markdown semant
 
 test("Mermaid fences become diagrams while other code remains code", async () => {
   const block = await mount("```mermaid\nflowchart LR\nA-->B\n```\n\n```js\nconst x = 1\n```");
-  assert.equal(block.querySelector("qm-mermaid")?.getAttribute("code")?.trimEnd(), "flowchart LR\nA-->B");
+  assert.equal(block.querySelector("cos-mermaid")?.getAttribute("code")?.trimEnd(), "flowchart LR\nA-->B");
   assert.equal(block.querySelectorAll("code-block").length, 1);
   block.remove();
 });
@@ -524,15 +524,15 @@ test("streaming Mermaid keeps source and preserves the component on completion",
   block.content = "```mermaid\nflowchart LR\nA-->";
   document.body.append(block);
   await block.updateComplete;
-  const diagram = block.querySelector("qm-mermaid")!;
+  const diagram = block.querySelector("cos-mermaid")!;
   assert.ok(diagram.hasAttribute("pending"));
   block.content += "B\n```";
   await block.updateComplete;
-  assert.equal(block.querySelector("qm-mermaid"), diagram);
+  assert.equal(block.querySelector("cos-mermaid"), diagram);
   assert.equal(diagram.getAttribute("code")?.trimEnd(), "flowchart LR\nA-->B");
   block.isStreaming = false;
   await block.updateComplete;
-  assert.equal(block.querySelector("qm-mermaid"), diagram);
+  assert.equal(block.querySelector("cos-mermaid"), diagram);
   assert.equal(diagram.hasAttribute("pending"), false);
   block.remove();
 });
@@ -543,13 +543,13 @@ test("draft fences become copyable cards that keep the same element while stream
   block.content = "Here's a draft:\n\n```draft\nHi team, quick question about";
   document.body.append(block);
   await block.updateComplete;
-  const card = block.querySelector("qm-draft")!;
+  const card = block.querySelector("cos-draft")!;
   await (card as unknown as { updateComplete: Promise<unknown> }).updateComplete;
   assert.equal(block.querySelectorAll("code-block").length, 0);
   block.content += " **main**.\n\nThanks!\n```\n\n```js\nconst x = 1\n```";
   block.isStreaming = false;
   await block.updateComplete;
-  assert.equal(block.querySelector("qm-draft"), card);
+  assert.equal(block.querySelector("cos-draft"), card);
   await (card as unknown as { updateComplete: Promise<unknown> }).updateComplete;
   const copy = card.querySelector("copy-button") as unknown as { text: string };
   assert.equal(copy.text, "Hi team, quick question about **main**.\n\nThanks!");
