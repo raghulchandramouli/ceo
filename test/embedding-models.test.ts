@@ -134,8 +134,8 @@ test("key-scoped gateway embeddings need no chat capabilities and use gateway cr
   assert.deepEqual(request.init?.headers, {
     "content-type": "application/json",
     "x-gateway-key": "gateway-key",
-    "x-qm-actor": gatewayActorId("U2", "test-actor-key"),
-    "x-qm-purpose": "embedding",
+    "x-cos-actor": gatewayActorId("U2", "test-actor-key"),
+    "x-cos-purpose": "embedding",
   });
   assert.equal(JSON.parse(String(request.init?.body)).model, "embed");
   setGatewayModels([]);
