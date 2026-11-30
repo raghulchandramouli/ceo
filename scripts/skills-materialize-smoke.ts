@@ -27,7 +27,7 @@ function assert(cond: unknown, msg: string): void {
   if (!cond) throw new Error(`ASSERT FAILED: ${msg}`);
 }
 
-const scope = scopeId("personal", "qm-skills-smoke");
+const scope = scopeId("personal", "cos-skills-smoke");
 const sb = createSpritesSandbox({
   ...loadConfig().spritesSandbox,
   initializationStore: smokeMap("sprites_initialization"),
