@@ -133,14 +133,14 @@ function event(
       members: [
         { id: "5", email: "ada@example.com", name: "Ada Lovelace" },
         { id: "6", email: "grace@example.com", name: "Grace Hopper" },
-        { id: "9", name: "QM", bot: true },
+        { id: "9", name: "COS", bot: true },
       ],
     },
     ...(overrides.thread ? { thread_id: overrides.thread } : {}),
     message: {
       id: overrides.messageId ?? "1001",
       user: overrides.bot
-        ? { id: "9", name: "QM", bot: true }
+        ? { id: "9", name: "COS", bot: true }
         : { id: "5", email: "ada@example.com", name: "Ada Lovelace" },
       body: overrides.body ?? "hello there",
       mentions_agent: overrides.mentions ?? false,
@@ -1352,7 +1352,7 @@ test("a person's reaction to the agent's message starts one turn, while the agen
         reaction: { name: "white_check_mark", user: base.chat.members.find((m) => m.id === reactor) },
         message:
           on === "agent"
-            ? { ...base.message, id: "1003", user: { id: "9", name: "QM", bot: true }, app_post: true }
+            ? { ...base.message, id: "1003", user: { id: "9", name: "COS", bot: true }, app_post: true }
             : { ...base.message, id: "1050" },
       };
     };
