@@ -172,7 +172,7 @@ function createFlyMachinesApi(opts: { token: string; fetchImpl?: typeof fetch })
       const volumes = parse<Array<{ id: string; name: string; region: string }>>(
         `list volumes in ${appName}`,
         listed,
-      ).filter((volume) => name === "qm_data" || volume.name === name);
+      ).filter((volume) => name === "cos_data" || volume.name === name);
       if (volumes.length) {
         if (volumes.length !== 1 || volumes[0]!.name !== name || volumes[0]!.region !== region) {
           throw new Error(`fly app ${appName} has unexpected volumes; reconcile storage before deploying`);
@@ -384,11 +384,11 @@ export function createFlyDeployProvider(opts: FlyDeployProviderOptions): DeployP
     ...(opts.privateTransport ? { socksProxyPort: await opts.privateTransport.ensure() } : {}),
   });
   const volumeNameFor = (d: PublishedApp): string =>
-    opts.sharedAppName ? `qm_${createHash("sha256").update(d.id).digest("hex").slice(0, 24)}` : "qm_data";
+    opts.sharedAppName ? `cos_${createHash("sha256").update(d.id).digest("hex").slice(0, 24)}` : "cos_data";
   const appMachines = async (d: PublishedApp): Promise<FlyMachine[]> => {
     const machines = await api.listMachines(appNameFor(d));
     return opts.sharedAppName
-      ? machines.filter((machine) => machine.config?.metadata?.qm_deployment_id === d.id)
+      ? machines.filter((machine) => machine.config?.metadata?.cos_deployment_id === d.id)
       : machines;
   };
   async function portFor(d: PublishedApp): Promise<number> {
@@ -415,7 +415,7 @@ export function createFlyDeployProvider(opts: FlyDeployProviderOptions): DeployP
 
   const machineConfig = (d: PublishedApp, version: AppVersion, bundle: string, port: number): FlyMachineConfig => ({
     image: opts.baseImage,
-    ...(opts.sharedAppName ? { metadata: { qm_deployment_id: d.id } } : {}),
+    ...(opts.sharedAppName ? { metadata: { cos_deployment_id: d.id } } : {}),
     env: { ...version.env, PORT: String(APP_PORT) },
     guest: GUEST,
     files: [{ guest_path: BUNDLE_GUEST_PATH, raw_value: bundle }],
