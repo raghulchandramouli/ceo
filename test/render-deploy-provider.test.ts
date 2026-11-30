@@ -71,7 +71,7 @@ function fixture(appRegion?: string) {
     projectId: "prj-test",
     environmentId: "env-test",
     appRegion,
-    source: { repo: "https://github.com/test/qm", branch: "release", commit: sha },
+    source: { repo: "https://github.com/test/cos", branch: "release", commit: sha },
     store,
     artifacts,
     resources: {
@@ -100,13 +100,13 @@ function fixture(appRegion?: string) {
         if (status) return new Response(null, { status, ...(headers ? { headers } : {}) });
         throw new TypeError("connection lost before write");
       }
-      if (url.hostname === "qm-private") {
-        const token = new Headers(init?.headers).get("x-qm-render-app-token");
+      if (url.hostname === "cos-private") {
+        const token = new Headers(init?.headers).get("x-cos-render-app-token");
         const raw = (await store.get(publishedApp.id))!.token;
         if (token === raw) return new Response(null, { status: 403 });
         const nonce = readinessNonce === undefined ? manifestNonce : readinessNonce;
         return readinessResponse(
-          new Response(null, { status: 204, headers: nonce ? { "x-qm-render-app-ready": nonce } : {} }),
+          new Response(null, { status: 204, headers: nonce ? { "x-cos-render-app-ready": nonce } : {} }),
         );
       }
       if (path === "/environments/env-test") return response({ id: "env-test", projectId: "prj-test" });
@@ -126,7 +126,7 @@ function fixture(appRegion?: string) {
           id: "srv-app",
           ...body,
           suspended: "not_suspended",
-          serviceDetails: { ...body.serviceDetails, url: "https://qm-private" },
+          serviceDetails: { ...body.serviceDetails, url: "https://cos-private" },
         };
         const deploy = { id: `dep-${deploys.length}`, status: "update_failed", commit: { id: "b".repeat(40) } };
         deploys.unshift(deploy);
@@ -141,8 +141,8 @@ function fixture(appRegion?: string) {
         service = { ...service, ...body, serviceDetails: { ...service.serviceDetails, ...body.serviceDetails } };
         return response(service);
       }
-      if (path === "/services/srv-app/env-vars/QM_DEPLOYMENT_ID")
-        return response({ value: activeEnv.find((row) => row.key === "QM_DEPLOYMENT_ID")?.value });
+      if (path === "/services/srv-app/env-vars/COS_DEPLOYMENT_ID")
+        return response({ value: activeEnv.find((row) => row.key === "COS_DEPLOYMENT_ID")?.value });
       if (path === "/services/srv-app/env-vars" && method === "PUT") {
         activeEnv = body;
         if (foreignDeployOnEnvWrite)
@@ -171,7 +171,7 @@ function fixture(appRegion?: string) {
         return response(deploys.find((deploy) => path.endsWith(deploy.id)));
       if (path === "/services/srv-app/deploys" && method === "POST") {
         if (service.suspended === "suspended") return response({ message: "cannot deploy suspended service" }, 400);
-        const appId = activeEnv.find((row) => row.key === "QM_DEPLOYMENT_ID").value;
+        const appId = activeEnv.find((row) => row.key === "COS_DEPLOYMENT_ID").value;
         assert.equal((await store.get(appId))?.pending?.readinessNonce, manifestNonce);
         const deploy = { id: `dep-${deploys.length}`, status: outcome, commit: { id: builtCommit ?? body.commitId } };
         for (const previous of deploys)
@@ -369,10 +369,10 @@ test("Render app create, update, rollback, and archive retain one service with a
   assert.equal(created.environmentId, "env-app");
   assert.equal(f.environment.networkIsolationEnabled, true);
   assert.equal(f.environment.projectId, "prj-test");
-  assert.deepEqual(created.envVars, [{ key: "QM_DEPLOYMENT_ID", value: d.id }]);
+  assert.deepEqual(created.envVars, [{ key: "COS_DEPLOYMENT_ID", value: d.id }]);
   assert.deepEqual(created.secretFiles, []);
   assert.equal(created.serviceDetails.envSpecificDetails.dockerCommand, "/bin/sh -c exit 0");
-  assert.equal(created.repo, "https://github.com/test/qm");
+  assert.equal(created.repo, "https://github.com/test/cos");
   assert.deepEqual(created.serviceDetails.disk, { name: "data", mountPath: "/data", sizeGB: 1 });
   assert.equal(created.serviceDetails.maxShutdownDelaySeconds, undefined);
   assert.equal(f.provider.profile.dataDir, "/data");
@@ -568,7 +568,7 @@ test("Render keeps the failure as the cause of unconfirmed bootstraps and deploy
     return true;
   });
   await f.provider.apply(d, v1);
-  f.failNextRequest("GET", "/__qm_ready", undefined, Number.POSITIVE_INFINITY);
+  f.failNextRequest("GET", "/__cos_ready", undefined, Number.POSITIVE_INFINITY);
   await assert.rejects(f.provider.apply(d, { ...v1, version: 2 }), (error: Error) => {
     assert.match(error.message, /unconfirmed deployment/);
     assert.match((error.cause as Error).message, /connection lost/);
@@ -728,7 +728,7 @@ test("A restarted Render provider reconciles a pending deploy against its saved 
   assert.equal(f.calls.filter((call) => call.method === "POST" && call.path.endsWith("/deploys")).length, 1);
 });
 
-test("Render recreates an app service deleted outside QM and archives without it", async () => {
+test("Render recreates an app service deleted outside COS and archives without it", async () => {
   const f = fixture();
   const d = f.deployment;
   const v1 = d.versions[0]!;
@@ -773,12 +773,12 @@ for (const failure of ["502", "200", "wrong nonce", "missing nonce", "timeout"])
       if (probes !== readyProbes) return response;
       if (failure === "timeout") throw new DOMException("Readiness request timed out", "TimeoutError");
       if (failure === "wrong nonce")
-        return new Response(null, { status: 204, headers: { "x-qm-render-app-ready": "old-instance" } });
+        return new Response(null, { status: 204, headers: { "x-cos-render-app-ready": "old-instance" } });
       if (failure === "missing nonce") return new Response(null, { status: 204 });
       return new Response(null, { status: Number(failure) });
     };
     const endpoint = await f.provider.apply(f.deployment, f.deployment.versions[0]!);
-    assert.equal(endpoint.host, "qm-private");
+    assert.equal(endpoint.host, "cos-private");
     assert.equal(probes, readyProbes * 2);
     const record = (await f.store.get(f.deployment.id))!;
     assert.equal(record.liveVersion, 1);
