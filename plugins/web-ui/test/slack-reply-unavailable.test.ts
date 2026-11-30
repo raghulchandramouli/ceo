@@ -31,9 +31,9 @@ test("unavailable Slack linking shows one explanation and recovers when configur
     await h.boot();
     h.releaseTranscript();
     await h.openSession(session);
-    await until(() => !!document.querySelector("qm-slack-reply [role=alert]"));
-    const reply = document.querySelector("qm-slack-reply")!;
-    assert.equal(reply.querySelector("qm-slack-account"), null);
+    await until(() => !!document.querySelector("cos-slack-reply [role=alert]"));
+    const reply = document.querySelector("cos-slack-reply")!;
+    assert.equal(reply.querySelector("cos-slack-account"), null);
     assert.equal(reply.querySelectorAll("[role=alert]").length, 1);
     assert.match(reply.textContent!, /Slack linking isn’t configured/);
     configured = true;
