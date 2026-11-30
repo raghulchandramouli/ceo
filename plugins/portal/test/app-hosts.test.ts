@@ -8,7 +8,7 @@ const secret = "app-hosts-session-test-secret";
 const sessionKey = deriveKey(secret, "portal.session.v1");
 const alpha = "00000000-0000-4000-8000-00000000000a";
 const beta = "00000000-0000-4000-8000-00000000000b";
-const appHosts: Record<string, string> = { "nitroduck-dash.qm.test": alpha, "beta7-dash.qm.test": beta };
+const appHosts: Record<string, string> = { "nitroduck-dash.cos.test": alpha, "beta7-dash.cos.test": beta };
 const proxied: Array<{ host: string; path: string; appHost: boolean }> = [];
 const claimed = new Set<string>();
 
@@ -29,7 +29,11 @@ const upstream = createServer((req, res) => {
       claimed.add(id);
       return void res.end(JSON.stringify({ claimed: fresh ? id : null }));
     }
-    proxied.push({ host: String(req.headers.host), path: url.pathname, appHost: req.headers["x-qm-app-host"] === "1" });
+    proxied.push({
+      host: String(req.headers.host),
+      path: url.pathname,
+      appHost: req.headers["x-cos-app-host"] === "1",
+    });
     res.end(JSON.stringify({ path: url.pathname }));
   })().catch(() => {
     res.statusCode = 500;
@@ -40,8 +44,8 @@ await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
 const upstreamUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
 Object.assign(process.env, {
   NODE_ENV: "test",
-  PUBLIC_WEB_URL: "http://mt.qm.test",
-  PORTAL_APPS_DOMAIN: "qm.test",
+  PUBLIC_WEB_URL: "http://mt.cos.test",
+  PORTAL_APPS_DOMAIN: "cos.test",
   PORTAL_SESSION_SECRET: secret,
   PORTAL_IDENTITY_SECRET: "app-hosts-identity-secret-0123456789",
   CORE_ORG_ID: "acme",
@@ -113,43 +117,43 @@ const minted = (r: HostResponse) =>
 
 test("the portal host stays the portal, while <handle>-<app> hosts go to the app gateway", async () => {
   proxied.length = 0;
-  await onHost("mt.qm.test", "/");
+  await onHost("mt.cos.test", "/");
   assert.equal(
     proxied.some((p) => p.appHost),
     false,
   );
-  await onHost("nitroduck-dash.qm.test", "/reports?x=1");
-  assert.deepEqual(proxied.at(-1), { host: "nitroduck-dash.qm.test", path: "/reports", appHost: true });
+  await onHost("nitroduck-dash.cos.test", "/reports?x=1");
+  assert.deepEqual(proxied.at(-1), { host: "nitroduck-dash.cos.test", path: "/reports", appHost: true });
 });
 
 test("a shared-host session hands off to its own company's app host as a host-only cookie, once", async () => {
-  const to = "http://nitroduck-dash.qm.test/reports?dpl_signin=1";
-  const start = await onHost("mt.qm.test", `/auth/host?to=${encodeURIComponent(to)}`, session(alpha));
+  const to = "http://nitroduck-dash.cos.test/reports?dpl_signin=1";
+  const start = await onHost("mt.cos.test", `/auth/host?to=${encodeURIComponent(to)}`, session(alpha));
   assert.equal(start.status, 302);
-  assert.match(start.location, /^http:\/\/nitroduck-dash\.qm\.test\/auth\/handoff\?token=/);
-  const handoff = start.location.slice("http://nitroduck-dash.qm.test".length);
-  assert.equal((await onHost("beta7-dash.qm.test", handoff)).status, 400);
-  const landed = await onHost("nitroduck-dash.qm.test", handoff);
+  assert.match(start.location, /^http:\/\/nitroduck-dash\.cos\.test\/auth\/handoff\?token=/);
+  const handoff = start.location.slice("http://nitroduck-dash.cos.test".length);
+  assert.equal((await onHost("beta7-dash.cos.test", handoff)).status, 400);
+  const landed = await onHost("nitroduck-dash.cos.test", handoff);
   assert.equal(landed.status, 302);
   assert.equal(landed.location, "/reports?dpl_signin=1");
   const cookie = minted(landed)!;
   assert.doesNotMatch(cookie, /domain=/i);
   const claims = open(readCookie(cookie.split(";")[0], "portal_session"), sessionKey);
   assert.equal(claims?.t, alpha);
-  assert.equal((await onHost("nitroduck-dash.qm.test", handoff)).status, 400);
+  assert.equal((await onHost("nitroduck-dash.cos.test", handoff)).status, 400);
 });
 
 test("another company's app host gets no handoff and is sent to sign in", async () => {
   const refused = await onHost(
-    "mt.qm.test",
-    `/auth/host?to=${encodeURIComponent("http://beta7-dash.qm.test/")}`,
+    "mt.cos.test",
+    `/auth/host?to=${encodeURIComponent("http://beta7-dash.cos.test/")}`,
     session(alpha),
   );
   assert.equal(refused.status, 302);
   assert.match(refused.location, /^\/auth\/login\?returnTo=/);
   const unknown = await onHost(
-    "mt.qm.test",
-    `/auth/host?to=${encodeURIComponent("http://nosuch-dash.qm.test/")}`,
+    "mt.cos.test",
+    `/auth/host?to=${encodeURIComponent("http://nosuch-dash.cos.test/")}`,
     session(alpha),
   );
   assert.equal(unknown.status, 400);
