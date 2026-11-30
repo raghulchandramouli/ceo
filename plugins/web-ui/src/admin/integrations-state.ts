@@ -189,7 +189,7 @@ class SlackInstallationState extends Status {
       else await this.start(step!);
     }
     if (step === "connected" && this.data.configured && this.data.setup?.connected)
-      this.setStatus("Connected. You can return to your QM conversation.", "ok");
+      this.setStatus("Connected. You can return to your COS conversation.", "ok");
   }
   async run(busy: string, work: () => Promise<unknown>, failure?: string) {
     this.busy = busy;
@@ -252,7 +252,7 @@ class SlackInstallationState extends Status {
     if (
       this.busy ||
       !confirm(
-        "Disconnect this Slack app? QM will stop replying in Slack until you reconnect. The app will remain installed in your workspace.",
+        "Disconnect this Slack app? COS will stop replying in Slack until you reconnect. The app will remain installed in your workspace.",
       )
     )
       return;
