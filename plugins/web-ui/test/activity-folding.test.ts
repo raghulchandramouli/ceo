@@ -91,7 +91,7 @@ test("steering separates tool folds with a visible unlabelled user message", asy
     assert.equal(document.querySelectorAll(".inline-steer").length, 1);
     assert.equal(document.querySelectorAll(".message-stack > .steered-row").length, 0);
     assert.equal(
-      steer.querySelector<HTMLElement & { content: string }>("qm-markdown")?.content,
+      steer.querySelector<HTMLElement & { content: string }>("cos-markdown")?.content,
       "Use the smaller sample",
     );
     assert.equal(steer.closest("details"), null);
@@ -172,7 +172,7 @@ test("a steer the model has not read shows once in the transcript, then once ins
     assert.equal(document.querySelectorAll(".inline-steer").length, 1);
     assert.ok(row.querySelector(".steered-row .user-bubble"));
     assert.equal(
-      row.querySelector<HTMLElement & { content: string }>("qm-markdown")?.content,
+      row.querySelector<HTMLElement & { content: string }>("cos-markdown")?.content,
       "Use the smaller sample",
     );
     assert.equal(document.querySelector(".queued-chip"), null);
