@@ -6,11 +6,11 @@ import { fileURLToPath } from "node:url";
 import { flyTo } from "./cursor.mjs";
 
 const binary =
-  process.env.QM_DESK_BIN ??
+  process.env.COS_DESK_BIN ??
   (app.isPackaged
     ? path.join(process.resourcesPath, "desk")
     : path.join(path.dirname(fileURLToPath(import.meta.url)), "desk/target/release/desk"));
-const paced = process.env.QM_DESK_CURSOR !== "0";
+const paced = process.env.COS_DESK_CURSOR !== "0";
 let child;
 let pending;
 let activeOwner;
