@@ -115,9 +115,9 @@ function version(): string {
   return cliVersion();
 }
 
-const CLI_NAME = "qm";
+const CLI_NAME = "cos";
 
-const HELP = `${bold(CLI_NAME)} — control-plane CLI for a QM deployment
+const HELP = `${bold(CLI_NAME)} — control-plane CLI for a COS deployment
 
 ${bold("USAGE")}
   ${CLI_NAME} <command> [options]
@@ -136,7 +136,7 @@ ${bold("DEPLOY (operator)")} ${dim("— runs in the deployment directory")}
   setup [path]                             interactive wizard: scaffold if needed, then walk the
                                            missing secrets with per-provider instructions
   up                                       build images and bring the deployment up
-     --build-from[=<qm-repo>]              build from local Dockerfiles instead of pulling
+     --build-from[=<cos-repo>]              build from local Dockerfiles instead of pulling
      --build-only --image-label <label>
        --candidate-out <file>               build immutable AWS images and write their manifest
      --candidate <file>                    snapshot, migrate, and deploy exact AWS candidate images
@@ -174,16 +174,16 @@ ${bold("DEPLOY (operator)")} ${dim("— runs in the deployment directory")}
   down [--purge]                           stop the deployment (--purge deletes Docker or Render data)
   rollback [--to <target>]                 roll back workloads (AWS: prior deployment manifest,
                                            or manifest id/release label; Render: previous release,
-                                           or a release label from qm status, a commit, or a deploy ID)
+                                           or a release label from cos status, a commit, or a deploy ID)
   sandbox build [--from <img>] [--tag <t>] [--dry-run]
                                            build and validate the sandbox image locally
 
   ${dim("Options (apply to all deploy commands):")}
-    --config <path>                        path to deploy config (default: qm.config.jsonc in deploy dir)
+    --config <path>                        path to deploy config (default: cos.config.jsonc in deploy dir)
     --env-file <path>                      path to .env (default: .env in the deploy dir)
     --sandbox-dir <path>                   path to the sandbox layer dir (default: sandbox/ in the deploy dir)
 
-${bold("TENANTS (operator)")} ${dim("— runs in the QM repo with DATABASE_URL set to the database owner login")}
+${bold("TENANTS (operator)")} ${dim("— runs in the COS repo with DATABASE_URL set to the database owner login")}
   tenant create [--brand-name <name>] [--partner-chat-account <account>]
                                            create a tenant; reuse a bound account without changing settings
   tenant list                              list tenants
@@ -194,7 +194,7 @@ ${bold("TENANTS (operator)")} ${dim("— runs in the QM repo with DATABASE_URL s
   db grant <role>                          grant the app login <role> access to the public and pgboss schemas;
                                            run as the database owner after migrations
 
-${bold("DEVELOP (contributor)")} ${dim("— runs in the QM repo")}
+${bold("DEVELOP (contributor)")} ${dim("— runs in the COS repo")}
   dev up [--surface web|slack|both] [--org <id>] · dev down · dev status · dev restart · dev canary · dev logs · dev doctor [options]
                                            run the supervised contributor engine in scripts/dev/
   dev --ci [up|down]                       CI mode: core only (Slack in-process), no pool lease (live-e2e)
