@@ -6,7 +6,7 @@ import type { RenderWorkload } from "./render-services.ts";
 
 export const renderMinioCommand = "minio server --address 0.0.0.0:9000 /data";
 
-export const renderMinioSecretNames = ["MINIO_ROOT_USER", "MINIO_ROOT_PASSWORD", "QM_STORAGE_SECRET_KEY"];
+export const renderMinioSecretNames = ["MINIO_ROOT_USER", "MINIO_ROOT_PASSWORD", "COS_STORAGE_SECRET_KEY"];
 
 export function renderMinioWorkload(render: RenderConfig): RenderWorkload {
   return {
@@ -33,9 +33,9 @@ export function renderMinioEnv(
     HOST: "0.0.0.0",
     PORT: "9000",
     MINIO_BROWSER: "off",
-    MINIO_ROOT_USER: existing.MINIO_ROOT_USER ?? `qm-root-${randomBytes(12).toString("hex")}`,
+    MINIO_ROOT_USER: existing.MINIO_ROOT_USER ?? `cos-root-${randomBytes(12).toString("hex")}`,
     MINIO_ROOT_PASSWORD: existing.MINIO_ROOT_PASSWORD ?? randomBytes(32).toString("hex"),
-    QM_STORAGE_SECRET_KEY: existing.QM_STORAGE_SECRET_KEY ?? randomBytes(32).toString("hex"),
+    COS_STORAGE_SECRET_KEY: existing.COS_STORAGE_SECRET_KEY ?? randomBytes(32).toString("hex"),
     MINIO_API_STALE_UPLOADS_EXPIRY: "24h",
     MINIO_API_STALE_UPLOADS_CLEANUP_INTERVAL: "6h",
     MINIO_API_CORS_ALLOW_ORIGIN: publicUrl,
@@ -54,7 +54,7 @@ const storagePolicy = {
         "s3:GetLifecycleConfiguration",
         "s3:PutLifecycleConfiguration",
       ],
-      Resource: ["arn:aws:s3:::qm-storage"],
+      Resource: ["arn:aws:s3:::cos-storage"],
     },
     {
       Effect: "Allow",
@@ -65,7 +65,7 @@ const storagePolicy = {
         "s3:AbortMultipartUpload",
         "s3:ListMultipartUploadParts",
       ],
-      Resource: ["arn:aws:s3:::qm-storage/*"],
+      Resource: ["arn:aws:s3:::cos-storage/*"],
     },
   ],
 };
@@ -77,7 +77,7 @@ export function renderMinioInitCommand(slug: string): string {
 umask 077
 : "\${MINIO_ROOT_USER:?MINIO_ROOT_USER is missing}"
 : "\${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is missing}"
-: "\${QM_STORAGE_SECRET_KEY:?QM_STORAGE_SECRET_KEY is missing}"
+: "\${COS_STORAGE_SECRET_KEY:?COS_STORAGE_SECRET_KEY is missing}"
 carriage_return=$(printf '\\r')
 line_feed='
 '
@@ -91,15 +91,15 @@ require_single_line() {
 }
 require_single_line MINIO_ROOT_USER "$MINIO_ROOT_USER"
 require_single_line MINIO_ROOT_PASSWORD "$MINIO_ROOT_PASSWORD"
-require_single_line QM_STORAGE_SECRET_KEY "$QM_STORAGE_SECRET_KEY"
-if [ "$MINIO_ROOT_USER" = "qm-storage" ]; then
-  printf 'MinIO root and QM users must be different\\n' >&2
+require_single_line COS_STORAGE_SECRET_KEY "$COS_STORAGE_SECRET_KEY"
+if [ "$MINIO_ROOT_USER" = "cos-storage" ]; then
+  printf 'MinIO root and COS users must be different\\n' >&2
   exit 1
 fi
-mc_config=$(mktemp -d /tmp/qm-minio.XXXXXX)
+mc_config=$(mktemp -d /tmp/cos-minio.XXXXXX)
 trap 'rm -rf "$mc_config"' EXIT
 trap 'exit 1' HUP INT TERM
-unset MC_HOST_qm MC_CONFIG_ENV_FILE
+unset MC_HOST_cos MC_CONFIG_ENV_FILE
 mc_quiet() { timeout -s TERM -k 5 30 mc --config-dir "$mc_config" --no-color "$@" >/dev/null; }
 run_mc() {
   operation=$1
@@ -108,18 +108,18 @@ run_mc() {
   printf 'MinIO initialization failed: %s (exit %s)\\n' "$operation" "$status" >&2
   exit "$status"
 }
-printf '%s\\n%s\\n' "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" | run_mc 'root connection' alias set qm http://${slug}:9000 --api S3v4 --path on
-run_mc 'readiness check' ready qm
-run_mc 'bucket creation' mb --ignore-existing qm/qm-storage
-run_mc 'private bucket access' anonymous set none qm/qm-storage
-cat >"$mc_config/policy.json" <<'QM_MINIO_POLICY'
+printf '%s\\n%s\\n' "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" | run_mc 'root connection' alias set cos http://${slug}:9000 --api S3v4 --path on
+run_mc 'readiness check' ready cos
+run_mc 'bucket creation' mb --ignore-existing cos/cos-storage
+run_mc 'private bucket access' anonymous set none cos/cos-storage
+cat >"$mc_config/policy.json" <<'COS_MINIO_POLICY'
 ${JSON.stringify(storagePolicy)}
-QM_MINIO_POLICY
-run_mc 'storage policy' admin policy create qm qm-storage "$mc_config/policy.json"
-printf '%s\\n' "$QM_STORAGE_SECRET_KEY" | run_mc 'storage user' admin user add qm qm-storage
-if ! mc_quiet admin policy attach qm qm-storage --user qm-storage; then
-  run_mc 'storage policy detachment' admin policy detach qm qm-storage --user qm-storage
-  run_mc 'storage policy attachment' admin policy attach qm qm-storage --user qm-storage
+COS_MINIO_POLICY
+run_mc 'storage policy' admin policy create cos cos-storage "$mc_config/policy.json"
+printf '%s\\n' "$COS_STORAGE_SECRET_KEY" | run_mc 'storage user' admin user add cos cos-storage
+if ! mc_quiet admin policy attach cos cos-storage --user cos-storage; then
+  run_mc 'storage policy detachment' admin policy detach cos cos-storage --user cos-storage
+  run_mc 'storage policy attachment' admin policy attach cos cos-storage --user cos-storage
 fi
 printf 'MinIO storage is ready\\n'
 `;
