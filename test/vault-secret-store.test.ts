@@ -26,7 +26,7 @@ function fakeVault() {
     requests.push({ method, path: url.pathname, token, namespace: headers.get("x-vault-namespace") });
     if (url.pathname.endsWith("/login")) {
       const body = JSON.parse(String(init?.body)) as { role: string; jwt: string };
-      if (body.role !== "qm" || body.jwt !== "projected-jwt")
+      if (body.role !== "cos" || body.jwt !== "projected-jwt")
         return Response.json({ errors: ["permission denied"] }, { status: 403 });
       const issued = `session-${++logins}`;
       sessions.add(issued);
@@ -56,7 +56,7 @@ function fakeVault() {
 }
 
 function file(contents: string): string {
-  const path = join(mkdtempSync(join(tmpdir(), "qm-vault-")), "token");
+  const path = join(mkdtempSync(join(tmpdir(), "cos-vault-")), "token");
   writeFileSync(path, `${contents}\n`);
   return path;
 }
@@ -64,7 +64,7 @@ function file(contents: string): string {
 const kubernetes = (): VaultAuth => ({
   method: "kubernetes",
   mount: "kubernetes",
-  role: "qm",
+  role: "cos",
   jwtFile: file("projected-jwt"),
 });
 
@@ -167,20 +167,20 @@ test("vault store: refuses to call Vault with no bound tenant", async () => {
 });
 
 test("vault config: reads the auth method from the environment", () => {
-  const env = { DATABASE_URL: "postgres://localhost/qm", VAULT_ADDR: "http://vault:8200/" };
+  const env = { DATABASE_URL: "postgres://localhost/cos", VAULT_ADDR: "http://vault:8200/" };
   assert.throws(() => loadConfig({ ...env }), /VAULT_TOKEN or VAULT_TOKEN_FILE/);
   assert.deepEqual(loadConfig({ ...env, VAULT_TOKEN: "t" }).vault, {
     addr: "http://vault:8200",
     kvMount: "secret",
     auth: { method: "token", token: "t" },
   });
-  assert.deepEqual(loadConfig({ ...env, VAULT_AUTH_METHOD: "kubernetes", VAULT_AUTH_ROLE: "qm" }).vault?.auth, {
+  assert.deepEqual(loadConfig({ ...env, VAULT_AUTH_METHOD: "kubernetes", VAULT_AUTH_ROLE: "cos" }).vault?.auth, {
     method: "kubernetes",
     mount: "kubernetes",
-    role: "qm",
+    role: "cos",
     jwtFile: "/var/run/secrets/kubernetes.io/serviceaccount/token",
   });
-  assert.throws(() => loadConfig({ ...env, VAULT_AUTH_METHOD: "jwt", VAULT_AUTH_ROLE: "qm" }), /VAULT_AUTH_JWT_FILE/);
+  assert.throws(() => loadConfig({ ...env, VAULT_AUTH_METHOD: "jwt", VAULT_AUTH_ROLE: "cos" }), /VAULT_AUTH_JWT_FILE/);
   assert.throws(() => loadConfig({ ...env, VAULT_AUTH_METHOD: "approle" }), /not recognized/);
-  assert.equal(loadConfig({ DATABASE_URL: "postgres://localhost/qm" }).vault, undefined);
+  assert.equal(loadConfig({ DATABASE_URL: "postgres://localhost/cos" }).vault, undefined);
 });
