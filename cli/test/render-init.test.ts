@@ -8,10 +8,10 @@ import { fileURLToPath } from "node:url";
 import { loadConfigAt } from "../src/config.ts";
 import { runChecks } from "../src/commands/check.ts";
 
-const cli = fileURLToPath(new URL("../bin/qm.ts", import.meta.url));
+const cli = fileURLToPath(new URL("../bin/cos.ts", import.meta.url));
 
-test("qm init --target render creates a deployment from the selected Git source", (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-render-init-"));
+test("cos init --target render creates a deployment from the selected Git source", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "cos-render-init-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const result = spawnSync(
     process.execPath,
@@ -24,7 +24,7 @@ test("qm init --target render creates a deployment from the selected Git source"
       "--target",
       "render",
       "--repo",
-      "https://github.com/acme/qm",
+      "https://github.com/acme/cos",
       "--branch",
       "main",
     ],
@@ -33,20 +33,20 @@ test("qm init --target render creates a deployment from the selected Git source"
     },
   );
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  const config = loadConfigAt(join(dir, "qm.config.jsonc")).config;
-  assert.deepEqual(config.render!.source, { repo: "https://github.com/acme/qm", branch: "main" });
+  const config = loadConfigAt(join(dir, "cos.config.jsonc")).config;
+  assert.deepEqual(config.render!.source, { repo: "https://github.com/acme/cos", branch: "main" });
   assert.equal(config.sandbox!.backend, "render");
-  assert.ok(existsSync(join(dir, ".codex", "skills", "deploy-qm", "references", "render.md")));
+  assert.ok(existsSync(join(dir, ".codex", "skills", "deploy-cos", "references", "render.md")));
   assert.doesNotMatch(readFileSync(join(dir, ".env"), "utf8"), /^AWS_(ACCESS_KEY_ID|SECRET_ACCESS_KEY)=/m);
   assert.match(readFileSync(join(dir, ".env"), "utf8"), /^RENDER_API_KEY=$/m);
-  config.sandbox!.baseImage = `ghcr.io/yc-software/qm/sandbox-base:${"c".repeat(40)}@sha256:${"d".repeat(64)}`;
+  config.sandbox!.baseImage = `ghcr.io/yc-software/cos/sandbox-base:${"c".repeat(40)}@sha256:${"d".repeat(64)}`;
   const { layer } = runChecks(config, dir, join(dir, "sandbox"), { report: false });
   assert.deepEqual(layer.errors, []);
   assert.equal(layer.skills.find((skill) => skill.dir === "render-platform")?.frontmatter.name, "render-platform");
 });
 
-test("qm init rejects a Render deployment without a Git source before writing files", (t) => {
-  const root = mkdtempSync(join(tmpdir(), "qm-render-source-required-"));
+test("cos init rejects a Render deployment without a Git source before writing files", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "cos-render-source-required-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const dir = join(root, "deployment");
   const result = spawnSync(process.execPath, [cli, "init", dir, "--target", "render"], { encoding: "utf8" });
@@ -55,8 +55,8 @@ test("qm init rejects a Render deployment without a Git source before writing fi
   assert.equal(existsSync(dir), false);
 });
 
-test("qm init stores the selected Render Git source and rejects partial source flags", (t) => {
-  const root = mkdtempSync(join(tmpdir(), "qm-render-source-"));
+test("cos init stores the selected Render Git source and rejects partial source flags", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "cos-render-source-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const dir = join(root, "deployment");
   const result = spawnSync(
@@ -70,21 +70,21 @@ test("qm init stores the selected Render Git source and rejects partial source f
       "--target",
       "render",
       "--repo",
-      "https://github.com/acme/qm",
+      "https://github.com/acme/cos",
       "--branch",
       "feature/render",
     ],
     { encoding: "utf8" },
   );
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(loadConfigAt(join(dir, "qm.config.jsonc")).config.render!.source, {
-    repo: "https://github.com/acme/qm",
+  assert.deepEqual(loadConfigAt(join(dir, "cos.config.jsonc")).config.render!.source, {
+    repo: "https://github.com/acme/cos",
     branch: "feature/render",
   });
   const invalid = join(root, "invalid");
   const rejected = spawnSync(
     process.execPath,
-    [cli, "init", invalid, "--target", "render", "--repo", "https://github.com/acme/qm"],
+    [cli, "init", invalid, "--target", "render", "--repo", "https://github.com/acme/cos"],
     { encoding: "utf8" },
   );
   assert.notEqual(rejected.status, 0);
