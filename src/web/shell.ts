@@ -68,7 +68,7 @@ function webReleaseStore(config: Config): WebReleaseStore {
           ...(config.s3Region ? { region: config.s3Region } : {}),
           ...(config.s3Prefix ? { prefix: config.s3Prefix } : {}),
         }),
-        join(tmpdir(), "qm-web-ui-assets"),
+        join(tmpdir(), "cos-web-ui-assets"),
       )
     : createLocalWebReleaseStore(join(config.dataDir, "web-ui"));
 }
@@ -115,7 +115,7 @@ function sharedSessionHtml(template: string, transcript: unknown): string {
 function spaCsp(env: NodeJS.ProcessEnv, frameAncestors: string): string {
   const { scriptOrigins, connectOrigins } = analyticsHookConfig(env.WEB_UI_ANALYTICS);
   const browserErrors = browserErrorConfig(env);
-  const slack = env.QM_SLACK_SERVICE_URL ? ` ${new URL(env.QM_SLACK_SERVICE_URL).origin} https://slack.com` : "";
+  const slack = env.COS_SLACK_SERVICE_URL ? ` ${new URL(env.COS_SLACK_SERVICE_URL).origin} https://slack.com` : "";
   return [
     "default-src 'self'",
     `script-src 'self' 'wasm-unsafe-eval'${scriptOrigins.map((origin) => ` ${origin}`).join("")}`,
@@ -145,7 +145,7 @@ export function createWebShell(
     ...headers,
     "content-security-policy": policy,
     "strict-transport-security": "max-age=63072000; includeSubDomains",
-    "referrer-policy": env.QM_SLACK_SERVICE_URL ? "strict-origin" : "no-referrer",
+    "referrer-policy": env.COS_SLACK_SERVICE_URL ? "strict-origin" : "no-referrer",
     "x-content-type-options": "nosniff",
     "x-frame-options": "SAMEORIGIN",
   });
@@ -174,7 +174,10 @@ export function createWebShell(
     );
     if (policy === csp) headers["x-frame-options"] = framing!;
     else res.removeHeader("x-frame-options");
-    const stamped = html.replace("</head>", () => `<meta name="qm-release" content="${escapeHtml(release)}" /></head>`);
+    const stamped = html.replace(
+      "</head>",
+      () => `<meta name="cos-release" content="${escapeHtml(release)}" /></head>`,
+    );
     sendBuffered(res, 200, headers, await branded(stamped));
   }
 
@@ -208,7 +211,7 @@ export function createWebShell(
   }
 
   async function manifest(res: ServerResponse): Promise<void> {
-    const name = (await branding()).selfLabel || "QM";
+    const name = (await branding()).selfLabel || "COS";
     const body = {
       name,
       short_name: name,
