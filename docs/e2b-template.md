@@ -2,17 +2,17 @@
 
 ## Public template
 
-E2B publishes a ready agent-computer template, `qm-sandbox`. It has the same tools as
+E2B publishes a ready agent-computer template, `cos-sandbox`. It has the same tools as
 the sandbox base image (`fly/Dockerfile`): Claude Code, Codex, GitHub CLI, AWS CLI v2, the
 Python venv at `/opt/agent-venv` and `x-api`. Each sandbox gets 8 vCPU and 8 GiB where the
 plan allows.
 
 ```jsonc
 "sandbox": { "backend": "e2b" },
-"env": { "core": { "E2B_TEMPLATE_ID": "qm-sandbox:v1.0.0" } }
+"env": { "core": { "E2B_TEMPLATE_ID": "cos-sandbox:v1.0.0" } }
 ```
 
-Set `E2B_API_KEY` with `qm secrets set`. Pin a version tag, so a new release does not
+Set `E2B_API_KEY` with `cos secrets set`. Pin a version tag, so a new release does not
 change the image of new scopes.
 
 With `E2B_TEMPLATE_ID` set, the agent computer's profile lists gh, aws and `x-api` as
@@ -23,7 +23,7 @@ Core otherwise asks for a 61 minute sandbox timeout, and those plans reject ever
 with `400: Timeout cannot be greater than 1 hours`. The setting also caps a command at 59
 minutes.
 
-To run core on E2B as well, `e2b sandbox create qm` starts it from the `qm-core` template
+To run core on E2B as well, `e2b sandbox create cos` starts it from the `cos-core` template
 with a setup page for the E2B key, org, admin and model keys. See
 [E2B's docs](https://e2b.dev/docs) for the CLI.
 
@@ -41,8 +41,8 @@ From the matching source checkout, install dependencies with `npm ci`, export
 npm run build:e2b-template
 ```
 
-The command builds the Dockerfile as the template `qm-base` and prints
-`E2B_TEMPLATE_ID=qm-base` with the template and build identifiers. Set
+The command builds the Dockerfile as the template `cos-base` and prints
+`E2B_TEMPLATE_ID=cos-base` with the template and build identifiers. Set
 `E2B_TEMPLATE_ID` in the core deployment to that name. Sandboxes created from the
 template run as the `user` account with `/home/user/workspace` as the working
 directory, which is what `src/sandbox/e2b-sandbox.ts` assumes.
@@ -63,8 +63,8 @@ provision, after checking their checksums. To skip that step at runtime, point
 DEPLOYMENT_LAYER=deploy/layers/<org> npm run build:e2b-template
 ```
 
-This builds a second template, `qm-base-layer` (override with
-`E2B_LAYER_TEMPLATE_NAME`), derived from `qm-base` with `fromTemplate` and containing
+This builds a second template, `cos-base-layer` (override with
+`E2B_LAYER_TEMPLATE_NAME`), derived from `cos-base` with `fromTemplate` and containing
 each declared install file at its destination path with its declared mode. Set
 `E2B_TEMPLATE_ID` to the layer template instead. The runtime checksum probe finds the
 files already present and installs nothing; when the layer changes, rebuild the child
@@ -78,22 +78,22 @@ derived from the old image.
 ## Egress
 
 E2B can filter a sandbox's outbound traffic itself (`network.allowOut` / `denyOut`), but
-those rules cannot carry QM's egress policy, so QM keeps its own proxy as the enforcement
+those rules cannot carry COS's egress policy, so COS keeps its own proxy as the enforcement
 point and uses E2B's rules only to make that proxy unavoidable:
 
-- QM policies are deny lists over open egress as well as allow lists. E2B accepts host
+- COS policies are deny lists over open egress as well as allow lists. E2B accepts host
   names only in `allowOut`; `denyOut` takes IPs and CIDR ranges only, and allow rules
   always win over deny rules, so "allow `github.com` but not `gist.github.com`" has no
   E2B form.
 - E2B matches host names only on ports 80 and 443 (HTTP `Host` and TLS SNI). Other
   ports, such as SSH to a git host, fall back to IP rules.
-- QM resolves the policy per turn and per speaker and signs it into the turn's egress
+- COS resolves the policy per turn and per speaker and signs it into the turn's egress
   token. E2B rules are per sandbox, and one scope's computer serves concurrent turns from
   different people.
 - The proxy also writes the egress audit log and checks the turn token; E2B's firewall
   does neither.
 
-Set `EGRESS_PROXY_URL` to a QM egress proxy reachable on port 443, for example
+Set `EGRESS_PROXY_URL` to a COS egress proxy reachable on port 443, for example
 the `egress-proxy` service (TLS on 443 in front of the proxy's port 48080). Core then
 creates every agent computer with `allowOut: [<proxy host>]` and `denyOut: ["0.0.0.0/0"]`
 and points the computer's proxy settings at it with the turn's token. Without it, core
@@ -119,7 +119,7 @@ the same `E2B_API_KEY`.
 - Its URL is `https://<port>-<sandbox>.<e2b domain>`, created with
   `network.allowPublicTraffic: false`. Only core holds the sandbox's traffic access token
   and sends it as `e2b-traffic-access-token` when it proxies a request, so viewers still
-  go through QM's sign-in and sharing at `/d/<app>/` or the apps domain.
+  go through COS's sign-in and sharing at `/d/<app>/` or the apps domain.
 - A new version replaces `/home/user/app` in the running sandbox and restarts the
   entrypoint. `/home/user/data` (`$DATA_DIR`) survives redeploys and pauses; deleting the
   app kills the sandbox and its data.
