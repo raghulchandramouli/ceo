@@ -172,15 +172,15 @@ test("a scratch turn runs on a separate volumeless box with scoped capability to
   assert.equal(scratch.reply, "<redacted:credential>", "scoped capability tokens are usable but masked in output");
 
   assert.ok(
-    fakeSprites.names().some((n) => n.startsWith("qm-sandbox-")),
+    fakeSprites.names().some((n) => n.startsWith("cos-sandbox-")),
     "the scoped box is the scope's durable sprite",
   );
   assert.ok(
-    fakeSprites.calls.some((c) => /\/sprites\/qm-scratch-[^/]+\/exec$/.test(c.path)),
+    fakeSprites.calls.some((c) => /\/sprites\/cos-scratch-[^/]+\/exec$/.test(c.path)),
     "the scratch run landed on a separate throwaway sprite",
   );
   assert.ok(
-    !fakeSprites.names().some((n) => n.startsWith("qm-scratch-")),
+    !fakeSprites.names().some((n) => n.startsWith("cos-scratch-")),
     "the scratch sprite is destroyed at release",
   );
 });
