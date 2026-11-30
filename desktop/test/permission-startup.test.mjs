@@ -6,7 +6,7 @@ import path from "node:path";
 import { mock, test } from "node:test";
 
 test("pending permission setup takes activation and does not open a workspace after quitting", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "qm-permission-startup-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "cos-permission-startup-"));
   await writeFile(path.join(directory, "instance.json"), JSON.stringify({ url: "https://trial.example/" }));
   const entered = Promise.withResolvers();
   const dismissed = Promise.withResolvers();
@@ -59,8 +59,8 @@ test("pending permission setup takes activation and does not open a workspace af
       dialog: { showErrorBox: (...args) => errors.push(args) },
     },
   });
-  const original = process.env.QM_DESKTOP_URL;
-  delete process.env.QM_DESKTOP_URL;
+  const original = process.env.COS_DESKTOP_URL;
+  delete process.env.COS_DESKTOP_URL;
   try {
     await import("../main.mjs");
     await entered.promise;
@@ -76,8 +76,8 @@ test("pending permission setup takes activation and does not open a workspace af
     assert.equal(created, 0);
     assert.deepEqual(errors, []);
   } finally {
-    if (original === undefined) delete process.env.QM_DESKTOP_URL;
-    else process.env.QM_DESKTOP_URL = original;
+    if (original === undefined) delete process.env.COS_DESKTOP_URL;
+    else process.env.COS_DESKTOP_URL = original;
     mock.restoreAll();
     await rm(directory, { recursive: true, force: true });
   }
