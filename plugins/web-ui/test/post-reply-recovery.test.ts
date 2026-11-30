@@ -501,7 +501,7 @@ test("post replies remain visible in new and continuing conversations", async (t
         }
         assert.equal(refs, 0, "unchanged tools must not rerun their disclosure refs on text deltas");
         assert.equal(
-          host.querySelector<HTMLElement & { content: string }>(".work-said qm-markdown")?.content,
+          host.querySelector<HTMLElement & { content: string }>(".work-said cos-markdown")?.content,
           "Progress 2",
         );
         const priorActivity = work.activity;
@@ -513,14 +513,14 @@ test("post replies remain visible in new and continuing conversations", async (t
         streaming.content = [{ type: "text", text: " \nCommentary marker" }];
         conv!.drawActiveChat(agent);
         assert.equal(
-          host.querySelector<HTMLElement & { content: string }>(".work-said qm-markdown")?.content,
+          host.querySelector<HTMLElement & { content: string }>(".work-said cos-markdown")?.content,
           "Commentary marker",
         );
         work.activity = [{ marker: "text_start", seq: 3, createdAt: Date.now(), streamOffset: 0 }];
         streaming.content = [{ type: "text", text: "ipped tail complete" }];
         conv!.drawActiveChat(agent);
         assert.equal(
-          host.querySelector<HTMLElement & { content: string }>(".assistant-body > .streaming-text qm-markdown")
+          host.querySelector<HTMLElement & { content: string }>(".assistant-body > .streaming-text cos-markdown")
             ?.content,
           "…earlier output omitted\n\ntail complete",
         );
