@@ -41,7 +41,7 @@ export const ADMIN_LOGIN_SCRIPT = `(function () {
     document.getElementById("admin-token").value = token;
     document.getElementById("admin-confirm").disabled = false;
   } catch (e) {
-    document.getElementById("admin-email").textContent = "This link is missing or invalid. Generate a new link with qm admin-login.";
+    document.getElementById("admin-email").textContent = "This link is missing or invalid. Generate a new link with cos admin-login.";
   }
 })();`;
 
