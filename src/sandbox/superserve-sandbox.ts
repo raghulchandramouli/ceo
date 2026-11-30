@@ -58,12 +58,12 @@ const OUTPUT_CAP_BYTES = 2 * 1024 * 1024;
 const TRUNCATED_NOTICE = "[superserve: output truncated at 2 MiB; redirect large output to a file]";
 
 export const SUPERSERVE_METADATA = {
-  scope: "qm_scope",
-  prefix: "qm_prefix",
-  kind: "qm_kind",
-  egress: "qm_egress",
-  template: "qm_template",
-  epoch: "qm_config_epoch",
+  scope: "cos_scope",
+  prefix: "cos_prefix",
+  kind: "cos_kind",
+  egress: "cos_egress",
+  template: "cos_template",
+  epoch: "cos_config_epoch",
 } as const;
 
 export interface StoredSuperserveSandbox {
@@ -133,7 +133,7 @@ const isConflict = (err: unknown): boolean =>
 
 export function createSuperserveSandbox(opts: SuperserveSandboxOptions): Sandbox {
   const client = opts.client;
-  const prefix = opts.namePrefix ?? "qm";
+  const prefix = opts.namePrefix ?? "cos";
   const defaultTimeoutSec = opts.defaultTimeoutSec ?? 600;
   const configuredHome = opts.homeDir ?? DEFAULT_HOME_DIR;
   const idlePauseSec = opts.idlePauseSec ?? DEFAULT_IDLE_PAUSE_SEC;
