@@ -12,7 +12,7 @@ import { mintSignedPayload } from "../src/auth/signed-token.ts";
 import { personalScope } from "../src/types.ts";
 
 test("publisher resumes an existing transfer after new uploads are disabled", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "qm-publisher-"));
+  const directory = await mkdtemp(join(tmpdir(), "cos-publisher-"));
   let initiated = false;
   let enabled = true;
   let complete = false;
@@ -123,7 +123,7 @@ test("publisher resumes an existing transfer after new uploads are disabled", as
 });
 
 test("publisher cancels an unfinished upload when the file changed", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "qm-publisher-"));
+  const directory = await mkdtemp(join(tmpdir(), "cos-publisher-"));
   const requests: string[] = [];
   let origin = "";
   const server = createServer(async (request, response) => {
@@ -150,7 +150,7 @@ test("publisher cancels an unfinished upload when the file changed", async () =>
     ".signature";
   await writeFile(source, "new contents");
   await writeFile(
-    join(directory, `.qm-upload-${createHash("sha256").update(name).digest("hex")}.json`),
+    join(directory, `.cos-upload-${createHash("sha256").update(name).digest("hex")}.json`),
     JSON.stringify({
       id: "a".repeat(32),
       manifest: { name, mimetype: "text/markdown", sizeBytes: 3, checksums: ["old"] },
@@ -182,7 +182,7 @@ test("publisher cancels an unfinished upload when the file changed", async () =>
 
 test("publisher starts a fresh upload when the saved session was aborted or expired", async () => {
   for (const saved of [{ state: "aborted" }, { state: "pending", expiresAt: 1 }]) {
-    const directory = await mkdtemp(join(tmpdir(), "qm-publisher-"));
+    const directory = await mkdtemp(join(tmpdir(), "cos-publisher-"));
     const requests: string[] = [];
     let origin = "";
     const stale = "b".repeat(32);
@@ -211,7 +211,7 @@ test("publisher starts a fresh upload when the saved session was aborted or expi
     await writeFile(source, "abc");
     const checksum = createHash("sha256").update("abc").digest("base64");
     await writeFile(
-      join(directory, `.qm-upload-${createHash("sha256").update("note.txt").digest("hex")}.json`),
+      join(directory, `.cos-upload-${createHash("sha256").update("note.txt").digest("hex")}.json`),
       JSON.stringify({
         id: stale,
         manifest: { name: "note.txt", mimetype: "text/plain", sizeBytes: 3, checksums: [checksum] },
@@ -241,7 +241,7 @@ test("publisher starts a fresh upload when the saved session was aborted or expi
 });
 
 test("publisher shows what holds a full quota and can list and abort those uploads", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "qm-publisher-"));
+  const directory = await mkdtemp(join(tmpdir(), "cos-publisher-"));
   const requests: string[] = [];
   const stuck = "c".repeat(32);
   const listing = {
