@@ -381,7 +381,7 @@ export function installFakeSprites(origin = `https://fake-sprites-${++nextOrigin
     if (sub === "checkpoints" && method === "GET") {
       return Response.json([
         { id: "Current", create_time: new Date().toISOString() },
-        ...(checkpoints.get(name) ?? []).map((c) => ({ id: c.id, create_time: c.createTime, comment: "qm turn end" })),
+        ...(checkpoints.get(name) ?? []).map((c) => ({ id: c.id, create_time: c.createTime, comment: "cos turn end" })),
       ]);
     }
     const restore = /^checkpoints\/([^/]+)\/restore$/.exec(sub);
