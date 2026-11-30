@@ -46,8 +46,8 @@ async function workspace(platform = "darwin") {
     opened,
     add,
     key,
-    cycle: (step) => listeners.get("qm:cycle-tab")({}, step),
-    newSession: () => listeners.get("qm:new-session")({}),
+    cycle: (step) => listeners.get("cos:cycle-tab")({}, step),
+    newSession: () => listeners.get("cos:new-session")({}),
     close: () => {
       window.dispatchEvent(new window.Event("blur"));
       window.close();
@@ -63,17 +63,17 @@ test("Command shortcuts match expanded sidebar order, exclude hidden and duplica
     app.add("first");
     for (let i = 2; i <= 11; i++) app.add(String(i));
     app.key("Meta", { metaKey: true });
-    const hints = [...app.list.querySelectorAll("[data-qm-shortcut]")];
+    const hints = [...app.list.querySelectorAll("[data-cos-shortcut]")];
     assert.equal(hints.length, 9);
     assert.equal(hints[0].textContent, "Session first");
-    assert.equal(hints[8].dataset.qmShortcut, "⌘9");
+    assert.equal(hints[8].dataset.cosShortcut, "⌘9");
     assert.equal(app.key("2", { metaKey: true }).defaultPrevented, true);
     assert.deepEqual(app.opened, ["2"]);
     app.key("2", { metaKey: true, repeat: true });
     assert.deepEqual(app.opened, ["2"]);
     assert.equal(app.key("0", { metaKey: true }).defaultPrevented, false);
     app.key("Meta", {}, "keyup");
-    assert.equal(app.window.document.documentElement.hasAttribute("data-qm-shortcuts"), false);
+    assert.equal(app.window.document.documentElement.hasAttribute("data-cos-shortcuts"), false);
   } finally {
     app.close();
   }
@@ -87,14 +87,14 @@ test("hints follow reordered and removed rows while Command is held and clear on
     app.key("Meta", { metaKey: true });
     app.list.prepend(second);
     await Promise.resolve();
-    assert.equal(second.firstChild.dataset.qmShortcut, "⌘1");
+    assert.equal(second.firstChild.dataset.cosShortcut, "⌘1");
     first.remove();
     await Promise.resolve();
-    assert.equal(first.firstChild.hasAttribute("data-qm-shortcut"), false);
+    assert.equal(first.firstChild.hasAttribute("data-cos-shortcut"), false);
     app.key("1", { metaKey: true });
     assert.deepEqual(app.opened, ["second"]);
     app.window.dispatchEvent(new app.window.Event("blur"));
-    assert.equal(app.window.document.documentElement.hasAttribute("data-qm-shortcuts"), false);
+    assert.equal(app.window.document.documentElement.hasAttribute("data-cos-shortcuts"), false);
   } finally {
     app.close();
   }
@@ -129,7 +129,7 @@ test("non-Mac desktop uses Control without intercepting bare number keys", async
     assert.deepEqual(app.opened, []);
     app.key("1", { ctrlKey: true });
     assert.deepEqual(app.opened, ["first"]);
-    assert.equal(first.firstChild.dataset.qmShortcut, "Ctrl 1");
+    assert.equal(first.firstChild.dataset.cosShortcut, "Ctrl 1");
   } finally {
     app.close();
   }
@@ -156,7 +156,7 @@ test("cycle-tab commands reach the page unless a modal dialog is open", async ()
   const app = await workspace();
   try {
     const steps = [];
-    app.window.addEventListener("qm:cycle-tab", (event) => steps.push(event.detail));
+    app.window.addEventListener("cos:cycle-tab", (event) => steps.push(event.detail));
     app.cycle(1);
     const dialog = app.window.document.createElement("dialog");
     dialog.open = true;
@@ -174,7 +174,7 @@ test("new-session commands reach the page unless a modal dialog is open", async 
   const app = await workspace();
   try {
     let count = 0;
-    app.window.addEventListener("qm:new-session", () => count++);
+    app.window.addEventListener("cos:new-session", () => count++);
     app.newSession();
     const dialog = app.window.document.createElement("dialog");
     dialog.open = true;
