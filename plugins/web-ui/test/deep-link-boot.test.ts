@@ -333,7 +333,7 @@ test("saved empty welcome stays an empty chat and doesn't show another starter h
   try {
     await h.boot();
     await waitForText(h, /Connect your accounts/);
-    assert.ok(document.querySelector(".empty-chat qm-onboarding-welcome"));
+    assert.ok(document.querySelector(".empty-chat cos-onboarding-welcome"));
     assert.equal(document.querySelector(".chat-cta"), null);
   } finally {
     await h.close();
@@ -436,7 +436,7 @@ const stubShowModal = (): void => {
   };
 };
 const viewerShows = async (): Promise<string | undefined> => {
-  const shown = () => document.querySelector<HTMLElement & { content?: string }>(".file-viewer qm-markdown")?.content;
+  const shown = () => document.querySelector<HTMLElement & { content?: string }>(".file-viewer cos-markdown")?.content;
   for (let i = 0; i < 1000 && !shown(); i++) await new Promise((resolve) => setTimeout(resolve, 5));
   return shown();
 };
