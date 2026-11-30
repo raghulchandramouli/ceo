@@ -7,7 +7,7 @@ import { CONFIG_FILENAME, loadConfigAt } from "../src/config.ts";
 import { dockerUp } from "../src/backends/docker.ts";
 
 const ENV = [
-  "PUBLIC_API_URL=http://qm-acme-core:8080",
+  "PUBLIC_API_URL=http://cos-acme-core:8080",
   `CAPABILITY_SECRET=${"capability".repeat(4)}`,
   `CONNECTOR_SECRET_KEY=${"connector".repeat(4)}`,
   `CORE_SIGNING_SECRET=${"signing".repeat(6)}`,
@@ -44,7 +44,7 @@ process.exit(0);
 }
 
 async function up(logs: string, publicUrl = "http://localhost:8082"): Promise<{ calls: string[][]; error?: unknown }> {
-  const dir = mkdtempSync(join(tmpdir(), "qm-docker-front-door-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-docker-front-door-"));
   const priorPath = process.env.PATH;
   const priorDb = process.env.DATABASE_URL;
   const log = console.log;
@@ -90,16 +90,16 @@ async function up(logs: string, publicUrl = "http://localhost:8082"): Promise<{ 
 }
 
 test("docker up publishes core's front door on loopback", { timeout: 60_000 }, async () => {
-  const { calls, error } = await up("[qm] listening on :8080\n[portal] public front door on http://localhost:8000");
+  const { calls, error } = await up("[cos] listening on :8080\n[portal] public front door on http://localhost:8000");
   assert.equal(error, undefined);
-  const run = calls.find((args) => args[0] === "run" && args.includes("qm-acme-core"))!;
+  const run = calls.find((args) => args[0] === "run" && args.includes("cos-acme-core"))!;
   assert.ok(run.includes("8080:8080"), run.join(" "));
   assert.ok(run.includes("127.0.0.1:8082:8000"), run.join(" "));
   for (const env of ["PUBLIC_PORT=8000", "PUBLIC_WEB_URL=http://localhost:8082"]) assert.ok(run.includes(env), env);
 });
 
 test("docker up does not report core ready until its front door answers", { timeout: 60_000 }, async () => {
-  const { error } = await up("[qm] listening on :8080");
+  const { error } = await up("[cos] listening on :8080");
   assert.match(String(error), /core exited before becoming ready/);
 });
 
