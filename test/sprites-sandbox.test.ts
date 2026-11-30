@@ -29,7 +29,7 @@ function make(extra: Record<string, unknown> = {}): Sandbox {
     initializationStore: testMap(),
     advisoryLock: testAdvisoryLock(),
     token: FAKE_SPRITES_TOKEN,
-    namePrefix: "qmt",
+    namePrefix: "cost",
     baseUrl: fake.baseUrl,
     ...extra,
   });
@@ -126,7 +126,7 @@ test("process sessions capability works end to end and holds the sprite awake wi
   assert.match(output, /two/);
   const keepalive = fake.execScripts().find((s) => s.includes("/.sprite/api.sock"));
   assert.ok(keepalive, "a keepalive sidecar was launched next to the process");
-  assert.match(keepalive!, new RegExp(`/v1/tasks/qm-proc-${processId}`));
+  assert.match(keepalive!, new RegExp(`/v1/tasks/cos-proc-${processId}`));
   assert.match(keepalive!, /-X PUT/, "renews by upsert so the first call creates the task");
   assert.match(keepalive!, /-X DELETE/, "and releases the hold when the process is gone");
   const listed = await sandbox.listProcesses(h);
@@ -163,15 +163,15 @@ test("background processes inherit the force-through proxy env", async () => {
 });
 
 test("scope name is stable and slugged", () => {
-  const a = sandboxScopeName("qmt", "person:tester");
-  assert.equal(a, sandboxScopeName("qmt", "person:tester"));
-  assert.match(a, /^qmt-person-tester-[0-9a-f]{6}$/);
+  const a = sandboxScopeName("cost", "person:tester");
+  assert.equal(a, sandboxScopeName("cost", "person:tester"));
+  assert.match(a, /^cost-person-tester-[0-9a-f]{6}$/);
 });
 
 test("scope names fit the 63-char provider limit for long prefixes, scratch included", () => {
   const scope = "person:someone.with.a.rather.long.address@example-company.com";
   const ids = [scope, "conversation:9f8e7d6c-5b4a-3210-fedc-ba9876543210", "owner:" + scope, ""];
-  for (const prefix of ["qm", "qm-long-generic-fleet-tenant-prefix", "x".repeat(70) + "-"]) {
+  for (const prefix of ["cos", "cos-long-generic-fleet-tenant-prefix", "x".repeat(70) + "-"]) {
     for (const p of [prefix, `${prefix}-scratch`]) {
       const names = ids.map((id) => sandboxScopeName(p, id));
       for (const n of names) {
@@ -182,10 +182,10 @@ test("scope names fit the 63-char provider limit for long prefixes, scratch incl
     }
     assert.notEqual(sandboxScopeName(prefix, scope), sandboxScopeName(`${prefix}-scratch`, scope));
   }
-  assert.equal(sandboxScopeName("qmt", "person:tester"), "qmt-person-tester-7b537e");
+  assert.equal(sandboxScopeName("cost", "person:tester"), "cost-person-tester-7b537e");
   assert.match(
-    sandboxScopeName("qm-long-generic-fleet-tenant-prefix", "person:tester"),
-    /^qm-long-generic-fleet-tenant-prefix-person-tester-[0-9a-f]{6}$/,
+    sandboxScopeName("cos-long-generic-fleet-tenant-prefix", "person:tester"),
+    /^cos-long-generic-fleet-tenant-prefix-person-tester-[0-9a-f]{6}$/,
   );
 });
 
@@ -241,7 +241,7 @@ test("proxy migration rejects mismatched provider policy and invalid configurati
     egressProxyUrl: "https://new.example.com",
     egressProxyAdditionalUrls: ["https://old.example.com"],
   });
-  fake.breakPolicyReadback(sandboxScopeName("qmt", scope));
+  fake.breakPolicyReadback(sandboxScopeName("cost", scope));
   await assert.rejects(s.provision(scope, { egressToken: await proxyToken() }), /readback mismatch/);
   assert.throws(() => make({ egressProxyAdditionalUrls: ["https://old.example.com"] }), /require a primary/);
   assert.throws(
@@ -283,7 +283,7 @@ test("git proxy auth from the proxy env stays off when egress is not forced", as
 
 test("force-through fails closed if the policy readback doesn't bind", async () => {
   const s = make({ egressProxyUrl: "https://proxy.example.com" });
-  fake.breakPolicyReadback(sandboxScopeName("qmt", scope));
+  fake.breakPolicyReadback(sandboxScopeName("cost", scope));
   await assert.rejects(s.provision(scope, { egressToken: await proxyToken() }), /readback mismatch/);
 });
 
@@ -301,7 +301,7 @@ test("a recreated sprite gets the egress policy re-pinned, never served from a s
 
 test("a failed egress setup releases the scratch lease instead of wedging the key", async () => {
   const s = make({ egressProxyUrl: "https://proxy.example.com" });
-  fake.breakPolicyReadback(sandboxScopeName("qmt-scratch", "job-egress"));
+  fake.breakPolicyReadback(sandboxScopeName("cost-scratch", "job-egress"));
   await assert.rejects(
     s.provision(scope, { scratch: { key: "job-egress" }, egressToken: await proxyToken() }),
     /readback mismatch/,
@@ -721,7 +721,7 @@ test("without a snapshot store a destroy is a single delete that tolerates a mis
   await sandbox.destroyScope!(scope);
   assert.deepEqual(
     fake.calls.map((c) => `${c.method} ${c.path}`),
-    [`DELETE /v1/sprites/${sandboxScopeName("qmt", scope)}`],
+    [`DELETE /v1/sprites/${sandboxScopeName("cost", scope)}`],
   );
   fake.refuseDelete(503);
   await assert.rejects(sandbox.destroyScope!(scope), /sprites delete .*http 503/);
