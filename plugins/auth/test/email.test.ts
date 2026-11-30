@@ -31,11 +31,11 @@ test("no mailer is created with missing or incomplete email configuration", () =
 test("the sign-in email carries the link once in both alternatives and never a bare secret", () => {
   const message = renderSignInEmail({
     to: "admin@example.com",
-    brandName: "qm",
+    brandName: "cos",
     link: "https://agent.example.test/idp/verify?token=abc.def.ghi",
     ttlMinutes: 15,
   });
-  assert.equal(message.subject, "Sign in to qm");
+  assert.equal(message.subject, "Sign in to cos");
   assert.match(message.text, /https:\/\/agent\.example\.test\/idp\/verify\?token=abc\.def\.ghi/);
   assert.match(message.html, /href="https:\/\/agent\.example\.test\/idp\/verify\?token=abc\.def\.ghi"/);
   assert.match(message.text, /works once and expires in 15 minutes/);
@@ -66,7 +66,7 @@ test("the Resend transport reports the provider's message id and surfaces refusa
   assert.equal(calls[0]!.url, "https://api.resend.com/emails");
   assert.equal((calls[0]!.init.headers as Record<string, string>).authorization, "Bearer re_test_key");
   assert.deepEqual(JSON.parse(String(calls[0]!.init.body)), {
-    from: "qm <no-reply@example.com>",
+    from: "cos <no-reply@example.com>",
     to: ["admin@example.com"],
     subject: "s",
     text: "t",
