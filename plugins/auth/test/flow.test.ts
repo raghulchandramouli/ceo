@@ -38,7 +38,7 @@ async function requestLink(
   const submit = form({ request, email: email ?? "admin@example.com" });
   const submitted = await fetch(`${h.base}/authorize`, {
     ...submit,
-    headers: { ...submit.headers, ...(clientIp ? { "x-qm-client-ip": clientIp } : {}) },
+    headers: { ...submit.headers, ...(clientIp ? { "x-cos-client-ip": clientIp } : {}) },
   });
   assert.equal(submitted.status, 200);
   await h.settle();
@@ -621,20 +621,20 @@ test("the per-mailbox send limit holds when the client address changes", async (
 
 test("a live brandName accessor overrides the env default on pages and emails", async (t) => {
   let live = "";
-  const h = await startHarness({ brandName: () => live || "qm" });
+  const h = await startHarness({ brandName: () => live || "cos" });
   t.after(() => h.close());
 
   const { challenge } = pkcePair();
   const query = authorizeQuery({ code_challenge: challenge });
   const before = await (await fetch(`${h.base}/authorize?${query}`)).text();
-  assert.match(before, /Sign in to QM/);
+  assert.match(before, /Sign in to COS/);
 
   live = "straylight";
   const after = await (
     await fetch(`${h.base}/authorize?${authorizeQuery({ code_challenge: pkcePair().challenge })}`)
   ).text();
   assert.match(after, /Sign in to straylight/);
-  assert.doesNotMatch(after, /Sign in to QM/);
+  assert.doesNotMatch(after, /Sign in to COS/);
 
   await requestLink(h);
   assert.match(h.mailer.sent[0]!.subject, /straylight/);
@@ -711,8 +711,8 @@ test("remembered-session backend failures fail closed", async (t) => {
   t.after(() => h.close());
   const response = await fetch(`${h.base}/authorize?${authorizeQuery()}`, {
     headers: {
-      cookie: `qm_idp_session=${"a".repeat(43)}.${createHmac("sha256", h.cfg.tokenSecret)
-        .update(`qm-auth.browser.v1\n${h.cfg.issuer}\n${h.cfg.clientId}\n${"a".repeat(43)}`)
+      cookie: `cos_idp_session=${"a".repeat(43)}.${createHmac("sha256", h.cfg.tokenSecret)
+        .update(`cos-auth.browser.v1\n${h.cfg.issuer}\n${h.cfg.clientId}\n${"a".repeat(43)}`)
         .digest("base64url")}`,
     },
     redirect: "manual",
@@ -728,7 +728,7 @@ test("core source credentials cannot mint broker cookies", async (t) => {
   const forged = await h.sessions.create("admin@example.com", 3600, 7200);
   for (const value of [forged.token, `${forged.token}.${"x".repeat(43)}`]) {
     const response = await fetch(`${h.base}/authorize?${authorizeQuery()}`, {
-      headers: { cookie: `qm_idp_session=${value}` },
+      headers: { cookie: `cos_idp_session=${value}` },
       redirect: "manual",
     });
     assert.equal(response.status, 200);
