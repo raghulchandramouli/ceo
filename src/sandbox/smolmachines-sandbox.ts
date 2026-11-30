@@ -35,7 +35,7 @@ import type {
 import { trimTrailingSlashes } from "../util/text.ts";
 
 const HOME_DIR = "/root";
-const HOME_TAR = `${HOME_DIR}/.qm-home.tar`;
+const HOME_TAR = `${HOME_DIR}/.cos-home.tar`;
 const FILE_TRANSFER_TIMEOUT_MS = 300_000;
 const EXEC_SYNC_MAX_SEC = 240;
 const EXEC_POLL_MS = 2_000;
@@ -103,7 +103,7 @@ export function createSmolmachinesSandbox(opts: SmolmachinesSandboxOptions): San
   if (!opts.token && !opts.fetchImpl) throw new Error("SANDBOX_BACKEND=smolmachines requires SMOLMACHINES_TOKEN");
   const fetchImpl = opts.fetchImpl ?? fetch;
   const baseUrl = trimTrailingSlashes(opts.baseUrl ?? DEFAULT_SMOLMACHINES_BASE_URL);
-  const prefix = opts.namePrefix ?? "qm";
+  const prefix = opts.namePrefix ?? "cos";
   const image = opts.image ?? DEFAULT_IMAGE;
   const resources = {
     ...(opts.cpus ? { cpus: opts.cpus } : {}),
@@ -289,9 +289,9 @@ export function createSmolmachinesSandbox(opts: SmolmachinesSandboxOptions): San
     const guarded = `timeout ${timeoutSec} sh -c ${shq(script)}`;
     if (timeoutSec <= EXEC_SYNC_MAX_SEC) return postExec(name, guarded, timeoutSec);
     const uid = randomUUID();
-    const out = `${HOME_DIR}/.qm-exec-${uid}.out`;
-    const err = `${HOME_DIR}/.qm-exec-${uid}.err`;
-    const rcf = `${HOME_DIR}/.qm-exec-${uid}.rc`;
+    const out = `${HOME_DIR}/.cos-exec-${uid}.out`;
+    const err = `${HOME_DIR}/.cos-exec-${uid}.err`;
+    const rcf = `${HOME_DIR}/.cos-exec-${uid}.rc`;
     const body = `${guarded} > ${out} 2> ${err}; echo $? > ${rcf}`;
     const start = await postExec(name, `nohup sh -c ${shq(body)} >/dev/null 2>&1 & echo launched`, 30);
     if (start.code !== 0 || !/launched/.test(start.stdout)) {
