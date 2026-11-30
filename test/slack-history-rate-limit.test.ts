@@ -9,12 +9,12 @@ import { slackHistoryRateLimitMessage } from "../src/slack/history-rate-limit.ts
 test("managed history throttling gives retry timing and workspace app setup without leaking the error", () => {
   const message = slackHistoryRateLimitMessage(
     { code: "slack_webapi_rate_limited_error", retryAfter: 30, message: "private-token" },
-    { managed: true, setupUrl: "https://qm.example/admin/?setup=slack" },
+    { managed: true, setupUrl: "https://cos.example/admin/?setup=slack" },
   );
   assert.match(message!, /Try again in 30 seconds/);
   assert.match(message!, /I may be missing earlier context/);
   assert.doesNotMatch(message!, /workspace admin|ask an admin/);
-  assert.match(message!, /https:\/\/qm.example\/admin\/\?setup=slack/);
+  assert.match(message!, /https:\/\/cos.example\/admin\/\?setup=slack/);
   assert.doesNotMatch(message!, /private-token/);
 });
 
@@ -31,7 +31,7 @@ test("unrelated errors do not suggest changing Slack apps", () => {
 });
 
 test("malformed delay and unsafe setup URLs use plain guidance", () => {
-  for (const setupUrl of ["javascript:alert(1)", "https://user:secret@qm.example/admin/", "invalid"]) {
+  for (const setupUrl of ["javascript:alert(1)", "https://user:secret@cos.example/admin/", "invalid"]) {
     const message = slackHistoryRateLimitMessage(
       { data: { error: "ratelimited" }, retryAfter: "invalid" },
       { managed: true, setupUrl },
