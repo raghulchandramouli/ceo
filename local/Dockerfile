@@ -1,4 +1,4 @@
-ARG BASE=qm-sandbox-base:dev
+ARG BASE=cos-sandbox-base:dev
 FROM ${BASE}
 
 COPY cli/templates/aws/microvm-agent/agent.mjs /opt/microvm-agent/agent.mjs
