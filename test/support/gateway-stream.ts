@@ -39,4 +39,4 @@ export function recordRequests(t: TestContext, reply = "ok"): Array<{ url: strin
 }
 
 export const contextHeaders = (headers: Headers) =>
-  Object.fromEntries([...headers].filter(([name]) => name.startsWith("x-qm-")));
+  Object.fromEntries([...headers].filter(([name]) => name.startsWith("x-cos-")));
