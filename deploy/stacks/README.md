@@ -1,9 +1,9 @@
 # Fly deployment fixtures
 
-The directories here are account-neutral contract fixtures for the `qm`
+The directories here are account-neutral contract fixtures for the `cos`
 Fly backend. They are not production deployments and CI does not deploy them.
 
-To self-host qm, start from the repository-root
+To self-host cos, start from the repository-root
 [`deployment.md`](../../deployment.md). It creates the organization's deployment directory
 under [`../layers/`](../layers/), asks for the operator's Fly organization or AWS
 account before mutation, and generates the optional bot manifest. It generates a
