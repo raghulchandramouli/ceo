@@ -68,8 +68,8 @@ test("when only a conversation's subagents are running, a bare stop stops them a
 test("isHalt matches a bare stop, optionally after the agent's own handle, and nothing wordier", () => {
   for (const s of ["stop", "STOP", "Stop.", "stop!", "  stop  "]) assert.ok(isHalt(s), s);
   for (const s of ["stop the build", "please stop", "stopwatch", "stop?", ""]) assert.ok(!isHalt(s), s);
-  for (const s of ["@qm stop", "@qm Stop!"]) assert.ok(isHalt(s, "qm"), s);
-  for (const s of ["@qm stop it", "@qmstop", "@alice stop", "@here stop"]) assert.ok(!isHalt(s, "qm"), s);
+  for (const s of ["@cos stop", "@cos Stop!"]) assert.ok(isHalt(s, "cos"), s);
+  for (const s of ["@cos stop it", "@cosstop", "@alice stop", "@here stop"]) assert.ok(!isHalt(s, "cos"), s);
 });
 
 test("an un-mentioned bare stop stops a run or its subagents only when their starter sends it", () => {
