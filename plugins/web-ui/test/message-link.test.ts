@@ -11,7 +11,7 @@ test("message URLs preserve zero and reject malformed, negative, and unsafe sequ
   assert.equal(messageLinkSeq("?seq=0"), 0);
   for (const q of ["", "?seq=", "?seq=-1", "?seq=1.5", "?seq=1e2", "?seq=9007199254740992", "?seq=abc"])
     assert.equal(messageLinkSeq(q), null);
-  assert.equal(sessionLink("https://qm.example", "/web-ui", "s1", 120), "https://qm.example/web-ui/s/s1?seq=120");
+  assert.equal(sessionLink("https://cos.example", "/web-ui", "s1", 120), "https://cos.example/web-ui/s/s1?seq=120");
 });
 
 test("an old message link loads older pages while retaining the live tail and remaining history", async () => {
