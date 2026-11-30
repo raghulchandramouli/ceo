@@ -240,7 +240,7 @@ test("the personal-account picker preserves composer choices and saves context d
     modelLabel.getClientRects = () => ({ length: visibleLabel ? 1 : 0 }) as DOMRectList;
     const hoverModel = () => {
       modelTrigger.dispatchEvent(new dom.window.MouseEvent("mouseenter"));
-      return modelTrigger.hasAttribute("data-qm-tooltip-anchor");
+      return modelTrigger.hasAttribute("data-cos-tooltip-anchor");
     };
     assert.equal(hoverModel(), false, "ordinary composers retain their original empty tooltip");
     host.className = "split-canvas single-pane";
@@ -663,7 +663,7 @@ test("the personal-account picker preserves composer choices and saves context d
       assert.equal(ultrafastTrigger.textContent?.replace(/\s+/g, " ").trim(), `${label} High`);
       assert.ok(ultrafastTrigger.querySelector(".loadout-ultrafast-badge svg"), "the chip marks Ultrafast with a bolt");
       ultrafastTrigger.dispatchEvent(new dom.window.MouseEvent("mouseenter"));
-      assert.equal(document.querySelector(".qm-tooltip")?.textContent, "Ultrafast");
+      assert.equal(document.querySelector(".cos-tooltip")?.textContent, "Ultrafast");
       ultrafastTrigger.dispatchEvent(new dom.window.MouseEvent("mouseleave"));
       assert.equal(button('button[aria-label="Fast"]').getAttribute("aria-checked"), "false");
       assert.equal(button('[aria-label="Ultrafast"]').getAttribute("aria-checked"), "true");
@@ -702,14 +702,14 @@ test("the personal-account picker preserves composer choices and saves context d
       host.className = surface;
       routedTrigger.dispatchEvent(new dom.window.MouseEvent("mouseenter"));
       assert.equal(
-        document.querySelector(".qm-tooltip")?.textContent,
+        document.querySelector(".cos-tooltip")?.textContent,
         "The hard-task rule ran this turn on Beta. Your setting is Gamma.",
       );
-      assert.equal(routedTrigger.hasAttribute("data-qm-tooltip-anchor"), true);
+      assert.equal(routedTrigger.hasAttribute("data-cos-tooltip-anchor"), true);
     }
     host.className = "split-canvas";
     routedTrigger.dispatchEvent(new dom.window.MouseEvent("mouseenter"));
-    assert.equal(routedTrigger.hasAttribute("data-qm-tooltip-anchor"), false);
+    assert.equal(routedTrigger.hasAttribute("data-cos-tooltip-anchor"), false);
     host.className = "";
     Reflect.deleteProperty(routedLabel, "getClientRects");
 
