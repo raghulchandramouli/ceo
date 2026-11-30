@@ -661,7 +661,7 @@ test("publish drops a workspace's git metadata instead of deploying it", async (
   const s = svc();
   const files = [
     { path: "server.js", data: bytes("listen") },
-    { path: ".git/config", data: bytes('[core]\n\tfsmonitor = "touch /tmp/qm-should-not-run"\n') },
+    { path: ".git/config", data: bytes('[core]\n\tfsmonitor = "touch /tmp/cos-should-not-run"\n') },
     { path: ".git/HEAD", data: bytes("ref: refs/heads/main\n") },
     { path: "vendor/dep/.GIT/config", data: bytes("[core]\n") },
   ];
