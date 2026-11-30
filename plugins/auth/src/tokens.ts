@@ -37,7 +37,7 @@ export interface SealedToken {
   expiresAtMs: number;
 }
 
-const audienceFor = (purpose: TokenPurpose): string => `qm-auth:${purpose}`;
+const audienceFor = (purpose: TokenPurpose): string => `cos-auth:${purpose}`;
 
 export function safeEqual(a: string, b: string): boolean {
   const left = createHash("sha256").update(a, "utf8").digest();
@@ -67,7 +67,7 @@ export class TokenSigner {
   private keyFor(purpose: TokenPurpose): Uint8Array {
     const cached = this.keys.get(purpose);
     if (cached) return cached;
-    const derived = new Uint8Array(createHmac("sha256", this.secret).update(`qm-auth.${purpose}.v1`).digest());
+    const derived = new Uint8Array(createHmac("sha256", this.secret).update(`cos-auth.${purpose}.v1`).digest());
     this.keys.set(purpose, derived);
     return derived;
   }
