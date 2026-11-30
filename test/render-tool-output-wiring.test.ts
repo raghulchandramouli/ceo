@@ -36,7 +36,7 @@ test("parked tool output uses the configured S3 endpoint and bucket path", async
   const config = testConfig({
     sandboxBackend: "local",
     snapshotStore: "s3",
-    s3Bucket: "qm-storage",
+    s3Bucket: "cos-storage",
     s3Region: "us-east-1",
     s3Endpoint: "http://minio.internal:9000",
   });
@@ -48,7 +48,7 @@ test("parked tool output uses the configured S3 endpoint and bucket path", async
     assert.equal(requests.length, 3);
     for (const request of requests) {
       assert.equal(request.hostname, "minio.internal");
-      assert.equal(request.path, `/qm-storage/tool-output/test/${result.blobKey}`);
+      assert.equal(request.path, `/cos-storage/tool-output/test/${result.blobKey}`);
     }
   } finally {
     await built.runtime.stop();
