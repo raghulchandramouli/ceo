@@ -50,7 +50,7 @@ classify_auth_failure() {
 
 check_auth_status() {
   tool="$1"
-  output_file="$status_dir/qm-\${tool}-auth-status.txt"
+  output_file="$status_dir/cos-\${tool}-auth-status.txt"
   if "$tool" auth status >"$output_file" 2>&1; then
     printf 'ok'
     return
@@ -99,7 +99,7 @@ export async function main(): Promise<void> {
   ]);
   const config = loadConfig();
   const actorProvided = Boolean(process.env.GIT_CLI_SMOKE_ACTOR_ID);
-  const actorId = process.env.GIT_CLI_SMOKE_ACTOR_ID ?? `qm-git-cli-smoke-${Date.now()}`;
+  const actorId = process.env.GIT_CLI_SMOKE_ACTOR_ID ?? `cos-git-cli-smoke-${Date.now()}`;
   const requireGlab = process.env.GIT_CLI_SMOKE_REQUIRE_GLAB === "1";
   const requireGhAuth = process.env.GIT_CLI_SMOKE_REQUIRE_GH_AUTH === "1";
   const requireGlabAuth = process.env.GIT_CLI_SMOKE_REQUIRE_GLAB_AUTH === "1";
@@ -108,7 +108,7 @@ export async function main(): Promise<void> {
 
   const built = buildApp({
     ...config,
-    dataDir: process.env.DATA_DIR ?? mkdtempSync(join(tmpdir(), "qm-git-cli-smoke-")),
+    dataDir: process.env.DATA_DIR ?? mkdtempSync(join(tmpdir(), "cos-git-cli-smoke-")),
   });
 
   const command = buildGitCliSmokeCommand({ requireGlab, requireGhAuth, requireGlabAuth });
@@ -131,7 +131,7 @@ export async function main(): Promise<void> {
         import("@fly/sprites"),
         import("../src/sandbox/exec-sandbox-base.ts"),
       ]);
-      const name = sandboxScopeName(process.env.SPRITES_NAME_PREFIX ?? "qm", `personal:${actorId}`);
+      const name = sandboxScopeName(process.env.SPRITES_NAME_PREFIX ?? "cos", `personal:${actorId}`);
       await new SpritesClient(process.env.SPRITES_TOKEN).deleteSprite(name).catch(() => {});
     }
   }
