@@ -4,7 +4,7 @@ import { harness } from "./deep-link-boot-fixture.ts";
 
 test("a tab reloads onto a newly deployed release only once it regains focus with nothing in progress", async () => {
   let release = "release-a";
-  const stamped = (body: unknown) => Response.json(body, { headers: { "x-qm-release": release } });
+  const stamped = (body: unknown) => Response.json(body, { headers: { "x-cos-release": release } });
   const h = await harness({
     path: "/s/sess-deep",
     api: (path) => {
@@ -31,7 +31,7 @@ test("a tab reloads onto a newly deployed release only once it regains focus wit
     ),
   });
   const focus = () => window.dispatchEvent(new Event("focus"));
-  document.head.insertAdjacentHTML("beforeend", '<meta name="qm-release" content="release-a" />');
+  document.head.insertAdjacentHTML("beforeend", '<meta name="cos-release" content="release-a" />');
   try {
     await h.boot();
     await h.refreshSessions();
