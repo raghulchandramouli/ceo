@@ -7,7 +7,7 @@ import { webFetch } from "../src/core-bridge.ts";
 import { currentInAppLocation, SIGNIN_REQUIRED_EVENT, signinRedirect } from "../src/signin-return.ts";
 
 const location = {
-  origin: "https://qm.example.com",
+  origin: "https://cos.example.com",
   pathname: "/crons/job-1",
   search: "?tab=runs",
   hash: "#output",
