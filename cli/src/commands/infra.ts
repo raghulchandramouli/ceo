@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateRawSync } from "node:zlib";
 import { withAwsLease } from "../aws-lease.ts";
-import { updateConfigCoreEnv, type QmConfig } from "../config.ts";
+import { updateConfigCoreEnv, type CosConfig } from "../config.ts";
 import { CliError, ok, step } from "../log.ts";
 import { awsObjectStoreBucket } from "../terraform.ts";
 import { capture, sleep } from "../util.ts";
@@ -131,10 +131,10 @@ function imageList(awsBin: string, region: string, name: string): ImageSummary[]
 }
 
 function configuredAws(
-  config: QmConfig,
+  config: CosConfig,
   operation: string,
 ): {
-  aws: NonNullable<QmConfig["aws"]>;
+  aws: NonNullable<CosConfig["aws"]>;
   awsBin: string;
   imageName: string;
 } {
@@ -160,10 +160,10 @@ function configuredAws(
 }
 
 function configuredAwsAccount(
-  config: QmConfig,
+  config: CosConfig,
   operation: string,
 ): {
-  aws: NonNullable<QmConfig["aws"]>;
+  aws: NonNullable<CosConfig["aws"]>;
   awsBin: string;
 } {
   if (!config.aws || config.target !== "aws") throw new CliError(`${operation} is only available for target aws`);
@@ -211,7 +211,7 @@ function listTaskDefinitions(awsBin: string, region: string, family: string, sta
   return (parsed.taskDefinitionArns ?? []).filter((arn) => taskDefinitionFamily(arn) === family);
 }
 
-function assertTaskDefinitionOwnership(config: QmConfig, awsBin: string, arn: string): void {
+function assertTaskDefinitionOwnership(config: CosConfig, awsBin: string, arn: string): void {
   const parsed = JSON.parse(
     capture(awsBin, [
       "ecs",
@@ -228,14 +228,14 @@ function assertTaskDefinitionOwnership(config: QmConfig, awsBin: string, arn: st
   const tags = Object.fromEntries(
     (parsed.tags ?? []).flatMap((tag) => (tag.key && tag.value ? [[tag.key, tag.value] as const] : [])),
   );
-  if (tags["Deployment"] !== config.orgId || !["qm-cli", "terraform"].includes(tags["ManagedBy"] ?? "")) {
+  if (tags["Deployment"] !== config.orgId || !["cos-cli", "terraform"].includes(tags["ManagedBy"] ?? "")) {
     throw new CliError(
       `refusing to delete task definition ${arn}: ownership tags do not match deployment ${config.orgId}`,
     );
   }
 }
 
-export async function deleteAwsTaskDefinitions(config: QmConfig): Promise<void> {
+export async function deleteAwsTaskDefinitions(config: CosConfig): Promise<void> {
   const { aws, awsBin } = configuredAwsAccount(config, "infra delete-task-definitions");
   await withAwsLease(aws, async () => {
     for (const family of [...new Set(Object.values(aws.services).map((service) => service.ecsService))].sort()) {
@@ -302,14 +302,14 @@ function imageTags(awsBin: string, region: string, imageArn: string): Record<str
   return parsed.Tags ?? {};
 }
 
-function assertImageIdentity(config: QmConfig, awsBin: string, image: ImageSummary): ImageSummary {
+function assertImageIdentity(config: CosConfig, awsBin: string, image: ImageSummary): ImageSummary {
   const expectedName = config.env.core!.AWS_DEPLOY_IMAGE!;
   const expectedArn = `arn:aws:lambda:${config.aws!.region}:${config.aws!.accountId}:microvm-image:${expectedName}`;
   if (image.name !== expectedName) throw new CliError(`refusing to manage unexpected MicroVM image name ${image.name}`);
   if (image.imageArn !== expectedArn)
     throw new CliError(`refusing to manage unexpected MicroVM image ARN ${image.imageArn}`);
   const tags = imageTags(awsBin, config.aws!.region, image.imageArn);
-  if (tags["ManagedBy"] !== "qm-cli" || tags["Deployment"] !== config.orgId) {
+  if (tags["ManagedBy"] !== "cos-cli" || tags["Deployment"] !== config.orgId) {
     throw new CliError(
       `refusing to manage MicroVM image ${image.name}: ownership tags do not match deployment ${config.orgId}`,
     );
@@ -396,12 +396,12 @@ function recordImagePin(
     }),
   );
   ok(`built ${image.imageArn} version ${version}`);
-  ok("recorded AWS_DEPLOY_IMAGE_VERSION and AWS_DEPLOY_EXEC_ROLE_ARN in the QM deployment config");
+  ok("recorded AWS_DEPLOY_IMAGE_VERSION and AWS_DEPLOY_EXEC_ROLE_ARN in the COS deployment config");
   return { imageArn: image.imageArn, version };
 }
 
 export async function buildAwsMicrovmImage(
-  config: QmConfig,
+  config: CosConfig,
   configPath: string,
   options: InfraWaitOptions = {},
 ): Promise<{ imageArn: string; version: string }> {
@@ -412,7 +412,7 @@ export async function buildAwsMicrovmImage(
 }
 
 async function buildAwsMicrovmImageLocked(
-  config: QmConfig,
+  config: CosConfig,
   configPath: string,
   options: InfraWaitOptions,
   configured: ReturnType<typeof configuredAws>,
@@ -443,7 +443,7 @@ async function buildAwsMicrovmImageLocked(
   }
   if (existing?.state === "DELETE_FAILED") throw new CliError(`MicroVM image ${imageName} is in state DELETE_FAILED`);
   if (existing?.state === "DELETED") existing = undefined;
-  const work = mkdtempSync(join(tmpdir(), "qm-microvm-"));
+  const work = mkdtempSync(join(tmpdir(), "cos-microvm-"));
   const archivePath = join(work, "image.zip");
   let operation: ImageOperation | undefined;
   try {
@@ -471,7 +471,7 @@ async function buildAwsMicrovmImageLocked(
       const command = existing ? "update-microvm-image" : "create-microvm-image";
       const identityArgs = existing
         ? ["--image-identifier", existing.imageArn]
-        : ["--name", imageName, "--tags", JSON.stringify({ ManagedBy: "qm-cli", Deployment: config.orgId })];
+        : ["--name", imageName, "--tags", JSON.stringify({ ManagedBy: "cos-cli", Deployment: config.orgId })];
       try {
         operation = JSON.parse(
           capture(awsBin, [
@@ -533,7 +533,7 @@ function listMicrovms(awsBin: string, region: string, imageArn: string): Microvm
   return parsed.items ?? [];
 }
 
-function deleteMicrovmBuildArtifacts(config: QmConfig, awsBin: string): void {
+function deleteMicrovmBuildArtifacts(config: CosConfig, awsBin: string): void {
   const aws = config.aws!;
   const bucket = awsObjectStoreBucket(config);
   const prefix = "deployment/microvm-images/";
@@ -579,7 +579,7 @@ function deleteMicrovmBuildArtifacts(config: QmConfig, awsBin: string): void {
   ok(`deleted ${objects.length} MicroVM build artifact version${objects.length === 1 ? "" : "s"}`);
 }
 
-export async function deleteAwsMicrovmImage(config: QmConfig, options: InfraWaitOptions = {}): Promise<void> {
+export async function deleteAwsMicrovmImage(config: CosConfig, options: InfraWaitOptions = {}): Promise<void> {
   const configured = configuredAws(config, "infra delete-image");
   return withAwsLease(configured.aws, () => deleteAwsMicrovmImageLocked(config, options, configured)).catch(
     guardLambdaMicrovms,
@@ -587,7 +587,7 @@ export async function deleteAwsMicrovmImage(config: QmConfig, options: InfraWait
 }
 
 async function deleteAwsMicrovmImageLocked(
-  config: QmConfig,
+  config: CosConfig,
   options: InfraWaitOptions,
   configured: ReturnType<typeof configuredAws>,
 ): Promise<void> {
