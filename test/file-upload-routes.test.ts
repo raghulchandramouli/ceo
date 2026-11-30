@@ -78,7 +78,7 @@ before(async () => {
     replayDedupe: createPostgresReplayDedupe(testDatabaseUrl()),
     signingSecret: secret,
     fileUploads: fake,
-    portalUrl: "https://qm.example/ui/",
+    portalUrl: "https://cos.example/ui/",
   });
   await new Promise<void>((resolve) => server.listen(0, resolve));
   base = `http://localhost:${(server.address() as AddressInfo).port}`;
@@ -203,5 +203,5 @@ test("an unrouted method gets a 404 pointing at the catalog, not a capability re
 test("completing an upload returns a web link that opens the file", async () => {
   const result = await call(`/v1/files/uploads/${upload.id}/complete`, await token("U1"), "POST", {});
   assert.equal(result.status, 200);
-  assert.equal(((await result.json()) as { url: string }).url, `https://qm.example/ui/files?file=${"f".repeat(32)}`);
+  assert.equal(((await result.json()) as { url: string }).url, `https://cos.example/ui/files?file=${"f".repeat(32)}`);
 });
