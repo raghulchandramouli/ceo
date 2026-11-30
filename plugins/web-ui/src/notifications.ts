@@ -9,7 +9,7 @@ export interface ReplyNotice {
   body: string;
 }
 
-const PROMPT_DISMISSED_KEY = "qm.notifications.prompt-dismissed";
+const PROMPT_DISMISSED_KEY = "cos.notifications.prompt-dismissed";
 
 let openConversation: (sessionId: string) => void = () => {};
 let isOpen: (sessionId: string) => boolean = () => false;
