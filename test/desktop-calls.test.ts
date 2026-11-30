@@ -104,7 +104,7 @@ test("stopping the turn tells the desktop app to stop the running call", async (
 });
 
 test("Download for Mac follows the desktop update feed to its current release", async () => {
-  const zip = "https://github.com/yc-software/qm/releases/download/desktop-v0.1.7/QM-mac-arm64.zip";
+  const zip = "https://github.com/yc-software/cos/releases/download/desktop-v0.1.7/COS-mac-arm64.zip";
   const feed =
     (body: unknown, status = 200) =>
     async () =>
@@ -120,5 +120,5 @@ test("Download for Mac follows the desktop update feed to its current release", 
   );
   const response = await fetch(`${base}/api/desktop/download`, { redirect: "manual" });
   assert.equal(response.status, 302);
-  assert.ok(response.headers.get("location")?.startsWith("https://github.com/yc-software/qm/releases"));
+  assert.ok(response.headers.get("location")?.startsWith("https://github.com/yc-software/cos/releases"));
 });
