@@ -3,7 +3,7 @@ import { mkdtempSync, existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
-import { startQm } from "../src/start.ts";
+import { startCos } from "../src/start.ts";
 import { loadConfig } from "../src/config.ts";
 import { PROVIDERS } from "../src/connectors/oauth.ts";
 import { scopeId } from "../src/types.ts";
@@ -77,7 +77,7 @@ function providerStatus(body: Json): { connected: boolean } {
 }
 
 async function runWorkspaceReadSmoke(input: {
-  built: Awaited<ReturnType<typeof startQm>>["built"];
+  built: Awaited<ReturnType<typeof startCos>>["built"];
   actor: string;
   orgId: string;
   hosts: string[];
@@ -103,7 +103,7 @@ async function probeGoogleTokenEndpoint(redirectUri: string): Promise<string> {
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "authorization_code",
-      code: "qm-oauth-smoke-invalid-code",
+      code: "cos-oauth-smoke-invalid-code",
       redirect_uri: redirectUri,
       client_id: process.env.GOOGLE_OAUTH_CLIENT_ID ?? "",
       client_secret: process.env.GOOGLE_OAUTH_CLIENT_SECRET ?? "",
@@ -152,14 +152,14 @@ if (expectedRedirect && expectedRedirect !== redirectUri) {
 }
 
 const sessionSecret = randomBytes(32).toString("hex");
-const { built, stop } = await startQm(
+const { built, stop } = await startCos(
   {
     ...loadConfig({}),
     databaseUrl: process.env.DATABASE_URL,
     port: corePort,
     publicPort: webPort,
     publicWebUrl: webBase,
-    dataDir: process.env.DATA_DIR ?? mkdtempSync(join(tmpdir(), "qm-google-oauth-smoke-")),
+    dataDir: process.env.DATA_DIR ?? mkdtempSync(join(tmpdir(), "cos-google-oauth-smoke-")),
     orgId,
     signingSecret: secret,
   },
