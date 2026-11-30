@@ -13,15 +13,15 @@ const tenant = await bindBootTenant(() => readBootTenant(config.databaseUrl!));
 if (tenant) await inBootTenant(tenant, loadTenant);
 const { runtime } = built;
 inBootTenant(tenant, () => runtime.start());
-console.log(`[qm:worker] draining runs (org=${config.orgId}, workers=${config.workers})`);
+console.log(`[cos:worker] draining runs (org=${config.orgId}, workers=${config.workers})`);
 
 let shuttingDown = false;
 function shutdown(signal: string, fatal = false): void {
   if (shuttingDown) return;
   shuttingDown = true;
-  console.log(`[qm:worker] ${signal} received, stopping`);
-  stopWithBackstop(runtime, config.shutdownDrainMs, "qm:worker", fatal);
+  console.log(`[cos:worker] ${signal} received, stopping`);
+  stopWithBackstop(runtime, config.shutdownDrainMs, "cos:worker", fatal);
 }
 process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
-shutdownOnUncaught("qm:worker", shutdown);
+shutdownOnUncaught("cos:worker", shutdown);
