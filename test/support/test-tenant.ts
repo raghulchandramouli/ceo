@@ -5,9 +5,9 @@ import { withTenant } from "../../src/tenants/context.ts";
 import { TEST_TENANT } from "./test-tenant-id.ts";
 
 export { TEST_TENANT } from "./test-tenant-id.ts";
-export const APP_ROLE = "qm_app";
+export const APP_ROLE = "cos_app";
 
-const BINDING = /\s*-c (role|qm\.tenant_id)=\S+/g;
+const BINDING = /\s*-c (role|cos\.tenant_id)=\S+/g;
 
 function otherOptions(url: URL): string {
   return (url.searchParams.get("options") ?? "").replace(BINDING, "").trim();
@@ -23,7 +23,7 @@ export function ownerUrl(databaseUrl: string): URL {
 
 export function boundUrl(databaseUrl: string, role?: string): string {
   const url = ownerUrl(databaseUrl);
-  const options = [otherOptions(url), role ? `-c role=${role}` : "", `-c qm.tenant_id=${TEST_TENANT}`];
+  const options = [otherOptions(url), role ? `-c role=${role}` : "", `-c cos.tenant_id=${TEST_TENANT}`];
   url.searchParams.set("options", options.filter(Boolean).join(" "));
   return url.toString();
 }
