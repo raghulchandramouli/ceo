@@ -4,7 +4,7 @@ const SECRET = "test-browser-session-secret-0123456789abcdef";
 
 export const browserSessionDeps = {
   portalSession: { secret: SECRET, maxAgeSeconds: 3600 },
-  portalUrl: "https://qm.test",
+  portalUrl: "https://cos.test",
 };
 
 export function browserSessionCookie(sub: string, extra: Record<string, unknown> = {}): string {
