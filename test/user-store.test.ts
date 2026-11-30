@@ -31,7 +31,7 @@ test("a person joins the roster once, folded to one row, and keeps their first a
   assert.equal((await roster.list()).filter((u) => u.principalId === pat).length, 1);
 });
 
-test("a user is a person until QM records it as an app by its own sign-in; then what its sign-ins made is bot work, and a person's is not", async () => {
+test("a user is a person until COS records it as an app by its own sign-in; then what its sign-ins made is bot work, and a person's is not", async () => {
   const [roster, pg] = [store(), createPgPool(url)];
   const [bot, synced, pat, absent] = [unique("bot"), unique("synced"), unique("pat"), unique("absent")];
   const [split, kim] = [unique("split"), unique("kim")];
