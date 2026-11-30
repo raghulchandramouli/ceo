@@ -73,7 +73,7 @@ describe(
       };
       const [cmd, ...args] = CLI!.split(" ");
       execFileSync(cmd!, [...args, "enable", "--scope", personal], {
-        env: { ...env, MEMORABLE_BACKEND: "qm", MEMORABLE_DB_URL: DB },
+        env: { ...env, MEMORABLE_BACKEND: "cos", MEMORABLE_DB_URL: DB },
         stdio: "ignore",
       });
       const config = parseMemoryProviderConfig(
@@ -99,7 +99,7 @@ describe(
       await pool.end();
     });
 
-    it("automatic capture records a redacted procedure into the qm backend", { timeout: 120_000 }, () =>
+    it("automatic capture records a redacted procedure into the cos backend", { timeout: 120_000 }, () =>
       withTenant(TEST_TENANT, async () => {
         const stored = await memory.capture(
           personal,
