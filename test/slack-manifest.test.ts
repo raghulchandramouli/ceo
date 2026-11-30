@@ -8,10 +8,10 @@ const manifestFromUrl = (
 ): { display_information: { name: string }; features: { bot_user: { display_name: string } } } =>
   JSON.parse(new URL(url).searchParams.get("manifest_json") ?? "{}");
 
-test("the admin Slack app creation link defaults to qm and adopts a configured name", () => {
+test("the admin Slack app creation link defaults to cos and adopts a configured name", () => {
   const dflt = manifestFromUrl(slackBotManifestCreationUrl());
-  assert.equal(dflt.display_information.name, "qm");
-  assert.equal(dflt.features.bot_user.display_name, "qm");
+  assert.equal(dflt.display_information.name, "cos");
+  assert.equal(dflt.features.bot_user.display_name, "cos");
 
   const named = manifestFromUrl(slackBotManifestCreationUrl("straylight"));
   assert.equal(named.display_information.name, "straylight");
