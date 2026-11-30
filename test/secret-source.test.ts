@@ -50,8 +50,8 @@ test("aws source prefixes names, caches hits and misses with a TTL", async () =>
   let at = 0;
   const log: string[] = [];
   const src = createAwsSecretsManagerSource({
-    prefix: "qm-prod-",
-    client: fakeClient({ "qm-prod-VAULT_TOKEN_X": "tok" }, log),
+    prefix: "cos-prod-",
+    client: fakeClient({ "cos-prod-VAULT_TOKEN_X": "tok" }, log),
     ttlMs: 1_000,
     now: () => at,
   });
@@ -59,7 +59,7 @@ test("aws source prefixes names, caches hits and misses with a TTL", async () =>
   assert.equal(await src.get("VAULT_TOKEN_X"), "tok");
   assert.equal(await src.get("NOPE"), undefined);
   assert.equal(await src.get("NOPE"), undefined);
-  assert.deepEqual(log, ["qm-prod-VAULT_TOKEN_X", "qm-prod-NOPE"]);
+  assert.deepEqual(log, ["cos-prod-VAULT_TOKEN_X", "cos-prod-NOPE"]);
   at = 1_500;
   assert.equal(await src.get("VAULT_TOKEN_X"), "tok");
   assert.equal(log.length, 3);
