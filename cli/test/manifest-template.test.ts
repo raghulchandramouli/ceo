@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderSlackManifests } from "../src/slack-manifests.ts";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 
 interface SlackManifest {
   oauth_config: { scopes: { bot: string[] } };
@@ -11,20 +11,20 @@ interface SlackManifest {
 
 const manifest = (url: URL): SlackManifest => JSON.parse(readFileSync(url, "utf8")) as SlackManifest;
 
-const manifestConfig = (botName?: string): QmConfig =>
+const manifestConfig = (botName?: string): CosConfig =>
   ({
     orgId: "acme",
-    publicUrl: "https://qm.example.com",
+    publicUrl: "https://cos.example.com",
     ...(botName ? { botName } : {}),
-  }) as QmConfig;
+  }) as CosConfig;
 
-test("rendered Slack manifests default to qm naming", () => {
+test("rendered Slack manifests default to cos naming", () => {
   const { bot, sso } = renderSlackManifests(manifestConfig());
-  assert.match(bot, /name: qm\n/);
-  assert.match(bot, /display_name: qm\n/);
-  assert.match(bot, /description: qm workspace agent for acme\n/);
-  assert.match(sso, /name: qm SSO\n/);
-  assert.match(sso, /description: Sign in to your qm deployment with Slack\n/);
+  assert.match(bot, /name: cos\n/);
+  assert.match(bot, /display_name: cos\n/);
+  assert.match(bot, /description: cos workspace agent for acme\n/);
+  assert.match(sso, /name: cos SSO\n/);
+  assert.match(sso, /description: Sign in to your cos deployment with Slack\n/);
 });
 
 test("botName renames both rendered Slack manifests", () => {
@@ -34,7 +34,7 @@ test("botName renames both rendered Slack manifests", () => {
   assert.match(bot, /description: straylight workspace agent for acme\n/);
   assert.match(sso, /name: straylight SSO\n/);
   assert.match(sso, /description: Sign in to your straylight deployment with Slack\n/);
-  assert.doesNotMatch(bot, /\bqm\b/);
+  assert.doesNotMatch(bot, /\bcos\b/);
 });
 
 test("the CLI Slack manifest template matches the plugin's scopes and events", () => {
