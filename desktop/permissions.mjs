@@ -21,7 +21,7 @@ let icon;
 
 async function status(prompt = false) {
   const binary =
-    process.env.QM_DESK_BIN ??
+    process.env.COS_DESK_BIN ??
     (app.isPackaged ? path.join(process.resourcesPath, "desk") : path.join(directory, "desk/target/release/desk"));
   const { stdout } = await execute(binary, ["permissions", ...(prompt ? ["--prompt"] : [])], {
     timeout: 10_000,
@@ -56,15 +56,15 @@ export function registerComputerPermissions() {
     )
       throw new Error("Untrusted permission request");
   };
-  ipcMain.handle("qm:permissions-status", async (event) => {
+  ipcMain.handle("cos:permissions-status", async (event) => {
     assertWindow(event);
     return { ...(await status()), name: app.getName(), icon: icon?.toDataURL(), misplaced: misplaced() };
   });
-  ipcMain.handle("qm:permissions-prompt", async (event) => {
+  ipcMain.handle("cos:permissions-prompt", async (event) => {
     assertWindow(event);
     return status(true);
   });
-  ipcMain.handle("qm:permissions-settings", async (event, permission) => {
+  ipcMain.handle("cos:permissions-settings", async (event, permission) => {
     assertWindow(event);
     if (!Object.hasOwn(panes, permission)) throw new Error("Unknown permission");
     const area = screen.getDisplayMatching(window.getBounds()).workArea;
@@ -72,20 +72,20 @@ export function registerComputerPermissions() {
     window.setAlwaysOnTop(true, "floating");
     await shell.openExternal(`x-apple.systempreferences:com.apple.preference.security?${panes[permission]}`);
   });
-  ipcMain.handle("qm:permissions-finder", (event) => {
+  ipcMain.handle("cos:permissions-finder", (event) => {
     assertWindow(event);
     shell.showItemInFolder(appBundle());
   });
-  ipcMain.handle("qm:permissions-move", (event) => {
+  ipcMain.handle("cos:permissions-move", (event) => {
     assertWindow(event);
     if (!misplaced()) return true;
     return app.moveToApplicationsFolder();
   });
-  ipcMain.on("qm:permissions-drag", (event) => {
+  ipcMain.on("cos:permissions-drag", (event) => {
     assertWindow(event);
     if (icon && app.isPackaged) event.sender.startDrag({ file: appBundle(), icon });
   });
-  ipcMain.handle("qm:permissions-close", async (event, proceed) => {
+  ipcMain.handle("cos:permissions-close", async (event, proceed) => {
     assertWindow(event);
     if (proceed) {
       const current = await status();
@@ -145,7 +145,7 @@ export async function showComputerPermissions(onlyIfMissing = false) {
     window = undefined;
     finish();
   });
-  icon = nativeImage.createFromPath(path.join(directory, "assets/qm.png")).resize({ width: 64, height: 64 });
+  icon = nativeImage.createFromPath(path.join(directory, "assets/cos.png")).resize({ width: 64, height: 64 });
   if (window) await window.loadURL(url);
   return completion;
 }
