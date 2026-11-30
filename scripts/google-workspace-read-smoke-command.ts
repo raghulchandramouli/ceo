@@ -21,7 +21,7 @@ const validateCalendarSettings = [
 
 export function buildGoogleWorkspaceReadSmokeCommand(target: GoogleWorkspaceReadTarget = "calendar-settings"): string {
   if (target !== "calendar-settings") throw new Error(`unknown Google Workspace read smoke target: ${target}`);
-  const out = "/tmp/qm-google-read-calendar-settings-$$.json";
+  const out = "/tmp/cos-google-read-calendar-settings-$$.json";
   return [
     "set -e",
     `test -n "\${${CALENDAR_TOKEN_ENV}:-}" || { echo 'google read error: missing ${CALENDAR_TOKEN_ENV} (connect Google)'; exit 1; }`,
