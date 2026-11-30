@@ -6,14 +6,14 @@ import test from "node:test";
 import { adminLoginUrl } from "../../cli/src/commands/admin-login.ts";
 import { deriveKey, openSession, seal } from "../../plugins/portal/src/session.ts";
 
-const envPath = process.env.QM_ADMIN_LOGIN_ENV_FILE;
+const envPath = process.env.COS_ADMIN_LOGIN_ENV_FILE;
 const env = envPath ? (JSON.parse(readFileSync(envPath, "utf8")) as Record<string, string>) : null;
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 test(
-  "operator login against real QM core, Postgres, web-ui, portal, and email broker",
+  "operator login against real COS core, Postgres, web-ui, portal, and email broker",
   {
-    skip: !env && "Set QM_ADMIN_LOGIN_ENV_FILE to the isolated live deployment environment JSON",
+    skip: !env && "Set COS_ADMIN_LOGIN_ENV_FILE to the isolated live deployment environment JSON",
   },
   async (t) => {
     assert.ok(env);
@@ -21,7 +21,7 @@ test(
     const secret = env.PORTAL_SESSION_SECRET!;
     const configuredAdmin = env.ADMIN_GRANTS!.split(":")[0]!.toLowerCase();
     const cli = () => {
-      const command = spawnSync(process.execPath, ["cli/bin/qm.ts", "admin-login"], {
+      const command = spawnSync(process.execPath, ["cli/bin/cos.ts", "admin-login"], {
         cwd: root,
         env: { PATH: process.env.PATH, ...env },
         encoding: "utf8",
@@ -70,7 +70,7 @@ test(
       assert.match(await emailPage.text(), /Email delivery (?:isn.t|isn&#39;t) configured/);
     });
 
-    await t.test("CLI link requires confirmation and establishes the existing QM admin session once", async () => {
+    await t.test("CLI link requires confirmation and establishes the existing COS admin session once", async () => {
       const url = cli();
       const confirmation = await fetch(url);
       assert.equal(confirmation.status, 200);
