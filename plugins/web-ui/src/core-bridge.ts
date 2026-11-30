@@ -837,7 +837,7 @@ function reportSigninRequired(detail: SigninRequired): void {
 let servedRelease: string | null = null;
 
 export function servedReleaseChanged(): boolean {
-  const booted = document.querySelector<HTMLMetaElement>('meta[name="qm-release"]')?.content;
+  const booted = document.querySelector<HTMLMetaElement>('meta[name="cos-release"]')?.content;
   return Boolean(booted && servedRelease && servedRelease !== booted);
 }
 
@@ -854,7 +854,7 @@ export async function webFetch(input: RequestInfo | URL, init?: RequestInit): Pr
     throw error;
   }
   reportRequestTiming(url, method, startMs, response.status);
-  servedRelease = response.headers.get("x-qm-release") ?? servedRelease;
+  servedRelease = response.headers.get("x-cos-release") ?? servedRelease;
   if (response.status !== 401) return response;
   stopBrowserErrors();
   stopAnalytics();
