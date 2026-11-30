@@ -39,7 +39,7 @@ test("session command preserves archive then database checks with bounded reques
     assert.ok(init?.signal);
     if (path === "/v1/turns") {
       events.push("model");
-      return Response.json({ status: "ok", sessionId: "session", reply: "QM deployment canary passed." });
+      return Response.json({ status: "ok", sessionId: "session", reply: "COS deployment canary passed." });
     }
     if (path === "/v1/admin/errors") {
       events.push("errors");
