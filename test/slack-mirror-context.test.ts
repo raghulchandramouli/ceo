@@ -26,7 +26,7 @@ function fixture() {
     core,
     ids,
     managed: true,
-    setupUrl: "https://qm.test/admin/?setup=slack",
+    setupUrl: "https://cos.test/admin/?setup=slack",
   });
   const client = {
     conversations: {
@@ -139,7 +139,7 @@ test("partial mirror retains Slack throttling guidance", async () => {
   const result = await readHistory(client, "C1", "1.000000");
   assert.equal(result.raw.length, 1);
   assert.match(result.note!, /60/);
-  assert.match(result.note!, /https:\/\/qm.test\/admin/);
+  assert.match(result.note!, /https:\/\/cos.test\/admin/);
 });
 
 test("external audience is rejected before reading mirror or Slack", async () => {
@@ -251,7 +251,7 @@ test("surface context combines channel coverage and thread rate-limit notes", as
       raw: [],
       hasMore: false,
       note: thread
-        ? "Retry in 60 seconds; setup: https://qm.test/admin/?setup=slack"
+        ? "Retry in 60 seconds; setup: https://cos.test/admin/?setup=slack"
         : "Stored events may be incomplete.",
     }),
   });
@@ -280,7 +280,7 @@ test("surface context keeps a successful channel page when an empty thread is th
     } as unknown as import("../src/slack/conversation-view.ts").ConversationSerializer,
     botToken: "test",
     clientOptions: {},
-    historyRateLimitOptions: { managed: true, setupUrl: "https://qm.test/admin/?setup=slack" },
+    historyRateLimitOptions: { managed: true, setupUrl: "https://cos.test/admin/?setup=slack" },
     readHistory: async (_client, _channel, thread) => {
       if (thread) throw { code: "slack_webapi_rate_limited_error", retryAfter: 60 };
       return {
@@ -417,14 +417,14 @@ for (const source of ["mirror", "explicit-live"] as const) {
     const f = fixture();
     const messages = [
       { user: "U1", ts: "1", text: "question" },
-      { user: "UBOT", ts: "2", text: "Working", blocks: [{ type: "task_card", task_id: "qm_status:test" }] },
+      { user: "UBOT", ts: "2", text: "Working", blocks: [{ type: "task_card", task_id: "cos_status:test" }] },
       { user: "UBOT", ts: "3", text: "ordinary answer" },
-      { user: "UOTHER", ts: "4", text: "other bot task", blocks: [{ type: "task_card", task_id: "qm_status:other" }] },
+      { user: "UOTHER", ts: "4", text: "other bot task", blocks: [{ type: "task_card", task_id: "cos_status:other" }] },
       {
         user: "UBOT",
         ts: "5",
         text: "On it.",
-        blocks: [{ type: "section" }, { type: "task_card", task_id: "qm_status:t" }],
+        blocks: [{ type: "section" }, { type: "task_card", task_id: "cos_status:t" }],
       },
     ];
     const read = createSlackHistoryReader({ core: f.core, ids });
@@ -450,7 +450,7 @@ test("explicit live context verifies reactions and never substitutes mirrored da
         calls.push(args);
         return {
           messages: [
-            { ts: "2.5", user: "UBOT", text: "Working", blocks: [{ type: "task_card", task_id: "qm_status:test" }] },
+            { ts: "2.5", user: "UBOT", text: "Working", blocks: [{ type: "task_card", task_id: "cos_status:test" }] },
             {
               ts: "2.0",
               text: "complete",
