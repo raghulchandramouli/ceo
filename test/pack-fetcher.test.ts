@@ -8,7 +8,7 @@ import { createGitFetcher, resolvePackAuth } from "../src/skills/pack-fetcher.ts
 import type { SkillPack } from "../src/skills/skill-pack-store.ts";
 
 function makeSourceRepo(): { dir: string; sha: string } {
-  const dir = mkdtempSync(join(tmpdir(), "qm-src-fixture-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-src-fixture-"));
   const env = {
     ...process.env,
     GIT_AUTHOR_NAME: "t",
@@ -274,7 +274,7 @@ test("rejects repositories resolving to a private network before invoking Git", 
 });
 
 test("pins public repository traffic to the validated address without redirects or proxies", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-git-pin-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-git-pin-"));
   const capture = join(dir, "env");
   const git = join(dir, "git");
   writeFileSync(git, `#!/bin/sh\nenv > '${capture}'\nprintf '0123456789abcdef0123456789abcdef01234567\\tHEAD\\n'\n`);
@@ -306,7 +306,7 @@ test("pins public repository traffic to the validated address without redirects 
 });
 
 test("accepts a public IPv6-literal repository without DNS resolution", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-git-ipv6-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-git-ipv6-"));
   const capture = join(dir, "env");
   const git = join(dir, "git");
   writeFileSync(git, `#!/bin/sh\nenv > '${capture}'\nprintf '0123456789abcdef0123456789abcdef01234567\\tHEAD\\n'\n`);
