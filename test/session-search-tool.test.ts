@@ -18,7 +18,7 @@ const bob: Principal = { id: "bob@example.com", type: "internal" };
 
 test("session search reuses indexed search with participant intersection and bounded references", async () => {
   const { app, sessions } = buildApp(
-    testConfig({ dataDir: mkdtempSync(join(tmpdir(), "session-search-tool-")), publicWebUrl: "https://qm.example" }),
+    testConfig({ dataDir: mkdtempSync(join(tmpdir(), "session-search-tool-")), publicWebUrl: "https://cos.example" }),
   );
   const scope = scopeId("group", "room");
   const current = await sessions.getOrCreateByThread("web:room", "group", scope);
@@ -70,7 +70,7 @@ test("session search reuses indexed search with participant intersection and bou
   assert.deepEqual(result.failedBackends, []);
   assert.deepEqual(
     result.hits.map((h) => [h.metadata?.sessionId, h.metadata?.seq, h.snippet, h.url]),
-    [[source.id, shared.seq, "memo shared", `https://qm.example/s/${source.id}`]],
+    [[source.id, shared.seq, "memo shared", `https://cos.example/s/${source.id}`]],
   );
   assert.equal((await tools.search!({ query: "memo" })).hits.length, 2);
   assert.equal((await tools.search!({ query: "memo shared", limit: 1 })).hits.length, 1);
