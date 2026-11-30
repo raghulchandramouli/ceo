@@ -28,7 +28,7 @@ export async function startFlyPrivateTunnel(opts: {
     listener.once("error", reject);
     listener.listen(opts.port, "127.0.0.1", () => listener.close((error) => (error ? reject(error) : resolve())));
   });
-  const directory = await mkdtemp(join(tmpdir(), "qm-fly-tunnel-"));
+  const directory = await mkdtemp(join(tmpdir(), "cos-fly-tunnel-"));
   const path = join(directory, "wireproxy.conf");
   let child: ChildProcess | undefined;
   let exited: Promise<void> = Promise.resolve();
