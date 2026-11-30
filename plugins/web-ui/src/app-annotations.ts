@@ -21,7 +21,7 @@ export function watchAppAnnotations(
       annotationId?: unknown;
       remove?: unknown;
     } | null;
-    if (data?.type !== "qm:annotations" || typeof data.id !== "string" || typeof data.text !== "string") return;
+    if (data?.type !== "cos:annotations" || typeof data.id !== "string" || typeof data.text !== "string") return;
     if (
       data.annotationId !== undefined &&
       (typeof data.annotationId !== "string" || !data.annotationId || data.annotationId.length > 256)
@@ -51,7 +51,7 @@ export function watchAppAnnotations(
         return;
       seen.add(data.id);
     }
-    (event.source as Window).postMessage({ type: "qm:annotations-ack", id: data.id }, event.origin);
+    (event.source as Window).postMessage({ type: "cos:annotations-ack", id: data.id }, event.origin);
   };
   const onMessage = (event: MessageEvent): void => {
     queue = queue.then(() => receive(event)).catch(swallowAs("web-ui: app annotation message", undefined));
