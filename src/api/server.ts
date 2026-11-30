@@ -300,7 +300,7 @@ async function gate(
       }
       actor = signedIn;
       const release = await deps.web?.shell.release();
-      if (release) res.setHeader("x-qm-release", release);
+      if (release) res.setHeader("x-cos-release", release);
     } else actor = token && psecret ? await verifyPortalIdentity(token, psecret, Date.now()) : null;
     if (actor && deps.identity) {
       const identity = deps.identity;
