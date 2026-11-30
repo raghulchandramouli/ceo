@@ -264,7 +264,7 @@ export function createGitFetcher(opts: GitFetcherOptions = {}): SkillPackFetcher
       const repo = await validateRepoUrl(pack.url, allowLocalRepos, lookup);
       const auth = opts.resolveAuth ? await opts.resolveAuth(pack) : undefined;
 
-      const work = await mkdtemp(join(tmpdir(), "qm-skill-src-"));
+      const work = await mkdtemp(join(tmpdir(), "cos-skill-src-"));
       const repoDir = join(work, "repo");
       try {
         await git(["clone", "--no-checkout", "--quiet", repo.url, "repo"], work, auth, repo.gitConfig);
@@ -284,7 +284,7 @@ export function createGitFetcher(opts: GitFetcherOptions = {}): SkillPackFetcher
       const repo = await validateRepoUrl(pack.url, allowLocalRepos, lookup);
       const auth = opts.resolveAuth ? await opts.resolveAuth(pack) : undefined;
       const target = ref && BRANCH_RE.test(ref) && !commitShaPrefixSchema.safeParse(ref).success ? ref : "HEAD";
-      const work = await mkdtemp(join(tmpdir(), "qm-skill-ref-"));
+      const work = await mkdtemp(join(tmpdir(), "cos-skill-ref-"));
       try {
         const out = await git(["ls-remote", repo.url, target], work, auth, repo.gitConfig);
         const sha =
