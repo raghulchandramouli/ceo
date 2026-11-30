@@ -4,7 +4,7 @@ import { instanceUrl, externalUrl, browserLoginUrl, loginDestination, internalUr
 
 test("accepts secure deployments and explicit loopback development URLs", () => {
   for (const url of [
-    "https://qm.example.com/chat",
+    "https://cos.example.com/chat",
     "http://localhost:3000/",
     "http://127.0.0.1:4000/",
     "http://[::1]:3000/",
@@ -15,13 +15,13 @@ test("accepts secure deployments and explicit loopback development URLs", () => 
 
 test("rejects insecure remote servers, credentials, and privileged protocols", () => {
   for (const url of [
-    "http://qm.example.com",
-    "https://user:secret@qm.example.com",
+    "http://cos.example.com",
+    "https://user:secret@cos.example.com",
     "file:///etc/passwd",
     "javascript:alert(1)",
     "data:text/html,hello",
     "http://localhost.evil.com",
-    "qm.example.com",
+    "cos.example.com",
   ]) {
     assert.throws(() => instanceUrl(url));
   }
@@ -41,7 +41,7 @@ test("external links cannot launch local files or arbitrary protocol handlers", 
 });
 
 test("browser sign-in only intercepts exact same-origin auth route families", () => {
-  const origin = "https://qm.example.com";
+  const origin = "https://cos.example.com";
   for (const route of ["/auth/login", "/auth/login?returnTo=/", "/auth/trusted/login", "/auth/trusted/login/start"])
     assert.equal(browserLoginUrl(origin + route, origin), true);
   for (const value of [
@@ -54,35 +54,35 @@ test("browser sign-in only intercepts exact same-origin auth route families", ()
 });
 
 test("desktop login preserves same-origin return destinations", () => {
-  const instance = "https://qm.example.com/s/current";
+  const instance = "https://cos.example.com/s/current";
   const drop = "/drop/example/form?t=test-token&other=value";
-  const login = `https://qm.example.com/auth/login?returnTo=${encodeURIComponent(drop)}`;
-  assert.equal(loginDestination(login, instance), `https://qm.example.com${drop}`);
+  const login = `https://cos.example.com/auth/login?returnTo=${encodeURIComponent(drop)}`;
+  assert.equal(loginDestination(login, instance), `https://cos.example.com${drop}`);
   assert.equal(
     loginDestination(login.replace("/auth/login", "/auth/trusted/login"), instance),
-    `https://qm.example.com${drop}`,
+    `https://cos.example.com${drop}`,
   );
-  assert.equal(loginDestination("https://qm.example.com/auth/login", instance), instance);
+  assert.equal(loginDestination("https://cos.example.com/auth/login", instance), instance);
   assert.equal(
-    loginDestination("https://qm.example.com/auth/login", "https://qm.example.com/auth/login"),
-    "https://qm.example.com/",
+    loginDestination("https://cos.example.com/auth/login", "https://cos.example.com/auth/login"),
+    "https://cos.example.com/",
   );
 });
 
 test("desktop login never resumes off-origin, credential-bearing or auth destinations", () => {
-  const instance = "https://qm.example.com/s/current";
+  const instance = "https://cos.example.com/s/current";
   for (const target of [
     "https://evil.example/drop",
     "//evil.example/drop",
-    "https://user:pass@qm.example.com/drop",
+    "https://user:pass@cos.example.com/drop",
     "javascript:alert(1)",
     "file:///tmp/key",
-    "blob:https://qm.example.com/id",
+    "blob:https://cos.example.com/id",
     "/auth/login",
     "/auth/desktop/redeem",
   ]) {
     assert.equal(
-      loginDestination(`https://qm.example.com/auth/login?returnTo=${encodeURIComponent(target)}`, instance),
+      loginDestination(`https://cos.example.com/auth/login?returnTo=${encodeURIComponent(target)}`, instance),
       instance,
     );
   }
@@ -90,26 +90,26 @@ test("desktop login never resumes off-origin, credential-bearing or auth destina
 });
 
 test("initial blank or failed pages cannot change the trusted instance origin", () => {
-  const instance = "https://qm.example.com/";
-  const login = "https://qm.example.com/auth/login?returnTo=%2Fdrop%2Ftest%2Fform";
+  const instance = "https://cos.example.com/";
+  const login = "https://cos.example.com/auth/login?returnTo=%2Fdrop%2Ftest%2Fform";
   for (const current of [
     "",
     "about:blank",
     "chrome-error://chromewebdata/",
     "https://other.example/page",
-    "blob:https://qm.example.com/id",
+    "blob:https://cos.example.com/id",
   ]) {
-    assert.equal(loginDestination(login, instance, current), "https://qm.example.com/drop/test/form");
-    assert.equal(loginDestination("https://qm.example.com/auth/login", instance, current), instance);
+    assert.equal(loginDestination(login, instance, current), "https://cos.example.com/drop/test/form");
+    assert.equal(loginDestination("https://cos.example.com/auth/login", instance, current), instance);
   }
   assert.equal(
-    loginDestination("https://qm.example.com/auth/login", instance, "https://qm.example.com/s/current"),
-    "https://qm.example.com/s/current",
+    loginDestination("https://cos.example.com/auth/login", instance, "https://cos.example.com/s/current"),
+    "https://cos.example.com/s/current",
   );
 });
 
 test("auxiliary pages allow only blank or the trusted instance including its blobs", () => {
-  const origin = "https://qm.example.com";
+  const origin = "https://cos.example.com";
   for (const url of ["about:blank", `${origin}/file.pdf`, `blob:${origin}/file`])
     assert.equal(internalUrl(url, origin), true);
   for (const url of [
@@ -117,7 +117,7 @@ test("auxiliary pages allow only blank or the trusted instance including its blo
     "data:text/html,hi",
     "https://other.example/",
     "blob:https://other.example/file",
-    "https://user:pass@qm.example.com/",
+    "https://user:pass@cos.example.com/",
     "invalid",
   ])
     assert.equal(internalUrl(url, origin), false);
