@@ -14,7 +14,7 @@ function hover(id: string, label = "Tooltip"): HTMLElement {
   const target = dom.window.document.querySelector<HTMLElement>(`#${id}`)!;
   attachTooltip(target, label);
   target.dispatchEvent(new dom.window.MouseEvent("mouseenter"));
-  return dom.window.document.querySelector<HTMLElement>(".qm-tooltip")!;
+  return dom.window.document.querySelector<HTMLElement>(".cos-tooltip")!;
 }
 
 const pane = dom.window.document.querySelector<HTMLElement>("#pane")!;
@@ -25,7 +25,7 @@ test("placement delegates to CSS without measuring or writing viewport coordinat
     throw new Error("JavaScript must not measure tooltip anchors");
   };
   const tip = hover("pane");
-  assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), true);
+  assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), true);
   assert.equal(tip.classList.contains("beside"), false);
   assert.equal(tip.style.left, "");
   assert.equal(tip.style.top, "");
@@ -47,15 +47,15 @@ test("right placement resolves on show and updates when the rail expands", () =>
 test("switching targets removes the old anchor and ignores its late leave", () => {
   const tip = hover("rail");
   hover("pane", "Attachment");
-  assert.equal(rail.hasAttribute("data-qm-tooltip-anchor"), false);
-  assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), true);
-  assert.equal(document.querySelectorAll("[data-qm-tooltip-anchor]").length, 1);
+  assert.equal(rail.hasAttribute("data-cos-tooltip-anchor"), false);
+  assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), true);
+  assert.equal(document.querySelectorAll("[data-cos-tooltip-anchor]").length, 1);
   hideTooltip(rail);
   assert.equal(tip.classList.contains("visible"), true);
   assert.equal(tip.textContent, "Attachment");
   hideTooltip(pane);
   assert.equal(tip.classList.contains("visible"), false);
-  assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), false);
+  assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), false);
 });
 
 test("scrolling does not dismiss the anchored tooltip", () => {
@@ -63,7 +63,7 @@ test("scrolling does not dismiss the anchored tooltip", () => {
   pane.parentElement!.dispatchEvent(new dom.window.Event("scroll", { bubbles: false }));
   dom.window.dispatchEvent(new dom.window.Event("scroll"));
   assert.equal(tip.classList.contains("visible"), true);
-  assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), true);
+  assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), true);
   hideTooltip();
 });
 
@@ -71,20 +71,20 @@ test("updating text preserves the active target and empty text clears it", () =>
   const tip = hover("pane", "Before");
   attachTooltip(pane, "After");
   assert.equal(tip.textContent, "After");
-  assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), true);
+  assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), true);
   attachTooltip(pane, "");
   assert.equal(tip.classList.contains("visible"), false);
-  assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), false);
+  assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), false);
 });
 
 test("focus shows and blur or click removes the tooltip and anchor", () => {
   attachTooltip(pane, "Keyboard label");
   for (const event of ["blur", "click"]) {
     pane.dispatchEvent(new dom.window.Event("focus"));
-    assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), true);
+    assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), true);
     pane.dispatchEvent(new dom.window.Event(event));
-    assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), false);
-    assert.equal(document.querySelector(".qm-tooltip")!.classList.contains("visible"), false);
+    assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), false);
+    assert.equal(document.querySelector(".cos-tooltip")!.classList.contains("visible"), false);
   }
 });
 
@@ -92,7 +92,7 @@ test("hoverless devices do not create a visible tooltip or anchor", () => {
   Object.defineProperty(dom.window, "matchMedia", { configurable: true, value: () => ({ matches: true }) });
   const tip = hover("pane");
   assert.equal(tip.classList.contains("visible"), false);
-  assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), false);
+  assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), false);
   Reflect.deleteProperty(dom.window, "matchMedia");
 });
 
@@ -103,14 +103,14 @@ test("conditional tooltip text is resolved again on hover and keyboard focus", (
     return labelVisible ? "" : "Selected model";
   });
   pane.dispatchEvent(new dom.window.MouseEvent("mouseenter"));
-  assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), false);
+  assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), false);
   labelVisible = false;
   pane.dispatchEvent(new dom.window.MouseEvent("mouseenter"));
-  assert.equal(document.querySelector(".qm-tooltip")!.textContent, "Selected model");
-  assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), true);
+  assert.equal(document.querySelector(".cos-tooltip")!.textContent, "Selected model");
+  assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), true);
   pane.dispatchEvent(new dom.window.Event("blur"));
   labelVisible = true;
   pane.dispatchEvent(new dom.window.Event("focus"));
-  assert.equal(pane.hasAttribute("data-qm-tooltip-anchor"), false);
+  assert.equal(pane.hasAttribute("data-cos-tooltip-anchor"), false);
   hideTooltip();
 });
