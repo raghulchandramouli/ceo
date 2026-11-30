@@ -77,7 +77,7 @@ function make(
   provider = createPorterDeployProvider({
     ...singleProcessDeps(),
     appsDomain: "apps.test",
-    namePrefix: "qmt",
+    namePrefix: "cost",
     appPort,
     readyWindowSec: extra.readyWindowSec ?? 10,
     resolveCacheMs: extra.resolveCacheMs ?? 0,
@@ -119,7 +119,7 @@ test("apply serves the app on a stable public domain", async () => {
   assert.deepEqual(body.networking, [
     { port: appPort, domains: [{ domain: "acme1-myapp.apps.test", visibility: "private" }] },
   ]);
-  assert.equal(body.tags["qm-deploy"], "dep-1");
+  assert.equal(body.tags["cos-deploy"], "dep-1");
   assert.equal(body.env?.APP_VERSION, "1");
   assert.equal(body.env?.PORT, String(appPort));
   assert.equal(body.env?.DATA_DIR, "/data");
@@ -134,7 +134,7 @@ test("a company without an app handle gets no app domain, only the host the clus
     createPorterDeployProvider({
       ...singleProcessDeps(),
       appsDomain: "apps.test",
-      namePrefix: "qmt",
+      namePrefix: "cost",
       appPort,
       readyWindowSec: 10,
       client: fake.client,
@@ -142,7 +142,7 @@ test("a company without an app handle gets no app domain, only the host the clus
     }).apply(d, version({ "server.js": SERVER }, "node server.js")),
   );
   assert.deepEqual(fake.bodies()[0]!.networking, [{ port: appPort }]);
-  assert.match(endpoint.host, /^qmt-app-dep-nh-[a-z0-9]{5}\.fake\.test$/);
+  assert.match(endpoint.host, /^cost-app-dep-nh-[a-z0-9]{5}\.fake\.test$/);
   assert.equal(endpoint.publicUrl, `https://${endpoint.host}/`);
 });
 
@@ -219,7 +219,7 @@ test("apply uploads each tree as one bundle and removes it after unpacking", asy
   assert.equal(scripts.filter((s) => s.includes("base64 -d")).length, 0);
   assert.equal(scripts.filter((s) => s.includes("tar -xmf")).length, 1);
   assert.match(await fetchText("/"), /^hello from .*-app v\?$/);
-  assert.deepEqual(readdirSync(fake.volumeDir("qmt-app-dep-bundle-data")), []);
+  assert.deepEqual(readdirSync(fake.volumeDir("cost-app-dep-bundle-data")), []);
 });
 
 test("apply writes files one at a time when the bundle upload fails", async () => {
@@ -250,7 +250,7 @@ test("explicit public visibility opts the domain out of the private default", as
 test("without an apps domain the app defaults to its cluster-internal address", async () => {
   const bare = createPorterDeployProvider({
     ...singleProcessDeps(),
-    namePrefix: "qmt",
+    namePrefix: "cost",
     appPort,
     readyWindowSec: 10,
     client: fake.client,
@@ -268,7 +268,7 @@ test("without an apps domain the app defaults to its cluster-internal address", 
 companyTest("redeploy keeps the domain and the /data volume and retires the old body", async () => {
   const d = publishedApp("dep-2", "keeper");
   await provider.apply(d, version({ "server.js": SERVER }, "node server.js", { env: { APP_VERSION: "1" } }));
-  writeFileSync(join(fake.volumeDir("qmt-app-dep-2-data"), "note.txt"), "kept");
+  writeFileSync(join(fake.volumeDir("cost-app-dep-2-data"), "note.txt"), "kept");
   const endpoint = await provider.apply(
     d,
     version({ "server.js": SERVER }, "node server.js", { env: { APP_VERSION: "2" } }),
@@ -277,7 +277,7 @@ companyTest("redeploy keeps the domain and the /data volume and retires the old 
   const bodies = fake.bodies();
   assert.equal(bodies.filter((b) => b.phase === "running").length, 1);
   assert.equal(bodies.filter((b) => b.phase === "terminated").length, 1);
-  assert.deepEqual(fake.volumeNames(), ["qmt-app-dep-2-data"]);
+  assert.deepEqual(fake.volumeNames(), ["cost-app-dep-2-data"]);
   assert.match(await fetchText("/"), /v2$/);
   assert.equal(await fetchText("/data"), "kept");
 });
@@ -351,7 +351,7 @@ test("resolveEndpoint returns null when the app and its supervisor are both gone
   const v = version({ "server.js": SERVER }, "node server.js");
   const applied = await provider.apply(d, v);
   const { sandboxId } = (await store.get("dep-5e"))!;
-  await fake.client.sandboxes.raw.exec(sandboxId, { command: ["sh", "-c", 'kill -KILL -"$(cat /tmp/qm-app.pid)"'] });
+  await fake.client.sandboxes.raw.exec(sandboxId, { command: ["sh", "-c", 'kill -KILL -"$(cat /tmp/cos-app.pid)"'] });
   for (const end = Date.now() + 5_000; Date.now() < end; await new Promise((r) => setTimeout(r, 100)))
     if (!(await fetchText("/").catch(() => ""))) break;
   assert.equal(await provider.resolveEndpoint!({ ...d, endpoint: applied }, v), null);
@@ -400,7 +400,7 @@ test("an app found down with no supervisor is reported with its last output", as
   const v = version({ "server.js": SERVER }, "node server.js");
   const applied = await provider.apply(d, v);
   const { sandboxId } = (await store.get("dep-5h"))!;
-  await fake.client.sandboxes.raw.exec(sandboxId, { command: ["sh", "-c", 'kill -KILL -"$(cat /tmp/qm-app.pid)"'] });
+  await fake.client.sandboxes.raw.exec(sandboxId, { command: ["sh", "-c", 'kill -KILL -"$(cat /tmp/cos-app.pid)"'] });
   for (const end = Date.now() + 5_000; Date.now() < end; await new Promise((r) => setTimeout(r, 100)))
     if (!(await fetchText("/").catch(() => ""))) break;
   assert.equal(await provider.resolveEndpoint!({ ...d, endpoint: applied }, v), null);
@@ -442,10 +442,10 @@ test("the endpoint pointer is published only once the app is serving", async () 
 test("destroy retires the body but keeps the data volume for the next apply", async () => {
   const d = publishedApp("dep-6");
   await provider.apply(d, version({ "server.js": SERVER }, "node server.js"));
-  writeFileSync(join(fake.volumeDir("qmt-app-dep-6-data"), "note.txt"), "survives");
+  writeFileSync(join(fake.volumeDir("cost-app-dep-6-data"), "note.txt"), "survives");
   await provider.destroy(d);
   assert.equal(fake.bodies().filter((b) => b.phase === "running").length, 0);
-  assert.deepEqual(fake.volumeNames(), ["qmt-app-dep-6-data"]);
+  assert.deepEqual(fake.volumeNames(), ["cost-app-dep-6-data"]);
   assert.equal(await store.get("dep-6"), null);
   await provider.apply(d, version({ "server.js": SERVER }, "node server.js"));
   assert.equal(await fetchText("/data"), "survives");
@@ -479,7 +479,7 @@ test("without an apps domain a private app gets the host the cluster names", asy
   const bare = createPorterDeployProvider({
     ...singleProcessDeps(),
     visibility: "private",
-    namePrefix: "qmt",
+    namePrefix: "cost",
     appPort,
     readyWindowSec: 10,
     client: fake.client,
@@ -488,7 +488,7 @@ test("without an apps domain a private app gets the host the cluster names", asy
   const d = publishedApp("dep-8");
   const endpoint = await bare.apply(d, version({ "server.js": SERVER }, "node server.js"));
   assert.deepEqual(fake.bodies().find((b) => b.phase === "running")!.networking, [{ port: appPort }]);
-  assert.match(endpoint.host, /^qmt-app-dep-8-[a-z0-9]{5}\.fake\.test$/);
+  assert.match(endpoint.host, /^cost-app-dep-8-[a-z0-9]{5}\.fake\.test$/);
   assert.equal(endpoint.publicUrl, `https://${endpoint.host}/`);
   assert.match(await fetchText("/"), /^hello from/);
 });
@@ -499,7 +499,7 @@ test("a cluster that names no host fails the deploy and leaves no body behind", 
   const bare = createPorterDeployProvider({
     ...singleProcessDeps(),
     visibility: "private",
-    namePrefix: "qmt",
+    namePrefix: "cost",
     appPort,
     readyWindowSec: 10,
     client: fake.client,
@@ -526,8 +526,8 @@ test("app names become DNS labels and ids become sandbox-safe names", async () =
   const endpoint = await asCompany(() => provider.apply(d, version({ "server.js": SERVER }, "node server.js")));
   assert.match(endpoint.host, /^acme1-my-app-v2-[0-9a-f]{6}\.apps\.test$/);
   const body = fake.bodies().find((b) => b.phase === "running")!;
-  assert.match(body.name, /^qmt-app-dep-9-/);
-  assert.deepEqual(fake.volumeNames(), ["qmt-app-dep-9-data"]);
+  assert.match(body.name, /^cost-app-dep-9-/);
+  assert.deepEqual(fake.volumeNames(), ["cost-app-dep-9-data"]);
 });
 
 test("a refused sandbox create surfaces the cluster's own error unchanged", async () => {
