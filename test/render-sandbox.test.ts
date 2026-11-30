@@ -110,16 +110,16 @@ test("Render keeps turn and background process secrets out of run token requests
   const sandbox = make();
   const turnSecret = "turn-secret-8d1f";
   const processSecret = "process-secret-2c7a";
-  const handle = await sandbox.provision(scope, { env: { QM_TURN_TOKEN: turnSecret } });
-  assert.equal((await sandbox.run(handle, 'printf %s "$QM_TURN_TOKEN"')).stdout, turnSecret);
+  const handle = await sandbox.provision(scope, { env: { COS_TURN_TOKEN: turnSecret } });
+  assert.equal((await sandbox.run(handle, 'printf %s "$COS_TURN_TOKEN"')).stdout, turnSecret);
   const payload = "y".repeat(200 * 1024);
   assert.equal(
     (await sandbox.run(handle, `payload='${payload}'; printf %s "\${#payload}"`)).stdout,
     String(payload.length),
   );
   assert.ok(supportsProcessSessions(sandbox));
-  const { processId } = await sandbox.startProcess(handle, 'printf %s "$QM_PROCESS_TOKEN:$QM_TURN_TOKEN"', {
-    env: { QM_PROCESS_TOKEN: processSecret },
+  const { processId } = await sandbox.startProcess(handle, 'printf %s "$COS_PROCESS_TOKEN:$COS_TURN_TOKEN"', {
+    env: { COS_PROCESS_TOKEN: processSecret },
   });
   const { output, status } = await pollProcess(sandbox, handle, processId, { deadlineMs: 20_000, waitMs: 100 });
   assert.deepEqual(status, { state: "exited", code: 0 });
@@ -133,7 +133,7 @@ test("Render keeps turn and background process secrets out of run token requests
   for (const command of http!.proxyCommands) {
     assert.match(
       command,
-      /^(sh -c 's=\$\(date \+%s\); \$\(command -v setsid\) timeout -k \d+ (\d+) sh '\\''\/dev\/\.qm-run\/[0-9a-f-]{36}\.sh'\\'' & p=\$!; wait \$p; rc=\$\?; if \[ \$rc -eq 124 \] \|\| \[ \$rc -eq 137 \]; then \[ \$\(\(\$\(date \+%s\) - s\)\) -lt \2 \] \|\| kill -s KILL -- -\$p 2>\/dev\/null; fi; exit \$rc'|test -f '[^']+')$/,
+      /^(sh -c 's=\$\(date \+%s\); \$\(command -v setsid\) timeout -k \d+ (\d+) sh '\\''\/dev\/\.cos-run\/[0-9a-f-]{36}\.sh'\\'' & p=\$!; wait \$p; rc=\$\?; if \[ \$rc -eq 124 \] \|\| \[ \$rc -eq 137 \]; then \[ \$\(\(\$\(date \+%s\) - s\)\) -lt \2 \] \|\| kill -s KILL -- -\$p 2>\/dev\/null; fi; exit \$rc'|test -f '[^']+')$/,
     );
   }
 });
@@ -295,7 +295,7 @@ test("Render provisions one durable sandbox across two cores and executes in its
   const first = make();
   const second = make();
   const [a, b] = await Promise.all([
-    first.provision(scope, { env: { QM_TEST_VALUE: "hello" } }),
+    first.provision(scope, { env: { COS_TEST_VALUE: "hello" } }),
     second.provision(scope),
   ]);
   assert.equal(fake.createdFrom.length, 1);
@@ -305,7 +305,7 @@ test("Render provisions one durable sandbox across two cores and executes in its
   assert.ok(supportsAgentComputerExport(first));
   assert.ok(supportsProcessSessions(first));
   assert.ok((await store.get(scope))?.checkpoint);
-  const result = await first.run(a, "printf '%s\\n' \"$QM_TEST_VALUE\"; pwd; printf problem >&2; exit 7");
+  const result = await first.run(a, "printf '%s\\n' \"$COS_TEST_VALUE\"; pwd; printf problem >&2; exit 7");
   assert.match(result.stdout, /^hello\n.*workspace\n$/);
   assert.equal(result.stderr, "problem");
   assert.equal(result.code, 7);
@@ -324,7 +324,7 @@ test("Render restores files from its checkpoint after sandbox expiry and a core 
   const restored = await second.provision(scope);
   assert.equal(restored.coldStart, false);
   assert.equal(fake.createdFrom[1], checkpointId);
-  assert.equal(fake.snapshotSource(checkpointId)?.name, "qm-personal-tester-e41213");
+  assert.equal(fake.snapshotSource(checkpointId)?.name, "cos-personal-tester-e41213");
   assert.equal(await second.readFile(restored, "nested/work.txt"), "retained");
   assert.equal(await second.readFile(restored, "missing"), null);
   const binary = Buffer.from([0, 255, 4, 0, 128]);
@@ -637,7 +637,7 @@ test("Render removes a destroyed scope at once and deletes a retired checkpoint 
   const handle = await sandbox.provision(scope);
   await sandbox.teardown(handle);
   const before = (await store.get(scope))!;
-  const stray = await fake.client.createSnapshot(before.sandboxId, "qm-stray", "runtime");
+  const stray = await fake.client.createSnapshot(before.sandboxId, "cos-stray", "runtime");
   fake.snapshots.get(stray.id)!.status = "creating";
   await store.merge(scope, { retiredResources: [{ checkpoint: { ...stray, status: "creating" } }] });
   await assert.rejects(sandbox.destroyScope!(scope), /snapshot_creating/);
@@ -1075,11 +1075,11 @@ test("Render names sandboxes for the deployment and terminates named sandboxes t
   const computer = await sandbox.provision(scope);
   const disposable = await sandbox.provision(scope, { scratch: { key: "job" } });
   const name = fake.nameOf("sbx-1")!;
-  assert.match(name, /^qm-default-org-/);
+  assert.match(name, /^cos-default-org-/);
   assert.equal(fake.nameOf(disposable.providerSandboxId!), name);
   const orphans: string[] = [];
   for (let i = 0; i < 100; i++) orphans.push((await fake.client.create({ name, lifetimeSec: 3600 })).id);
-  const otherDeployment = (await fake.client.create({ name: "qm-other-org-123456", lifetimeSec: 3600 })).id;
+  const otherDeployment = (await fake.client.create({ name: "cos-other-org-123456", lifetimeSec: 3600 })).id;
 
   assert.deepEqual(await sandbox.reapDeepIdle!(0), { reaped: 0 });
   assert.ok(orphans.every((id) => fake.sandboxes.get(id)?.status === "running"));
@@ -1215,7 +1215,7 @@ test("Render marks a computer that reached its lifetime stopped without reportin
   );
 });
 
-test("Render does not report a computer that QM itself restarted as ended", async (t) => {
+test("Render does not report a computer that COS itself restarted as ended", async (t) => {
   const { make, fake, store, scope, errors } = setup(t);
   const sandbox = make();
   const handle = await sandbox.provision(scope);
@@ -1234,7 +1234,7 @@ test("Render does not report a computer that QM itself restarted as ended", asyn
   assert.equal((await store.get(scope))!.stopped, undefined);
 });
 
-test("Render reports a computer that ended outside QM, probes it once, and leaves it alone until it is provisioned again", async (t) => {
+test("Render reports a computer that ended outside COS, probes it once, and leaves it alone until it is provisioned again", async (t) => {
   const { make, fake, store, scope, errors } = setup(t);
   const sandbox = make();
   await sandbox.provision(scope);
