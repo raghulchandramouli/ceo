@@ -15,7 +15,7 @@ function stackConfigPaths(): string[] {
     if (entry.isFile() && entry.name.endsWith(".json")) paths.push(join(stacksDir, entry.name));
     if (entry.isDirectory()) {
       for (const nested of readdirSync(join(stacksDir, entry.name))) {
-        if (nested === "qm.config.jsonc") paths.push(join(stacksDir, entry.name, nested));
+        if (nested === "cos.config.jsonc") paths.push(join(stacksDir, entry.name, nested));
       }
     }
   }
@@ -34,7 +34,7 @@ test("every checked-in stack config passes loadConfigAt", () => {
 });
 
 test("the reference Fly deployment declares the in-process Slack surface", () => {
-  const { config } = loadConfigAt(join(stacksDir, "acme", "qm.config.jsonc"));
+  const { config } = loadConfigAt(join(stacksDir, "acme", "cos.config.jsonc"));
   assert.ok(config.services.includes("slack"));
   const secrets = new Set(computedSecrets(config).map((secret) => secret.name));
   assert.ok(secrets.has("SLACK_BOT_TOKEN"));
