@@ -27,20 +27,20 @@ test("personal Slack linking appears beneath the confirmed company installation"
     for (let i = 0; i < 100 && !h.mainText().includes("Add to Slack"); i++)
       await new Promise((resolve) => setTimeout(resolve, 10));
     assert.match(h.mainText(), /Add to Slack/);
-    assert.equal(document.querySelector("qm-slack-account"), null);
+    assert.equal(document.querySelector("cos-slack-account"), null);
     installed = true;
     window.dispatchEvent(new window.Event("focus"));
     for (let i = 0; i < 100 && !h.mainText().includes("Link your Slack account"); i++)
       await new Promise((resolve) => setTimeout(resolve, 10));
-    assert.match(h.mainText(), /QM added to Slack/);
+    assert.match(h.mainText(), /COS added to Slack/);
     assert.match(h.mainText(), /Link your Slack account/);
-    assert.ok(h.mainText().indexOf("QM added to Slack") < h.mainText().indexOf("Link your Slack account"));
-    assert.equal(document.querySelector("qm-onboarding-slack button.welcome-slack"), null);
+    assert.ok(h.mainText().indexOf("COS added to Slack") < h.mainText().indexOf("Link your Slack account"));
+    assert.equal(document.querySelector("cos-onboarding-slack button.welcome-slack"), null);
     installed = false;
     window.dispatchEvent(new window.Event("focus"));
-    for (let i = 0; i < 100 && document.querySelector("qm-slack-account"); i++)
+    for (let i = 0; i < 100 && document.querySelector("cos-slack-account"); i++)
       await new Promise((resolve) => setTimeout(resolve, 10));
-    assert.equal(document.querySelector("qm-slack-account"), null);
+    assert.equal(document.querySelector("cos-slack-account"), null);
   } finally {
     globalThis.fetch = previousFetch;
     await h.close();
