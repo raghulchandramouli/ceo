@@ -7,7 +7,7 @@ const crons = [
     id: "c1",
     ownerScopeId: "personal:tester",
     owner: "tester",
-    message: "Please summarize the **open PRs** in qm: list each one with its author and age.",
+    message: "Please summarize the **open PRs** in cos: list each one with its author and age.",
     schedule: { cron: "0 9 * * *", timezone: "America/Los_Angeles" },
     enabled: true,
     createdAt: 2,
@@ -69,7 +69,7 @@ test("an untitled cron is listed by its clipped task text, a titled one by its t
   await renderCronsPage();
   assert.deepEqual(
     [...main.querySelectorAll(".cron-title-line")].map((row) => row.textContent?.trim()),
-    ["Please summarize the open PRs in qm: list each one with…", "Gmail digest", "(untitled cron)"],
+    ["Please summarize the open PRs in cos: list each one with…", "Gmail digest", "(untitled cron)"],
   );
 });
 
