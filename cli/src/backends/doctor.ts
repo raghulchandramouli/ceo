@@ -6,7 +6,7 @@ import {
   localSandboxActive,
   validatePortalTrust,
   type ModelProvider,
-  type QmConfig,
+  type CosConfig,
 } from "../config.ts";
 import { CliError, errMessage, step, warn } from "../log.ts";
 import { capture, deploymentSecretValue, flyBin, readEnvFile, trimTrailingSlashes, which } from "../util.ts";
@@ -141,7 +141,7 @@ export function requireFlyAuth(): void {
 }
 
 export async function doctorCommon(
-  config: QmConfig,
+  config: CosConfig,
   secrets: Map<string, string>,
   opts: { allowMissingValues?: boolean; configDir?: string } = {},
 ): Promise<void> {
@@ -189,7 +189,7 @@ export async function doctorCommon(
   await baseModelCheck(config, secrets);
 }
 
-async function baseModelCheck(config: QmConfig, secrets: Map<string, string>): Promise<void> {
+async function baseModelCheck(config: CosConfig, secrets: Map<string, string>): Promise<void> {
   const provider = effectiveModelProvider(config);
   if (!provider) {
     step("base model: no modelProvider set — an administrator supplies the key from the Admin page");
@@ -251,9 +251,9 @@ async function resendCheck(apiKey: string): Promise<void> {
   if (!res.ok) throw new CliError(`the Resend API returned HTTP ${res.status}; retry when it recovers`);
 }
 
-async function authBrokerCheck(config: QmConfig, secrets: Map<string, string>, haveValues: boolean): Promise<void> {
+async function authBrokerCheck(config: CosConfig, secrets: Map<string, string>, haveValues: boolean): Promise<void> {
   if (haveValues && !emailTransportConfigured(config, secrets)) {
-    step("sign-in email: disabled; use qm admin-login for administrator access");
+    step("sign-in email: disabled; use cos admin-login for administrator access");
     return;
   }
   const transport = config.env.auth?.AUTH_EMAIL_TRANSPORT?.trim() === "smtp" ? "smtp" : "resend";
