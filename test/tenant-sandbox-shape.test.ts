@@ -24,10 +24,10 @@ import { describeTwoTenants } from "./support/two-tenants.ts";
 const scope = scopeId("personal", "shared@example.com");
 const moved = {
   spritesToken: "moved-company-sprites-token",
-  spritesNamePrefix: "qm-moved-sandbox",
-  modalAppName: "qm-moved",
-  modalEnvironment: "qm-moved",
-  modalNamePrefix: "qm-moved",
+  spritesNamePrefix: "cos-moved-sandbox",
+  modalAppName: "cos-moved",
+  modalEnvironment: "cos-moved",
+  modalNamePrefix: "cos-moved",
 };
 
 before(() => bindBootTenant(async () => undefined));
@@ -41,13 +41,13 @@ describeTwoTenants("per-tenant sandbox shape", (db) => {
   });
 
   test("sandbox work without a bound tenant is refused once tenancy has booted", async () => {
-    await assert.rejects(tenantSpritesShape({ token: "t", namePrefix: "qm" }), /needs a bound tenant/);
-    await assert.rejects(tenantModalNamePrefix("qm"), /needs a bound tenant/);
+    await assert.rejects(tenantSpritesShape({ token: "t", namePrefix: "cos" }), /needs a bound tenant/);
+    await assert.rejects(tenantModalNamePrefix("cos"), /needs a bound tenant/);
   });
 
   test("a tenant whose settings were never loaded is refused instead of using the deployment shape", async () => {
     await assert.rejects(
-      withTenant(randomUUID(), () => tenantSpritesShape({ token: "t", namePrefix: "qm" })),
+      withTenant(randomUUID(), () => tenantSpritesShape({ token: "t", namePrefix: "cos" })),
       /tenant settings are not loaded/,
     );
   });
@@ -61,13 +61,13 @@ describeTwoTenants("per-tenant sandbox shape", (db) => {
         initializationStore: createPostgresMapFactory(db.ownerDatabaseUrl).map<StoredSprite>("sprites_shape_init"),
         advisoryLock: testAdvisoryLock(),
         token: FAKE_SPRITES_TOKEN,
-        namePrefix: "qmt",
+        namePrefix: "cost",
         baseUrl: fake.baseUrl,
       });
       const ha = await withTenant(a, () => sandbox.provision(scope));
       const hb = await withTenant(b, () => sandbox.provision(scope));
-      assert.equal(ha.id, sandboxScopeName("qm-moved-sandbox", scope));
-      assert.equal(hb.id, sandboxScopeName(tenantNamePrefix("qmt", b), scope));
+      assert.equal(ha.id, sandboxScopeName("cos-moved-sandbox", scope));
+      assert.equal(hb.id, sandboxScopeName(tenantNamePrefix("cost", b), scope));
       assert.notEqual(ha.id, hb.id);
       assert.equal((await withTenant(a, () => sandbox.run(ha, "echo a"))).stdout.trim(), "a");
       assert.equal((await withTenant(b, () => sandbox.run(hb, "echo b"))).stdout.trim(), "b");
@@ -84,7 +84,7 @@ describeTwoTenants("per-tenant sandbox shape", (db) => {
     const [a, b] = db.tenants;
     const made: ModalShape[] = [];
     const looked: Array<{ shape: ModalShape; name: string }> = [];
-    const client = tenantModalClient({ appName: "qm-shared", environment: "shared" }, (shape): ModalClient => {
+    const client = tenantModalClient({ appName: "cos-shared", environment: "shared" }, (shape): ModalClient => {
       made.push(shape);
       return {
         create: async () => ({}) as ModalSession,
@@ -96,25 +96,25 @@ describeTwoTenants("per-tenant sandbox shape", (db) => {
     await withTenant(a, () => client.fromName("x"));
     await withTenant(b, () => client.fromName("y"));
     assert.deepEqual(looked, [
-      { shape: { appName: "qm-moved", environment: "qm-moved" }, name: "x" },
-      { shape: { appName: "qm-shared", environment: "shared" }, name: "y" },
+      { shape: { appName: "cos-moved", environment: "cos-moved" }, name: "x" },
+      { shape: { appName: "cos-shared", environment: "shared" }, name: "y" },
     ]);
     assert.equal(made.length, 2);
-    assert.equal(await withTenant(a, () => tenantModalNamePrefix("qm-shared")), "qm-moved");
-    assert.equal(await withTenant(b, () => tenantModalNamePrefix("qm-shared")), tenantNamePrefix("qm-shared", b));
+    assert.equal(await withTenant(a, () => tenantModalNamePrefix("cos-shared")), "cos-moved");
+    assert.equal(await withTenant(b, () => tenantModalNamePrefix("cos-shared")), tenantNamePrefix("cos-shared", b));
   });
 
   test("in-process Modal sessions stay per tenant even when two tenants keep the same old sandbox name", async () => {
     const [a, b] = db.tenants;
     const sessions = new TenantKeyedMap<string>();
-    withTenant(a, () => sessions.set("qm-personal-shared-abc123", "session-a"));
+    withTenant(a, () => sessions.set("cos-personal-shared-abc123", "session-a"));
     assert.equal(
-      withTenant(b, () => sessions.get("qm-personal-shared-abc123")),
+      withTenant(b, () => sessions.get("cos-personal-shared-abc123")),
       undefined,
     );
-    withTenant(b, () => sessions.set("qm-personal-shared-abc123", "session-b"));
+    withTenant(b, () => sessions.set("cos-personal-shared-abc123", "session-b"));
     assert.equal(
-      withTenant(a, () => sessions.get("qm-personal-shared-abc123")),
+      withTenant(a, () => sessions.get("cos-personal-shared-abc123")),
       "session-a",
     );
     assert.deepEqual([...sessions.values()].sort(), ["session-a", "session-b"]);
@@ -124,9 +124,9 @@ describeTwoTenants("per-tenant sandbox shape", (db) => {
     const [, b] = db.tenants;
     await db.owner.q("UPDATE tenants SET settings = $2::jsonb WHERE id = $1", [
       b,
-      JSON.stringify({ modalNamePrefix: "qm-moved" }),
+      JSON.stringify({ modalNamePrefix: "cos-moved" }),
     ]);
     await withTenant(b, () => loadTenantSettings(db.app));
-    assert.equal(await withTenant(b, () => tenantModalNamePrefix("qm-shared")), tenantNamePrefix("qm-shared", b));
+    assert.equal(await withTenant(b, () => tenantModalNamePrefix("cos-shared")), tenantNamePrefix("cos-shared", b));
   });
 });
