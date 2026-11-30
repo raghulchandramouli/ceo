@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 (async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "qm-runtime-test-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "cos-runtime-test-"));
   const binary = path.join(directory, "desk.mjs");
   const acts = path.join(directory, "acts.jsonl");
-  process.env.QM_DESK_BIN = binary;
-  process.env.QM_DESK_CURSOR = "0";
+  process.env.COS_DESK_BIN = binary;
+  process.env.COS_DESK_CURSOR = "0";
   const screenshot = nativeImage
     .createFromBuffer(Buffer.from([0, 0, 255, 255]), { width: 1, height: 1 })
     .toPNG()
