@@ -1,6 +1,6 @@
 # Portal — the public SSO front door
 
-The portal is the public front door of a QM deployment. Core runs it in-process on its public port
+The portal is the public front door of a COS deployment. Core runs it in-process on its public port
 (`PUBLIC_PORT`, see `src/web/front-door.ts`); it does provider-neutral **OIDC** sign-in (Google
 Workspace is the email-first deployment default) and hands signed-in requests to core in-process:
 
@@ -119,10 +119,10 @@ person straight back in.
 
 ## Operator admin login without email
 
-Run `qm admin-login` with the deployment's configuration and secrets to generate
+Run `cos admin-login` with the deployment's configuration and secrets to generate
 a private admin login URL. Open it and confirm the displayed email. The URL
 expires after five minutes and works once. With multiple email-based
-`ADMIN_GRANTS` administrators, use `qm admin-login --email admin@example.com`.
+`ADMIN_GRANTS` administrators, use `cos admin-login --email admin@example.com`.
 The command can also run with `PUBLIC_WEB_URL`, `PORTAL_SESSION_SECRET`, and
 `ADMIN_GRANTS` in its environment, without a deployment config file.
 
@@ -142,7 +142,7 @@ email credentials unset to run without email; configure them later and restart
 to enable ordinary email sign-in. Existing external OIDC login is unchanged.
 
 Live integration checks require a running core, Postgres, web-ui, portal and
-built-in auth broker with email unset. Set `QM_ADMIN_LOGIN_ENV_FILE` to a private
+built-in auth broker with email unset. Set `COS_ADMIN_LOGIN_ENV_FILE` to a private
 JSON file containing that deployment's environment and run
 `node --test test/integration/admin-login.test.ts` from the repository root. Use a
 disposable test deployment: the test redeems real links for its configured admin.
@@ -177,7 +177,7 @@ disposable test deployment: the test redeems real links for its configured admin
   for listed origins and grant them credentialed reads and writes. Every other route keeps the
   same-origin rule, and unlisted origins get nothing. The session cookie is `SameSite=Lax`, so a
   browser only sends it on these calls when the embedding app is on the same site as the portal
-  (for example `internal.example.com` beside `qm.example.com`). Listing an origin trusts every
+  (for example `internal.example.com` beside `cos.example.com`). Listing an origin trusts every
   page on it to act as any signed-in user who visits it, so list only first-party apps.
 - **Secret hygiene.** In production the portal refuses to boot unless `PORTAL_SESSION_SECRET`,
   `PORTAL_IDENTITY_SECRET`, and `OIDC_CLIENT_SECRET` are set and distinct from core ingress auth.
