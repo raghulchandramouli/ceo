@@ -107,11 +107,11 @@ export type ModelRequestPurpose =
   | "sandbox";
 
 export const MODEL_REQUEST_CONTEXT_HEADERS = {
-  "x-qm-session-id": "sessionId",
-  "x-qm-actor": "actorId",
-  "x-qm-scope": "scopeId",
-  "x-qm-purpose": "purpose",
-  "x-qm-origin": "origin",
+  "x-cos-session-id": "sessionId",
+  "x-cos-actor": "actorId",
+  "x-cos-scope": "scopeId",
+  "x-cos-purpose": "purpose",
+  "x-cos-origin": "origin",
 } as const;
 
 export function gatewayActorId(actorId: string, key: string): string {
