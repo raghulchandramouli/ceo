@@ -29,7 +29,7 @@ export function slackReturnTest(outcome: "success" | "expired" | "cancelled" | "
         h.requests.some((p) => p.includes("/api/composio/slack/complete")),
         outcome === "success",
       );
-      if (outcome === "success") assert.equal(sessionStorage.getItem("qm-slack-account"), null);
+      if (outcome === "success") assert.equal(sessionStorage.getItem("cos-slack-account"), null);
     } finally {
       await h.close();
     }
