@@ -15,7 +15,7 @@ const smokeMap = <T>(name: string) => maps.map<T>(`smoke_${name}_${Date.now()}`)
 const region = process.env.AWS_SANDBOX_REGION ?? "us-west-2";
 const profile = process.env.AWS_SANDBOX_PROFILE ?? "dev";
 const s3Bucket = process.env.AWS_SANDBOX_S3_BUCKET;
-const imageIdentifier = process.env.AWS_SANDBOX_IMAGE ?? "qm-microvm-sandbox";
+const imageIdentifier = process.env.AWS_SANDBOX_IMAGE ?? "cos-microvm-sandbox";
 const executionRoleArn = process.env.AWS_SANDBOX_EXEC_ROLE_ARN;
 
 const log = (...a: unknown[]) => console.log("[aws-smoke]", ...a);
