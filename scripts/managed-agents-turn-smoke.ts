@@ -43,7 +43,7 @@ async function main(): Promise<void> {
   log("status:", turn.status, "session:", turn.sessionId);
   log("reply:", JSON.stringify(turn.reply));
   if (!turn.reply?.includes("DO_AGENTS_TURN_OK")) throw new Error("the model reply does not contain DO_AGENTS_TURN_OK");
-  log("REAL QM TURN EXECUTED IN A Managed Agents SANDBOX");
+  log("REAL COS TURN EXECUTED IN A Managed Agents SANDBOX");
 }
 
 main().catch((e: unknown) => {
