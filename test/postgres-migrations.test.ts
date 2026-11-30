@@ -188,7 +188,7 @@ test("a failed migration rolls back and is not recorded", { skip }, async () => 
   }
 });
 
-for (const lock of ["qm:schema-migrations"]) {
+for (const lock of ["cos:schema-migrations"]) {
   test(`waiting for the ${lock} lock does not deadlock a concurrent index build`, { skip }, async () => {
     const admin = new pg.Pool({ connectionString: databaseUrl });
     const holder = new pg.Client({ connectionString: databaseUrl });
