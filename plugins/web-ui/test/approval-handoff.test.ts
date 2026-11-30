@@ -235,12 +235,12 @@ test("approval handoff unlocks queue and steer without losing pending decisions"
       chat.drawActiveChat();
       assert.equal(
         host.querySelector<HTMLElement & { content: string; isStreaming: boolean }>(
-          ".assistant-body > .streaming-text qm-markdown",
+          ".assistant-body > .streaming-text cos-markdown",
         )?.content,
         "Investigating the command",
       );
       assert.ok(
-        [...host.querySelectorAll<HTMLElement & { isStreaming: boolean }>("qm-markdown")].every(
+        [...host.querySelectorAll<HTMLElement & { isStreaming: boolean }>("cos-markdown")].every(
           (element) => !element.isStreaming,
         ),
       );
