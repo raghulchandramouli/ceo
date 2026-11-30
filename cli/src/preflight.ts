@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createTransport } from "nodemailer";
-import type { QmConfig } from "./config.ts";
+import type { CosConfig } from "./config.ts";
 import { CliError, errMessage, step, warn } from "./log.ts";
 import { deploymentSecretValue } from "./util.ts";
 import { emailSecretNames, serviceSecretValue } from "./secrets.ts";
@@ -56,7 +56,7 @@ export function nodeEngineProblem(spec: string, source: string, nodeVersion = pr
 
 export function assertNodeEngine(deploymentDir?: string): void {
   const sources = [
-    { path: cliPackagePath(), source: "the qm CLI package" },
+    { path: cliPackagePath(), source: "the cos CLI package" },
     ...(deploymentDir ? [{ path: join(deploymentDir, "package.json"), source: "this deployment directory" }] : []),
   ];
   for (const { path, source } of sources) {
@@ -68,7 +68,7 @@ export function assertNodeEngine(deploymentDir?: string): void {
 }
 
 export async function flySandboxTokenPreflight(
-  config: QmConfig,
+  config: CosConfig,
   secrets: ReadonlyMap<string, string>,
   fetchImpl: typeof fetch = fetch,
   report = true,
@@ -147,19 +147,19 @@ export async function smtpVerify(options: SmtpVerifyOptions): Promise<void> {
   }
 }
 
-export function emailTransportConfigured(config: QmConfig, secrets: ReadonlyMap<string, string>): boolean {
+export function emailTransportConfigured(config: CosConfig, secrets: ReadonlyMap<string, string>): boolean {
   const names = emailSecretNames(config);
   return names.length > 0 && names.every((name) => Boolean(serviceSecretValue(config, "auth", name, secrets)?.trim()));
 }
 
 export async function emailTransportPreflight(
-  config: QmConfig,
+  config: CosConfig,
   secrets: ReadonlyMap<string, string>,
   report = true,
 ): Promise<void> {
   if (!config.services.includes("auth")) return;
   const configured = emailTransportConfigured(config, secrets);
-  if (!configured) step("sign-in email: disabled; use qm admin-login for administrator access");
+  if (!configured) step("sign-in email: disabled; use cos admin-login for administrator access");
   const transport = config.env.auth?.AUTH_EMAIL_TRANSPORT?.trim() === "smtp" ? "smtp" : "resend";
   const value = (name: string): string | undefined =>
     (serviceSecretValue(config, "auth", name, secrets) ?? deploymentSecretValue(name, secrets.get(name)))?.trim();
