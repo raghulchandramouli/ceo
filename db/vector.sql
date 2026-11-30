@@ -15,8 +15,8 @@ CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;
 CREATE FUNCTION public.claim_memory_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, 'memory'::text FROM memory_facts WHERE deleted_at IS NULL AND tenant_id IN (SELECT qm_serving_tenants())
-           UNION SELECT tenant_id, 'memory'::text FROM memory_fact_vectors WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT tenant_id, 'memory'::text FROM memory_facts WHERE deleted_at IS NULL AND tenant_id IN (SELECT cos_serving_tenants())
+           UNION SELECT tenant_id, 'memory'::text FROM memory_fact_vectors WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.memory_fact_vectors_bits() RETURNS trigger
     LANGUAGE plpgsql
@@ -34,7 +34,7 @@ CREATE TABLE public.memory_fact_vectors (
     dimensions integer NOT NULL,
     embedding public.vector NOT NULL,
     embedding_bits bit varying,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     CONSTRAINT memory_fact_vectors_check CHECK ((public.vector_dims(embedding) = dimensions)),
     CONSTRAINT memory_fact_vectors_dimensions_check CHECK (((dimensions >= 1) AND (dimensions <= 16000)))
 );
@@ -49,4 +49,4 @@ ALTER TABLE ONLY public.memory_fact_vectors
 
 ALTER TABLE public.memory_fact_vectors ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY tenant_isolation ON public.memory_fact_vectors USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.memory_fact_vectors USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
