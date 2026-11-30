@@ -150,7 +150,7 @@ test("Pi title generation returns no title without an auxiliary-model credential
   const agent = createAgent({
     routes: createModelRoutes({ defaultModelId: "gpt-5.6-sol", resolveProviderKeys: async () => ({}) }),
   });
-  assert.equal(await agent.generateTitle!("User:\nPrioritize the public qm issues"), undefined);
+  assert.equal(await agent.generateTitle!("User:\nPrioritize the public cos issues"), undefined);
 });
 
 test("Pi title generation surfaces provider failures to its caller", async (t) => {
