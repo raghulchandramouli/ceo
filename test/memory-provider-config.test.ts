@@ -83,7 +83,7 @@ test("provider config accepts a memorable provider with an allow-listed child en
       routes: [{ provider: "procedures", scopes: ["personal"], capture: "automatic", manage: false }],
     }),
     {
-      DATABASE_URL: "postgres://qm",
+      DATABASE_URL: "postgres://cos",
       PATH: "/usr/bin",
       ANTHROPIC_API_KEY: "sk-never",
       MEMORABLE_API_KEY: "mk",
@@ -99,8 +99,8 @@ test("provider config accepts a memorable provider with an allow-listed child en
     PATH: "/usr/bin",
     MEMORABLE_API_KEY: "mk",
     MEMORABLE_STORE_KEY: "aa",
-    MEMORABLE_BACKEND: "qm",
-    MEMORABLE_DB_URL: "postgres://qm",
+    MEMORABLE_BACKEND: "cos",
+    MEMORABLE_DB_URL: "postgres://cos",
   });
   assert.equal(provider.redactValues.ANTHROPIC_API_KEY, "sk-never");
   assert.equal(config?.routes[0]?.manage, false);
