@@ -53,8 +53,8 @@ test("the port-forward url targets sandbox-agent over wss", () => {
 });
 
 test("the manifest asks for a bare sandbox and pre-allows bash so Managed Agents never gates a command", () => {
-  const yaml = managedAgentsManifest({ name: "qm-personal-tester", template: "base" });
-  assert.match(yaml, /^name: "qm-personal-tester"$/m);
+  const yaml = managedAgentsManifest({ name: "cos-personal-tester", template: "base" });
+  assert.match(yaml, /^name: "cos-personal-tester"$/m);
   assert.match(yaml, /^agent: "none"$/m);
   assert.match(yaml, /^template: "base"$/m);
   assert.match(yaml, /tool: bash/);
@@ -98,7 +98,7 @@ test("the vendored proto is the client subset and carries nothing provider-inter
 });
 
 test("creating a session posts a yaml manifest and waits for ready", async () => {
-  const s = await session("qm-create");
+  const s = await session("cos-create");
   assert.ok(s.sessionId);
   assert.equal(service.sessions().length, 1);
   assert.match(service.manifests()[0] ?? "", /template: "base"/);
@@ -106,7 +106,7 @@ test("creating a session posts a yaml manifest and waits for ready", async () =>
 });
 
 test("a command runs in the guest over the port-forward tunnel", async () => {
-  const s = await session("qm-exec");
+  const s = await session("cos-exec");
   const result = await s.runCommand("echo hello-from-guest; echo oops >&2; exit 3");
   assert.equal(result.exitCode, 3);
   assert.match(result.stdout, /hello-from-guest/);
@@ -115,7 +115,7 @@ test("a command runs in the guest over the port-forward tunnel", async () => {
 });
 
 test("a port-forward the edge refuses reads as gone, carrying the rejection, not as a half-run command", async () => {
-  const s = await session("qm-no-tunnel");
+  const s = await session("cos-no-tunnel");
   service.rejectPortForward("team is not entitled to port-forward");
   const err = await s.runCommand("echo never-runs").then(
     () => null,
@@ -129,7 +129,7 @@ test("a port-forward the edge refuses reads as gone, carrying the rejection, not
 });
 
 test("a transient lifecycle failure while waiting for readiness is polled through, not surfaced", async () => {
-  const created = await session("qm-transient-ready");
+  const created = await session("cos-transient-ready");
   service.failNextLifecycleCalls(2, 403);
   const reconnected = await client.connect(created.sessionId);
   opened.push(reconnected);
@@ -137,7 +137,7 @@ test("a transient lifecycle failure while waiting for readiness is polled throug
 });
 
 test("a lifecycle failure that never clears is surfaced instead of polled to the deadline", async () => {
-  const created = await session("qm-stuck-ready");
+  const created = await session("cos-stuck-ready");
   service.failNextLifecycleCalls(50, 403);
   const err = await client.connect(created.sessionId).then(
     () => null,
@@ -150,13 +150,13 @@ test("a lifecycle failure that never clears is surfaced instead of polled to the
 });
 
 test("command env and working directory reach the guest", async () => {
-  const s = await session("qm-env");
-  const result = await s.runCommand("echo VAR=$MY_VAR", { env: { MY_VAR: "set-by-qm" } });
-  assert.match(result.stdout, /VAR=set-by-qm/);
+  const s = await session("cos-env");
+  const result = await s.runCommand("echo VAR=$MY_VAR", { env: { MY_VAR: "set-by-cos" } });
+  assert.match(result.stdout, /VAR=set-by-cos/);
 });
 
 test("files round trip through the guest upload and download streams", async () => {
-  const s = await session("qm-files");
+  const s = await session("cos-files");
   const body = Buffer.from("managed agents file payload");
   await s.writeFileBytes("/home/user/notes/a.txt", new Uint8Array(body));
   const read = await s.readFileBytes("/home/user/notes/a.txt");
@@ -165,13 +165,13 @@ test("files round trip through the guest upload and download streams", async () 
 });
 
 test("a missing file reads as null rather than an error", async () => {
-  const s = await session("qm-missing");
+  const s = await session("cos-missing");
   assert.equal(await s.readFileBytes("/home/user/nope.txt"), null);
 });
 
 test("resuming a paused session does not wait out a fixed poll interval", async () => {
-  const created = await session("qm-resume-latency");
-  service.setStatus("qm-resume-latency", "SESSION_STATUS_PAUSED");
+  const created = await session("cos-resume-latency");
+  service.setStatus("cos-resume-latency", "SESSION_STATUS_PAUSED");
   const started = Date.now();
   const back = await client.connect(created.sessionId);
   opened.push(back);
@@ -185,12 +185,12 @@ test("a session paused mid-command fails fast instead of stalling until the comm
     apiBaseUrl: service.apiBaseUrl,
     stallProbeMs: 50,
   });
-  const s = await watchful.create({ name: "qm-paused-midcommand" });
+  const s = await watchful.create({ name: "cos-paused-midcommand" });
   opened.push(s);
   const started = Date.now();
   const running = s.runCommand("sleep 30", { timeoutMs: 120_000 });
   await new Promise((resolve) => setTimeout(resolve, 150));
-  service.setStatus("qm-paused-midcommand", "SESSION_STATUS_PAUSED");
+  service.setStatus("cos-paused-midcommand", "SESSION_STATUS_PAUSED");
   const err = await running.then(
     () => null,
     (e: unknown) => e,
@@ -200,7 +200,7 @@ test("a session paused mid-command fails fast instead of stalling until the comm
 });
 
 test("the tunnel heartbeats so an edge idle timeout cannot kill a long silent command", async () => {
-  const created = await session("qm-heartbeat");
+  const created = await session("cos-heartbeat");
   const before = service.pingCount();
   const tunnel = await openManagedAgentsTunnel({
     apiBaseUrl: service.apiBaseUrl,
@@ -221,7 +221,7 @@ test("the tunnel heartbeats so an edge idle timeout cannot kill a long silent co
 });
 
 test("a large file survives the chunked upload path", async () => {
-  const s = await session("qm-large");
+  const s = await session("cos-large");
   const body = Buffer.alloc(900 * 1024, "x");
   await s.writeFileBytes("/home/user/big.bin", new Uint8Array(body));
   const read = await s.readFileBytes("/home/user/big.bin");
@@ -229,32 +229,32 @@ test("a large file survives the chunked upload path", async () => {
 });
 
 test("list resolves a session by name and skips destroyed rows", async () => {
-  const s = await session("qm-list");
-  const found = await client.list("qm-list");
+  const s = await session("cos-list");
+  const found = await client.list("cos-list");
   assert.equal(found.length, 1);
   assert.equal(found[0]?.sessionId, s.sessionId);
   await s.kill();
-  assert.deepEqual(await client.list("qm-list"), []);
+  assert.deepEqual(await client.list("cos-list"), []);
 });
 
 test("create checkpoint posts to the session checkpoint route and returns the ready id", async () => {
-  const s = await session("qm-checkpoint");
-  const captured = await s.createCheckpoint("qm teardown");
+  const s = await session("cos-checkpoint");
+  const captured = await s.createCheckpoint("cos teardown");
   assert.match(captured.checkpointId, /^cp_/);
   assert.equal(captured.status, "READY");
   assert.ok(captured.createdAtMs);
   const stored = service.checkpoints(s.sessionId);
   assert.equal(stored.length, 1);
   assert.equal(stored[0]?.checkpoint_id, captured.checkpointId);
-  assert.equal(stored[0]?.label, "qm teardown");
+  assert.equal(stored[0]?.label, "cos teardown");
   assert.equal(stored[0]?.status, "READY");
   await s.deleteCheckpoint(captured.checkpointId);
   assert.equal(service.checkpoints(s.sessionId).length, 0);
 });
 
 test("rollback rewinds the same session onto a new sandbox without resuming it first", async () => {
-  const s = await session("qm-rollback");
-  const captured = await s.createCheckpoint("qm teardown");
+  const s = await session("cos-rollback");
+  const captured = await s.createCheckpoint("cos teardown");
   const previousSandbox = s.sandboxId;
   await s.pause();
   assert.equal((await client.info(s.sessionId)).state, "paused");
@@ -268,7 +268,7 @@ test("rollback rewinds the same session onto a new sandbox without resuming it f
 });
 
 test("connect resumes a paused session before handing it back", async () => {
-  const s = await session("qm-paused");
+  const s = await session("cos-paused");
   await s.pause();
   assert.equal((await client.info(s.sessionId)).state, "paused");
   const again = await client.connect(s.sessionId);
@@ -278,7 +278,7 @@ test("connect resumes a paused session before handing it back", async () => {
 });
 
 test("a destroyed session reports a terminal state, and reconnecting to it fails fast", async () => {
-  const s = await session("qm-gone");
+  const s = await session("cos-gone");
   await client.kill(s.sessionId);
   assert.equal((await client.info(s.sessionId)).state, "destroyed");
   await assert.rejects(() => client.connect(s.sessionId), ManagedAgentsSandboxGoneError);
@@ -290,7 +290,7 @@ test("a session the control plane has never heard of reads as gone", async () =>
 
 test("a bad token is refused by the control plane", async () => {
   const wrong = createSdkManagedAgentsClient({ apiToken: "nope", apiBaseUrl: service.apiBaseUrl, template: "base" });
-  await assert.rejects(() => wrong.create({ name: "qm-unauth" }), /401|bad token/);
+  await assert.rejects(() => wrong.create({ name: "cos-unauth" }), /401|bad token/);
 });
 
 test("session status wire values map onto backend states", () => {
