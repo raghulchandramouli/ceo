@@ -17,7 +17,7 @@ test(
   async () => {
     const databaseUrl = testBareDatabaseUrl();
     await seedTestTenant(databaseUrl);
-    const dataDir = await mkdtemp(join(tmpdir(), "qm-migrate-test-"));
+    const dataDir = await mkdtemp(join(tmpdir(), "cos-migrate-test-"));
     try {
       const { stdout } = await promisify(execFile)(process.execPath, ["src/migrate-main.ts"], {
         cwd: fileURLToPath(new URL("..", import.meta.url)),
@@ -33,7 +33,7 @@ test(
         timeout: 35_000,
         killSignal: "SIGKILL",
       });
-      assert.match(stdout, /\[qm:migrate\] database migrations applied/);
+      assert.match(stdout, /\[cos:migrate\] database migrations applied/);
       const owner = createPgPool(databaseUrl);
       const offered = await owner
         .q("SELECT 1 FROM pg_available_extensions WHERE name = 'vector'")
