@@ -6,7 +6,7 @@ import { API_ALIASES, apiAlias } from "../src/api/browser-session.ts";
 import { apiRoutes } from "../src/api/routes/index.ts";
 import { findRoute } from "../src/api/routes/route.ts";
 import { createServer } from "../src/api/server.ts";
-import { startQm } from "../src/start.ts";
+import { startCos } from "../src/start.ts";
 import { buildApp } from "../src/wiring.ts";
 import { createMockAgent } from "./support/mock-agent.ts";
 import { stopAtEnd } from "./support/build-app.ts";
@@ -48,7 +48,7 @@ const aliases = [...API_ALIASES]
   .filter(({ method, target }) => findRoute(apiRoutes, method, concrete(target))?.route.auth !== "public");
 
 async function core(t: TestContext, onBuilt: (built: ReturnType<typeof buildApp>) => void = () => {}): Promise<string> {
-  const config = testConfig({ signingSecret: SIGNING, publicWebUrl: "https://qm.example.com" });
+  const config = testConfig({ signingSecret: SIGNING, publicWebUrl: "https://cos.example.com" });
   const built = stopAtEnd(buildApp(config));
   onBuilt(built);
   const server = createServer(built.app, { ...built, ...browserSessionDeps });
@@ -213,11 +213,11 @@ test("the public front door hands every browser request to core in-process", asy
     CORE_SIGNING_SECRET: SIGNING,
     PORTAL_IDENTITY_SECRET: PORTAL_IDENTITY,
   });
-  const qm = await startQm(
+  const cos = await startCos(
     testConfig({ port, publicPort, publicWebUrl, signingSecret: SIGNING, portalIdentitySecret: PORTAL_IDENTITY }),
     { agent: createMockAgent(), env: process.env },
   );
-  t.after(() => qm.stop());
+  t.after(() => cos.stop());
   const cookie = browserSessionCookie("alice");
   const read = (url: string) => fetch(url, { headers: { cookie } });
   const migrated = await read(`${publicWebUrl}/api/sessions`);
