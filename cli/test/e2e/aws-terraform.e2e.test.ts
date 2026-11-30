@@ -6,14 +6,14 @@ import { spawnSync } from "node:child_process";
 import { rmDir, runCli, tmp } from "./harness.ts";
 
 function terraformExecutable(): string | undefined {
-  const configured = process.env.QM_TEST_TERRAFORM;
+  const configured = process.env.COS_TEST_TERRAFORM;
   const executable = configured === undefined ? "terraform" : configured;
   const result = spawnSync(executable, ["version"], { stdio: "ignore" });
   return result.status === 0 ? executable : undefined;
 }
 
 function configureClass(dir: string, value: string): void {
-  const path = join(dir, "qm.config.jsonc");
+  const path = join(dir, "cos.config.jsonc");
   const source = readFileSync(path, "utf8");
   writeFileSync(
     path,
@@ -22,7 +22,7 @@ function configureClass(dir: string, value: string): void {
 }
 
 function configureAwsCoordinates(dir: string): void {
-  const path = join(dir, "qm.config.jsonc");
+  const path = join(dir, "cos.config.jsonc");
   writeFileSync(path, readFileSync(path, "utf8").replaceAll("000000000000", "123456789012"));
 }
 
@@ -66,7 +66,7 @@ function terraform(dir: string, executable: string, args: string[]): string {
 }
 
 const terraformBin = terraformExecutable();
-const terraformRequested = process.env.QM_TEST_TERRAFORM !== undefined;
+const terraformRequested = process.env.COS_TEST_TERRAFORM !== undefined;
 
 test("AWS init and render validate RDS class config and preserve operator Terraform values", () => {
   const defaultDir = tmp("aws-rds-render-default");
@@ -84,20 +84,20 @@ test("AWS init and render validate RDS class config and preserve operator Terraf
     }
 
     configureTerraform(defaultDir);
-    const defaultRendered = runCli(["infra", "render", "--config", join(defaultDir, "qm.config.jsonc")]);
+    const defaultRendered = runCli(["infra", "render", "--config", join(defaultDir, "cos.config.jsonc")]);
     assert.equal(defaultRendered.code, 0, defaultRendered.out);
     assert.doesNotMatch(readFileSync(join(defaultDir, "infra", "terraform.tfvars"), "utf8"), /db_instance_class/);
 
     configureClass(overrideDir, "db.t4g.micro");
     configureTerraform(overrideDir, 7);
-    const overridden = runCli(["infra", "render", "--config", join(overrideDir, "qm.config.jsonc")]);
+    const overridden = runCli(["infra", "render", "--config", join(overrideDir, "cos.config.jsonc")]);
     assert.equal(overridden.code, 0, overridden.out);
     const tfvars = readFileSync(join(overrideDir, "infra", "terraform.tfvars"), "utf8");
     assert.match(tfvars, /db_instance_class\s*= "db\.t4g\.micro"/);
     assert.match(tfvars, /db_backup_retention_days = 7/);
 
     configureClass(invalidDir, "t4g.micro");
-    const rejected = runCli(["infra", "render", "--config", join(invalidDir, "qm.config.jsonc")]);
+    const rejected = runCli(["infra", "render", "--config", join(invalidDir, "cos.config.jsonc")]);
     assert.equal(rejected.code, 1, rejected.out);
     assert.match(rejected.out, /aws\.dbInstanceClass/);
   } finally {
@@ -111,7 +111,7 @@ test(
   "AWS init renders validated RDS class config into a local Terraform resource plan",
   { skip: !terraformRequested && !terraformBin ? "Terraform is unavailable" : false },
   () => {
-    assert.ok(terraformBin, `QM_TEST_TERRAFORM is not executable: ${process.env.QM_TEST_TERRAFORM}`);
+    assert.ok(terraformBin, `COS_TEST_TERRAFORM is not executable: ${process.env.COS_TEST_TERRAFORM}`);
     const defaultDir = tmp("aws-rds-default");
     const overrideDir = tmp("aws-rds-override");
     try {
@@ -125,13 +125,13 @@ test(
       }
 
       configureTerraform(defaultDir);
-      const defaultRendered = runCli(["infra", "render", "--config", join(defaultDir, "qm.config.jsonc")]);
+      const defaultRendered = runCli(["infra", "render", "--config", join(defaultDir, "cos.config.jsonc")]);
       assert.equal(defaultRendered.code, 0, defaultRendered.out);
       writeTerraformTest(defaultDir, "db.t4g.small", 35);
 
       configureClass(overrideDir, "db.t4g.micro");
       configureTerraform(overrideDir, 7);
-      const rendered = runCli(["infra", "render", "--config", join(overrideDir, "qm.config.jsonc")]);
+      const rendered = runCli(["infra", "render", "--config", join(overrideDir, "cos.config.jsonc")]);
       assert.equal(rendered.code, 0, rendered.out);
       const tfvars = readFileSync(join(overrideDir, "infra", "terraform.tfvars"), "utf8");
       assert.match(tfvars, /db_instance_class\s*= "db\.t4g\.micro"/);
@@ -170,13 +170,13 @@ test(
   "AWS init plans the egress proxy behind its own TLS network load balancer",
   { skip: !terraformRequested && !terraformBin ? "Terraform is unavailable" : false },
   () => {
-    assert.ok(terraformBin, `QM_TEST_TERRAFORM is not executable: ${process.env.QM_TEST_TERRAFORM}`);
+    assert.ok(terraformBin, `COS_TEST_TERRAFORM is not executable: ${process.env.COS_TEST_TERRAFORM}`);
     const dir = tmp("aws-egress-proxy");
     try {
       const initialized = runCli(["init", dir, "--org", "egress", "--target", "aws", "--model-provider", "anthropic"]);
       assert.equal(initialized.code, 0, initialized.out);
       configureAwsCoordinates(dir);
-      const path = join(dir, "qm.config.jsonc");
+      const path = join(dir, "cos.config.jsonc");
       writeFileSync(
         path,
         readFileSync(path, "utf8")
@@ -239,14 +239,14 @@ test(
   "AWS init plans core as the only public front door",
   { skip: !terraformRequested && !terraformBin ? "Terraform is unavailable" : false },
   () => {
-    assert.ok(terraformBin, `QM_TEST_TERRAFORM is not executable: ${process.env.QM_TEST_TERRAFORM}`);
+    assert.ok(terraformBin, `COS_TEST_TERRAFORM is not executable: ${process.env.COS_TEST_TERRAFORM}`);
     const dir = tmp("aws-front-door");
     try {
       const initialized = runCli(["init", dir, "--org", "door", "--target", "aws", "--model-provider", "anthropic"]);
       assert.equal(initialized.code, 0, initialized.out);
       configureAwsCoordinates(dir);
       configureTerraform(dir);
-      const rendered = runCli(["infra", "render", "--config", join(dir, "qm.config.jsonc")]);
+      const rendered = runCli(["infra", "render", "--config", join(dir, "cos.config.jsonc")]);
       assert.equal(rendered.code, 0, rendered.out);
       writeFileSync(
         join(dir, "infra", "front-door.tftest.hcl"),
