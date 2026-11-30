@@ -3,10 +3,10 @@ set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
 run="${GITHUB_RUN_ID:-$$}"
-image="qm-core:front-door-smoke"
-network="qm-core-smoke-$run"
-database="qm-core-smoke-pg-$run"
-container="qm-core-smoke-$run"
+image="cos-core:front-door-smoke"
+network="cos-core-smoke-$run"
+database="cos-core-smoke-pg-$run"
+container="cos-core-smoke-$run"
 
 cleanup() {
   status=$?
@@ -46,15 +46,15 @@ docker run -d --name "$container" --network "$network" -p 127.0.0.1::8000 \
   -e AUTH_BROKER_PREFIX=/idp \
   -e AUTH_ISSUER=https://portal.example.com/idp \
   -e AUTH_REDIRECT_URI=https://portal.example.com/auth/callback \
-  -e AUTH_CLIENT_ID=qm-portal \
+  -e AUTH_CLIENT_ID=cos-portal \
   -e AUTH_CLIENT_SECRET="$client_secret" \
   -e AUTH_TOKEN_SECRET="$(secret)" \
   -e AUTH_SIGNING_JWK="$signing_jwk" \
   -e AUTH_ALLOWED_EMAIL_DOMAIN=example.com \
-  -e AUTH_EMAIL_FROM="qm <no-reply@example.com>" \
+  -e AUTH_EMAIL_FROM="cos <no-reply@example.com>" \
   -e AUTH_EMAIL_TRANSPORT=resend \
   -e RESEND_API_KEY=re_runtime_smoke \
-  -e OIDC_CLIENT_ID=qm-portal \
+  -e OIDC_CLIENT_ID=cos-portal \
   -e OIDC_CLIENT_SECRET="$client_secret" \
   -e OIDC_ISSUER=https://portal.example.com/idp \
   -e OIDC_AUTH_ENDPOINT=https://portal.example.com/idp/authorize \
