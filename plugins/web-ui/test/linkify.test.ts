@@ -7,8 +7,8 @@ test("plain text stays a single text segment", () => {
 });
 
 test("a bare https URL becomes a link segment", () => {
-  assert.deepEqual(splitLinks("Project × QM task board: https://tasks.apps.example.com/"), [
-    { kind: "text", text: "Project × QM task board: " },
+  assert.deepEqual(splitLinks("Project × COS task board: https://tasks.apps.example.com/"), [
+    { kind: "text", text: "Project × COS task board: " },
     { kind: "link", href: "https://tasks.apps.example.com/" },
   ]);
 });
@@ -22,8 +22,8 @@ test("trailing prose punctuation is not swallowed into the URL", () => {
 });
 
 test("a closing paren stays when the URL itself contains the opener", () => {
-  assert.deepEqual(splitLinks("https://en.wikipedia.org/wiki/QM_(disambiguation)"), [
-    { kind: "link", href: "https://en.wikipedia.org/wiki/QM_(disambiguation)" },
+  assert.deepEqual(splitLinks("https://en.wikipedia.org/wiki/COS_(disambiguation)"), [
+    { kind: "link", href: "https://en.wikipedia.org/wiki/COS_(disambiguation)" },
   ]);
   assert.deepEqual(splitLinks("(see https://example.com)"), [
     { kind: "text", text: "(see " },
