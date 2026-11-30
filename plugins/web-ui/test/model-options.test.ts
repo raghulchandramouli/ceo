@@ -74,14 +74,14 @@ test("gateway choices display model names and brands without changing serving id
   ];
   for (const [route, label, provider, group] of cases) {
     const id = `gateway/${route}`;
-    const data = metadata(id!, route!, "qm:gateway");
+    const data = metadata(id!, route!, "cos:gateway");
     const [option] = runtimeModelOptions([id], { [id]: data });
     assert.equal(option?.label, label);
     assert.equal(option?.buttonLabel, label);
     assert.equal(option?.displayProvider, provider);
     assert.equal(option?.groupLabel, group);
     assert.equal(option?.value, id);
-    assert.equal(option?.model.provider, "qm:gateway");
+    assert.equal(option?.model.provider, "cos:gateway");
     assert.equal(option?.model.id, id);
     assert.deepEqual(option?.model.cost, data.cost);
   }
@@ -89,9 +89,9 @@ test("gateway choices display model names and brands without changing serving id
 
 test("gateway display preserves explicit labels and leaves unknown families alone", () => {
   const id = "gateway/anthropic/claude-sonnet-5";
-  const custom = { ...metadata(id, "Writing model", "qm:gateway"), buttonLabel: "Writer" };
+  const custom = { ...metadata(id, "Writing model", "cos:gateway"), buttonLabel: "Writer" };
   const unknownId = "gateway/vendor/special-model";
-  const unknown = metadata(unknownId, "Special", "qm:gateway");
+  const unknown = metadata(unknownId, "Special", "cos:gateway");
   const [knownOption, unknownOption] = runtimeModelOptions([id, unknownId], {
     [id]: custom,
     [unknownId]: unknown,
