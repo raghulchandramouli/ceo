@@ -6,7 +6,7 @@ for markdown, attachment loading, and model metadata, but the visible conversati
 owned by this plugin. It is a **Vite-bundled front-end** (`src/`): a custom Lit shell + transcript +
 composer. The built bundle (`dist-web/`) is not read from disk at runtime: core publishes it as a
 content-hashed release to its object store and core's web shell (`src/web/shell.ts`) serves the live
-release, so `qm ui publish` can replace it without a restart (see
+release, so `cos ui publish` can replace it without a restart (see
 [docs/combined-services.md](../../docs/combined-services.md)). Its `/api/*` calls are aliases of core's
 browser-enabled `/v1` routes; core binds them to the signed-in person.
 Pi's `Agent` LLM-call boundary (`streamFn`) is swapped for a bridge to the core.
@@ -87,7 +87,7 @@ The authenticated `/me` response supplies the configured fallback and whether ge
 Fixed starters are organization-wide; keep them free of personal activity or credentials.
 
 When enabled, opening a new personal chat enrolls the user in an ordinary personal
-cron named **Refresh my suggested activities**, once they have sent QM a message under
+cron named **Refresh my suggested activities**, once they have sent COS a message under
 any of their linked ids, in any conversation. Being added to a channel or receiving a
 delivery does not count. Before that they see the fallback starters and nothing is
 generated. The cron receives
@@ -132,7 +132,7 @@ flag pauses managed jobs. Background work must also be enabled.
 Set `SUGGESTED_ACTIVITIES_CONTEXT` on core for rollout guidance (up to 8,000
 characters). Describe the organization’s workflows and available tools there;
 optionally provide fallback starters on web. Guidance updates propagate to
-unmodified managed tasks. Public QM has no organization-specific suggestion context
+unmodified managed tasks. Public COS has no organization-specific suggestion context
 by default. Suggestions are private to their owner; generated sessions use the
 same scoped access controls as other personal work.
 
@@ -305,7 +305,7 @@ In web chat, an assistant reply can include `::connect-apps{}` as a standalone p
 
 ## Optional product analytics
 
-QM ships no analytics vendor. A deployment plugs its own in by setting
+COS ships no analytics vendor. A deployment plugs its own in by setting
 `WEB_UI_ANALYTICS` on the web UI to a JSON object:
 
 - `module` (required): a same-origin path or HTTPS URL of an ES module the
