@@ -36,11 +36,11 @@ test("Render core start retries HeadBucket until the bundled MinIO accepts the b
   await withMinio([403, 403, 200], async (endpoint, requests) => {
     const client = s3Client("us-east-1", { endpoint, maxAttempts: 1 });
     try {
-      await awaitBucket(client, "qm-storage", 10);
+      await awaitBucket(client, "cos-storage", 10);
     } finally {
       client.destroy();
     }
-    assert.deepEqual(requests, ["HEAD /qm-storage/", "HEAD /qm-storage/", "HEAD /qm-storage/"]);
+    assert.deepEqual(requests, ["HEAD /cos-storage/", "HEAD /cos-storage/", "HEAD /cos-storage/"]);
   });
 });
 
@@ -48,8 +48,8 @@ test("Render core start fails at the deadline and keeps the last bucket error as
   await withMinio([403], async (endpoint) => {
     const client = s3Client("us-east-1", { endpoint, maxAttempts: 1 });
     try {
-      await assert.rejects(awaitBucket(client, "qm-storage", 2), (err: Error) => {
-        assert.match(err.message, /did not accept the QM bucket credentials before the startup deadline/);
+      await assert.rejects(awaitBucket(client, "cos-storage", 2), (err: Error) => {
+        assert.match(err.message, /did not accept the COS bucket credentials before the startup deadline/);
         assert.equal((err.cause as Error).name, "TimeoutError");
         assert.match((err.cause as Error).message, /403/);
         return true;
