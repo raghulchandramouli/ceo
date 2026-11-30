@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import type { QmConfig } from "./config.ts";
+import type { CosConfig } from "./config.ts";
 
 function template(name: string): string {
   const source = new URL(`../templates/${name}`, import.meta.url);
@@ -42,15 +42,15 @@ function isSlackHost(value: string | undefined): boolean {
   }
 }
 
-export function usesSlackOidc(config: QmConfig): boolean {
+export function usesSlackOidc(config: CosConfig): boolean {
   const core = config.env.core ?? {};
   return ["OIDC_AUTH_ENDPOINT", "OIDC_TOKEN_ENDPOINT", "OIDC_USERINFO_ENDPOINT", "OIDC_ISSUER"].some((name) =>
     isSlackHost(core[name]),
   );
 }
 
-export function renderSlackManifests(config: QmConfig): SlackManifests {
-  const name = config.botName ?? "qm";
+export function renderSlackManifests(config: CosConfig): SlackManifests {
+  const name = config.botName ?? "cos";
   const bot = JSON.parse(template("slack-manifest.json")) as {
     display_information: { name: string; description: string };
     features: { bot_user: { display_name: string } };
