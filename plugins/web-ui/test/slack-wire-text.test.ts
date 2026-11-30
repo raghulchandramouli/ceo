@@ -26,7 +26,7 @@ test("Slack message bubbles render Slack mrkdwn as Markdown", async () => {
       quote = document.querySelector(".slack-wire-text blockquote");
       if (!quote) await new Promise((resolve) => setTimeout(resolve, 10));
     }
-    const paragraphs = [...document.querySelectorAll(".slack-wire-text > qm-markdown p")];
+    const paragraphs = [...document.querySelectorAll(".slack-wire-text > cos-markdown p")];
     assert.equal(paragraphs[0]?.textContent, lines);
     assert.equal(paragraphs[1]?.textContent, "see https://example.com/x?y=1&z=2 ok");
     assert.equal(paragraphs[1]?.querySelector("a")?.getAttribute("href"), "https://example.com/x?y=1&z=2");
