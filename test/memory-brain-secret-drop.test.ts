@@ -35,7 +35,7 @@ const SECRET = "memory-brain-drop-test-secret".repeat(2);
 const BRAIN = {
   preset: "gbrain-v1",
   url: "https://brain.acme.example/mcp",
-  clientId: "qm-personal",
+  clientId: "cos-personal",
   label: "Acme personal memory",
 };
 
@@ -306,7 +306,7 @@ test("an unfilled brain link is never a pending sibling of a keychain drop in th
 
 test("a member connects their own brain from chat and sets its secret through their own link only", async (t) => {
   const { base, built, mint, self, servedSecret } = await setup(t);
-  const own = { url: "https://brain.member.example/mcp", clientId: "member-qm" };
+  const own = { url: "https://brain.member.example/mcp", clientId: "member-cos" };
   const id = memberBrainId("U-member");
   assert.equal((await fetch(`${base}/v1/memory/brain`)).status, 401);
   assert.equal((await self("U-member", "PUT", own, { personAuthority: false })).status, 403);
@@ -316,7 +316,7 @@ test("a member connects their own brain from chat and sets its secret through th
   assert.equal(put.json.principalId, "U-member");
   assert.deepEqual(
     [put.json.brain?.id, put.json.brain?.auth, put.json.binding?.scope, put.json.disabled.map(({ code }) => code)],
-    [id, { clientId: "member-qm", hasClientSecret: false }, personalScope("U-member"), ["secret_missing"]],
+    [id, { clientId: "member-cos", hasClientSecret: false }, personalScope("U-member"), ["secret_missing"]],
   );
   assert.deepEqual((await self("U-member", "GET")).json.brain, put.json.brain);
 
@@ -361,7 +361,7 @@ test("a member connects their own brain from chat and sets its secret through th
 
 test("a member's brain fields are bounded, a repeated save writes nothing, and the record is schema 2 while it holds one", async (t) => {
   const { built, mint, self } = await setup(t);
-  const own = { url: "https://brain.member.example/mcp", clientId: "member-qm" };
+  const own = { url: "https://brain.member.example/mcp", clientId: "member-cos" };
   const stored = async () => {
     const { version, record } = await built.memoryRegistry.current();
     return { version, schema: readRegistry(record).schema };
@@ -384,7 +384,7 @@ test("a member's brain fields are bounded, a repeated save writes nothing, and t
   const repeated = await self("U-member", "PUT", own);
   assert.deepEqual(
     [repeated.status, repeated.json.brain?.auth.clientId, (await stored()).version],
-    [200, "member-qm", saved.version],
+    [200, "member-cos", saved.version],
   );
   assert.equal((await self("U-member", "PUT", { label: "Mine" })).status, 200);
   assert.notEqual((await stored()).version, saved.version);
