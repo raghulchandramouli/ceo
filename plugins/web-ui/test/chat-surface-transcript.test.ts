@@ -27,7 +27,7 @@ test("a generic-chat conversation opens as a transcript named for its surface, w
       /read-only here\. Reply in Community chat\./,
     );
     assert.equal(document.querySelector(".readonly-chat a[href='https://example.com']")?.textContent, "link");
-    assert.equal(document.querySelector("qm-slack-reply"), null);
+    assert.equal(document.querySelector("cos-slack-reply"), null);
   } finally {
     await h.close();
   }
