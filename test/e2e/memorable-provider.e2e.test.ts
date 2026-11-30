@@ -51,7 +51,7 @@ describe("memorable provider e2e (live Pi + real memorable CLI + Postgres)", { s
     };
     const [cmd, ...args] = CLI!.split(" ");
     execFileSync(cmd!, [...args, "enable", "--scope", scope], {
-      env: { ...cliEnv, MEMORABLE_BACKEND: "qm", MEMORABLE_DB_URL: DB },
+      env: { ...cliEnv, MEMORABLE_BACKEND: "cos", MEMORABLE_DB_URL: DB },
       stdio: "ignore",
     });
 
@@ -103,7 +103,7 @@ describe("memorable provider e2e (live Pi + real memorable CLI + Postgres)", { s
     return r.rows;
   }
 
-  it("a tool-using turn is recorded as a procedure in the qm backend", { timeout: 240_000 }, async () => {
+  it("a tool-using turn is recorded as a procedure in the cos backend", { timeout: 240_000 }, async () => {
     const r = await turn(
       "Use files action write to create osprey/config.txt containing exactly: anchor=7. " +
         "Then use the execute tool to run `cat osprey/config.txt` and report what it printed. " +
@@ -125,7 +125,7 @@ describe("memorable provider e2e (live Pi + real memorable CLI + Postgres)", { s
       task_description?: string;
       harness?: string;
     };
-    assert.equal(sent.harness, "qm");
+    assert.equal(sent.harness, "cos");
     assert.ok(sent.tool_calls.some((c) => c.name === "write" && c.input.path === "osprey/config.txt"));
     assert.ok(sent.tool_calls.some((c) => c.name === "execute"));
     assert.ok(
