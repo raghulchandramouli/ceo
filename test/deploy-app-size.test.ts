@@ -64,7 +64,7 @@ test("the cap also blocks an oversized version pushed to the app's git repo", as
   const work = mkdtempSync(join(tmpdir(), "deploy-app-size-push-"));
   execFileSync("git", ["clone", "--quiet", (await deploy.gitRepoPath(d.id))!, work]);
   writeFileSync(join(work, "a.txt"), "0123456789!");
-  execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@t", "commit", "-aqm", "big"], { cwd: work });
+  execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@t", "commit", "-acos", "big"], { cwd: work });
   execFileSync("git", ["push", "--quiet", (await deploy.gitRepoPath(d.id))!, "HEAD:current"], { cwd: work });
   await deploy.pushGit(d.id, async () => ({ result: true, ok: true }));
   assert.equal(applies(), 1);
