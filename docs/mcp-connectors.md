@@ -11,12 +11,12 @@ arguments and good for one call: `annotations` (the default; tools annotated
 that omits `approval` keeps the current policy.
 
 `attestActor: true` (catalog servers with shared `bearer` or `client-credentials`
-auth only) sends the calling person's canonical id in the `x-qm-actor` header; see
+auth only) sends the calling person's canonical id in the `x-cos-actor` header; see
 [principal-links.md](./principal-links.md#attested-actors). `attestAudience` sets where
 such a server may be used: `personal` (the default) only in the person's own private
-conversation with QM; `any` in every conversation, for the internal person the turn
-acts for: whoever asked QM or wrote the message it answers unprompted, the person who
-started a session or subagent, and the owner of scheduled work. It is refused for QM
+conversation with COS; `any` in every conversation, for the internal person the turn
+acts for: whoever asked COS or wrote the message it answers unprompted, the person who
+started a session or subagent, and the owner of scheduled work. It is refused for COS
 system actors, guests and bots.
 `any` requires `attestActor`; an update that omits `attestAudience` keeps it, and
 turning `attestActor` off resets it to `personal`.
@@ -46,15 +46,15 @@ For example:
 
 A turn doing a Slack bot's work never uses a server that acts as the person, per-user
 or attested, even in that person's own conversation or when the work runs in their
-name: QM does not offer its tools to that turn and refuses its calls.
+name: COS does not offer its tools to that turn and refuses its calls.
 
 Per-user mode requires persistent keychain encryption (`CONNECTOR_SECRET_KEY`).
-Connect the user's account using an existing QM OAuth connector, or have a trusted
+Connect the user's account using an existing COS OAuth connector, or have a trusted
 integration save its token through the source-authenticated
 `POST /v1/connectors/token` endpoint with `host`, `principalId`, `accessToken`, and
 optional `expiresAt` (Unix milliseconds). Supported OAuth providers can also store
 and refresh a `refreshToken`. An unsupported provider must manage token renewal
-in its integration; do not store a refresh token that QM cannot refresh.
+in its integration; do not store a refresh token that COS cannot refresh.
 
 `auth: "oauth-user"` gives each person their own sign-in, and the URL is usually
 enough. A new registration that omits `auth` is probed: if the server publishes
@@ -95,7 +95,7 @@ to receive the result.
 
 An operator can let core reach particular private services, such as a gbrain on the
 same Docker network, VPC or tailnet, by listing their exact origins in core's
-`PRIVATE_NETWORK_ALLOWED_ORIGINS` (`env.core` in `qm.config.jsonc`), separated by commas:
+`PRIVATE_NETWORK_ALLOWED_ORIGINS` (`env.core` in `cos.config.jsonc`), separated by commas:
 `http://gbrain:8787,https://gbrain.example-tailnet.ts.net`. An entry is a scheme, host
 and port, with no path, query, fragment or credentials. A request to a listed origin
 may reach private addresses; a request to any other origin is refused as described
