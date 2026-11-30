@@ -1,10 +1,10 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("permissions", {
-  status: () => ipcRenderer.invoke("qm:permissions-status"),
-  prompt: () => ipcRenderer.invoke("qm:permissions-prompt"),
-  settings: (permission) => ipcRenderer.invoke("qm:permissions-settings", permission),
-  finder: () => ipcRenderer.invoke("qm:permissions-finder"),
-  move: () => ipcRenderer.invoke("qm:permissions-move"),
-  drag: () => ipcRenderer.send("qm:permissions-drag"),
-  close: (proceed) => ipcRenderer.invoke("qm:permissions-close", proceed),
+  status: () => ipcRenderer.invoke("cos:permissions-status"),
+  prompt: () => ipcRenderer.invoke("cos:permissions-prompt"),
+  settings: (permission) => ipcRenderer.invoke("cos:permissions-settings", permission),
+  finder: () => ipcRenderer.invoke("cos:permissions-finder"),
+  move: () => ipcRenderer.invoke("cos:permissions-move"),
+  drag: () => ipcRenderer.send("cos:permissions-drag"),
+  close: (proceed) => ipcRenderer.invoke("cos:permissions-close", proceed),
 });
