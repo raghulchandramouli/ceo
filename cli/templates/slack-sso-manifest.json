@@ -1,7 +1,7 @@
 {
   "display_information": {
-    "name": "qm SSO",
-    "description": "Sign in to your qm deployment with Slack",
+    "name": "cos SSO",
+    "description": "Sign in to your cos deployment with Slack",
     "background_color": "#1f2937"
   },
   "oauth_config": {
