@@ -11,8 +11,8 @@ test("a recalled app picker owns its return even when welcome and Slack widgets 
   });
   try {
     await h.boot();
-    const welcome = document.querySelector("qm-onboarding-welcome")!;
-    const slack = Object.assign(document.createElement("qm-onboarding-welcome"), {
+    const welcome = document.querySelector("cos-onboarding-welcome")!;
+    const slack = Object.assign(document.createElement("cos-onboarding-welcome"), {
       me: { org: "test", user: "tester" },
       widget: "slack",
       setupOnly: true,
@@ -20,10 +20,10 @@ test("a recalled app picker owns its return even when welcome and Slack widgets 
     });
     document.querySelector(".message-stack")!.append(slack);
     await new Promise((resolve) => setTimeout(resolve, 20));
-    assert.notEqual(sessionStorage.getItem("qm-connection-return:test:tester"), null);
+    assert.notEqual(sessionStorage.getItem("cos-connection-return:test:tester"), null);
     assert.equal((welcome.querySelector('input[type="search"]') as HTMLInputElement)?.value, "");
     const continued: string[] = [];
-    const apps = Object.assign(document.createElement("qm-onboarding-welcome"), {
+    const apps = Object.assign(document.createElement("cos-onboarding-welcome"), {
       me: { org: "test", user: "tester" },
       widget: "apps",
       setupOnly: true,
@@ -31,9 +31,9 @@ test("a recalled app picker owns its return even when welcome and Slack widgets 
       onConnected: (name: string) => continued.push(name),
     });
     document.querySelector(".message-stack")!.append(apps);
-    for (let i = 0; i < 100 && sessionStorage.getItem("qm-connection-return:test:tester"); i++)
+    for (let i = 0; i < 100 && sessionStorage.getItem("cos-connection-return:test:tester"); i++)
       await new Promise((resolve) => setTimeout(resolve, 5));
-    assert.equal(sessionStorage.getItem("qm-connection-return:test:tester"), null);
+    assert.equal(sessionStorage.getItem("cos-connection-return:test:tester"), null);
     assert.equal((apps.querySelector('input[type="search"]') as HTMLInputElement)?.value, "mail");
     assert.equal((welcome.querySelector('input[type="search"]') as HTMLInputElement)?.value, "");
     assert.match(apps.textContent ?? "", /Gmail connected/);
