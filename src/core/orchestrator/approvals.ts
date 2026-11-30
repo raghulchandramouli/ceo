@@ -83,7 +83,7 @@ export function visibleCall(record: Pick<PendingApprovalRecord, "call">): Pick<P
 }
 
 const APPROVED_CALL_RAN_NOTE =
-  "The requesting human approved the pending call, and QM has already attempted it exactly as approved; its result, or the error that stopped it, is recorded just before this message. Do not call it again. Continue the original task from that result. All other permission and screening checks remain in force.";
+  "The requesting human approved the pending call, and COS has already attempted it exactly as approved; its result, or the error that stopped it, is recorded just before this message. Do not call it again. Continue the original task from that result. All other permission and screening checks remain in force.";
 
 export const APPROVAL_DECISION_SIGNAL_TEXT = "[approval decision]";
 
