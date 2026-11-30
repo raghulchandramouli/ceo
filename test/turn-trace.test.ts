@@ -69,7 +69,7 @@ test("a Pi tool step is traced as model requests, first tokens, and a step gap t
   const agent = createAgent({ routes: createModelRoutes({ apiKey: "sk-test" }) });
   t.after(() => agent.close?.());
   let seq = 0;
-  const result = await traceQueued(undefined, "run", { "qm.origin": "human" }, () =>
+  const result = await traceQueued(undefined, "run", { "cos.origin": "human" }, () =>
     agent.runTurn({
       session: { id: "traced-tool-step" } as AgentTurnInput["session"],
       input: "read my memory",
