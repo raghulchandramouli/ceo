@@ -7,7 +7,7 @@ import { hostDockerSocket } from "../src/backends/docker.ts";
 
 test("Docker socket group uses the configured host path without platform-specific commands", () => {
   const prior = process.env.DOCKER_HOST;
-  const dir = mkdtempSync(join(tmpdir(), "qm-docker-socket-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-docker-socket-"));
   const path = join(dir, "docker.sock");
   try {
     writeFileSync(path, "");
