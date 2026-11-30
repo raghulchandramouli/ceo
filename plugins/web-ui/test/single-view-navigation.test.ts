@@ -143,7 +143,7 @@ test("single and multiview headers render mutually exclusive tools and pane cont
   const hoverTitle = () => {
     const title = document.querySelector<HTMLElement>(".split-pane-title")!;
     title.dispatchEvent(new MouseEvent("mouseenter"));
-    return title.hasAttribute("data-qm-tooltip-anchor");
+    return title.hasAttribute("data-cos-tooltip-anchor");
   };
   assert.equal(hoverTitle(), false, "single-pane titles do not repeat the title as a tooltip");
   assert.deepEqual(
