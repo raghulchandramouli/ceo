@@ -545,7 +545,7 @@ async function withPgSession(
   try {
     const session = await store.getOrCreateByThread("web:replay", "dm", personalScope("tester") as ScopeId);
     const writer = { sessionId: session.id };
-    await raw.query("INSERT INTO qm_settings(key,value) VALUES('tool_result_inline_tokens','256')");
+    await raw.query("INSERT INTO cos_settings(key,value) VALUES('tool_result_inline_tokens','256')");
     await fn({
       toolOutput: createPostgresToolOutputStore({
         pool: { q: async (sql, params) => (await raw.query(sql, params)).rows },
