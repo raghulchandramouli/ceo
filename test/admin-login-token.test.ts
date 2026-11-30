@@ -5,7 +5,7 @@ import { openAdminLogin } from "../plugins/portal/src/admin-login.ts";
 import { deriveKey, seal } from "../plugins/portal/src/session.ts";
 
 const secret = "admin-login-contract-test-secret-32-characters";
-const publicUrl = "https://qm.example.com";
+const publicUrl = "https://cos.example.com";
 
 function cliToken() {
   const url = new URL(adminLoginUrl({ publicUrl, secret, adminGrants: "admin@example.com:org_admin" }));
