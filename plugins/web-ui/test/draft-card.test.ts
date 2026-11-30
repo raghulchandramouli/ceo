@@ -74,7 +74,7 @@ test("draft copy uses the shared tooltip on hover and focus without a native tit
   assert.equal(button.title, "");
   assert.equal(card.querySelector("copy-button")!.getAttribute("title"), "");
   button.dispatchEvent(new dom.window.MouseEvent("mouseenter"));
-  const tooltip = document.querySelector('.qm-tooltip[role="tooltip"]')!;
+  const tooltip = document.querySelector('.cos-tooltip[role="tooltip"]')!;
   assert.equal(tooltip.textContent, "Copy draft");
   assert.ok(tooltip.classList.contains("visible"));
   button.dispatchEvent(new dom.window.MouseEvent("mouseleave"));
