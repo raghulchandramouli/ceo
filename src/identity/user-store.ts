@@ -195,12 +195,12 @@ export async function ensureUserIn(client: PoolClient, alias: string): Promise<s
   return winner;
 }
 
-const MARKED = "string_to_array(current_setting('qm.marked_apps'), ',')::uuid[]";
+const MARKED = "string_to_array(current_setting('cos.marked_apps'), ',')::uuid[]";
 const BOT_WORK = [markBotWork(unlessSlackListsAPerson("l"), MARKED), holdBotLoopShips("system", MARKED)];
 
 async function markBotWorkOf(client: PoolClient, apps: readonly Record<string, unknown>[]): Promise<void> {
   if (!apps.length) return;
-  await client.query(`SELECT set_config('qm.marked_apps', $1, true)`, [apps.map((app) => app.id).join(",")]);
+  await client.query(`SELECT set_config('cos.marked_apps', $1, true)`, [apps.map((app) => app.id).join(",")]);
   for (const statement of BOT_WORK) await client.query(statement);
 }
 
