@@ -17,7 +17,7 @@
       font: inherit;
       margin: 8px;
     }
-    qm-markdown {
+    cos-markdown {
       min-width: 0;
     }
     h2 {
@@ -61,7 +61,7 @@
       ],
       [
         "Sequence",
-        "sequenceDiagram\nparticipant A as Fleet app\nparticipant B as QM broker\nparticipant C as Provider API\nA->>B: Collect metrics\nB->>B: Check permission\nB->>C: Authenticated request\nC-->>B: Metrics\nB-->>A: Response",
+        "sequenceDiagram\nparticipant A as Fleet app\nparticipant B as COS broker\nparticipant C as Provider API\nA->>B: Collect metrics\nB->>B: Check permission\nB->>C: Authenticated request\nC-->>B: Metrics\nB-->>A: Response",
       ],
       [
         "Unicode and long labels",
@@ -72,14 +72,14 @@
     for (const [name, code] of fixtures) {
       const title = document.createElement("h2");
       title.textContent = name;
-      const block = document.createElement("qm-markdown");
+      const block = document.createElement("cos-markdown");
       block.content = "```mermaid\n" + code + "\n```";
       document.querySelector("#charts").append(title, block);
     }
     document.querySelector("#width").onchange = (e) => (document.querySelector("main").style.maxWidth = e.target.value);
     document.querySelector("#theme").onclick = () => document.documentElement.classList.toggle("dark");
     document.querySelector("#stream").onclick = () => {
-      const block = document.querySelector("qm-markdown");
+      const block = document.querySelector("cos-markdown");
       block.isStreaming = true;
       block.content = "```mermaid\nflowchart LR\nA-->";
       setTimeout(() => {
