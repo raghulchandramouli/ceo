@@ -16,7 +16,7 @@ for (const origin of ["http://127.0.0.1:41234", "https://chat.example.com", "htt
 
 test("shared image policy preserves a deployment base path", () => {
   assert.equal(
-    sharedImagePolicy("https://example.com/qm/share/internal/example", "/qm/"),
-    "img-src data: https://example.com/qm/assets/ https://example.com/qm/src/assets/ https://example.com/qm/share/internal/example/files/",
+    sharedImagePolicy("https://example.com/cos/share/internal/example", "/cos/"),
+    "img-src data: https://example.com/cos/assets/ https://example.com/cos/src/assets/ https://example.com/cos/share/internal/example/files/",
   );
 });
