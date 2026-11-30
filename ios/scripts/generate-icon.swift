@@ -4,12 +4,12 @@ import ImageIO
 import UniformTypeIdentifiers
 
 let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-let sourceURL = directory.appendingPathComponent("../../desktop/assets/qm.png")
+let sourceURL = directory.appendingPathComponent("../../desktop/assets/cos.png")
 let source = CGImageSourceCreateWithURL(sourceURL as CFURL, nil)!
 let image = CGImageSourceCreateImageAtIndex(source, 0, nil)!
 let artwork = image.cropping(to: CGRect(x: 100, y: 106, width: 1054, height: 1046))!
 let output = directory.deletingLastPathComponent()
-  .appendingPathComponent("QM/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+  .appendingPathComponent("COS/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
 let context = CGContext(
   data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 4096,
   space: CGColorSpace(name: CGColorSpace.sRGB)!,
