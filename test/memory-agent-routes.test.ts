@@ -614,7 +614,7 @@ describe("agent memory routes report provider failures as problem+json", () => {
       written.problems.map(({ code }) => code),
       ["memory_provider_unknown"],
     );
-    assert.match(written.problems[0]?.detail ?? "", /whether it stored the facts is unknown; QM did not retry/);
+    assert.match(written.problems[0]?.detail ?? "", /whether it stored the facts is unknown; COS did not retry/);
     assert.deepEqual(
       written.outcomes
         .map(({ provider, outcome }) => ({ provider, outcome }))
