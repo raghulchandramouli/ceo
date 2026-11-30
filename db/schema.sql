@@ -47,85 +47,85 @@ CREATE FUNCTION public.acl_grants_bump_version() RETURNS trigger
 CREATE FUNCTION public.claim_ack_emoji() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM ack_emoji WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM ack_emoji WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_ack_emoji_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'ack_emoji'::text FROM ack_emoji WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'ack_emoji'::text FROM ack_emoji WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_activity_seeds_configs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM activity_seeds_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM activity_seeds_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_activity_seeds_configs_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'activity_seeds_configs'::text FROM activity_seeds_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'activity_seeds_configs'::text FROM activity_seeds_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_ambient_cursors() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM ambient_cursors WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM ambient_cursors WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_ambient_cursors_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'ambient_cursors'::text FROM ambient_cursors WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'ambient_cursors'::text FROM ambient_cursors WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_approval_grant_modes() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM approval_grant_modes WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM approval_grant_modes WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_approval_grant_modes_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'approval_grant_modes'::text FROM approval_grant_modes WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'approval_grant_modes'::text FROM approval_grant_modes WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_approval_grants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM approval_grants WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM approval_grants WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_approval_grants_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'approval_grants'::text FROM approval_grants WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'approval_grants'::text FROM approval_grants WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_approval_grants_tenants_by_actorid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'approval_grants'::text FROM approval_grants
-                WHERE lower(json->>'actorId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'actorId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_approvals() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM approvals WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM approvals WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_approvals_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'approvals'::text FROM approvals WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'approvals'::text FROM approvals WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_approvals_tenants_by_cardto(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'approvals'::text FROM approvals
-                WHERE lower(json->>'cardTo') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'cardTo') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_approvals_tenants_by_sessionid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'approvals'::text FROM approvals
-                WHERE lower(json->>'sessionId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'sessionId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_available_runs(now bigint) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $_$ SELECT r.tenant_id, r.id FROM runs r WHERE r.status='pending' AND r.retry_after <= $1 AND r.tenant_id IN (SELECT qm_serving_tenants())
+    AS $_$ SELECT r.tenant_id, r.id FROM runs r WHERE r.status='pending' AND r.retry_after <= $1 AND r.tenant_id IN (SELECT cos_serving_tenants())
          AND NOT EXISTS (
            SELECT 1 FROM runs blocked WHERE blocked.tenant_id=r.tenant_id AND blocked.session_id=r.session_id
              AND (blocked.status='running' OR (blocked.status='pending' AND blocked.retry_after > $1))
@@ -134,164 +134,164 @@ CREATE FUNCTION public.claim_available_runs(now bigint) RETURNS TABLE(tenant_id 
 CREATE FUNCTION public.claim_aws_deploy_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM aws_deploy_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM aws_deploy_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_aws_deploy_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'aws_deploy_bodies'::text FROM aws_deploy_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'aws_deploy_bodies'::text FROM aws_deploy_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_aws_sandbox_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM aws_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM aws_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_aws_sandbox_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'aws_sandbox_bodies'::text FROM aws_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'aws_sandbox_bodies'::text FROM aws_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_base_model_configs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM base_model_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM base_model_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_base_model_configs_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'base_model_configs'::text FROM base_model_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'base_model_configs'::text FROM base_model_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_branding_configs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM branding_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM branding_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_branding_configs_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'branding_configs'::text FROM branding_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'branding_configs'::text FROM branding_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_browse_max_steps_configs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM browse_max_steps_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM browse_max_steps_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_browse_max_steps_configs_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'browse_max_steps_configs'::text FROM browse_max_steps_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'browse_max_steps_configs'::text FROM browse_max_steps_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_browser_sessions() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM browser_sessions WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM browser_sessions WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_browser_sessions_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'browser_sessions'::text FROM browser_sessions WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'browser_sessions'::text FROM browser_sessions WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_channel_header_pin_flag() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM channel_header_pin_flag WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM channel_header_pin_flag WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_channel_header_pin_flag_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'channel_header_pin_flag'::text FROM channel_header_pin_flag WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'channel_header_pin_flag'::text FROM channel_header_pin_flag WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_command_policies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM command_policies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM command_policies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_command_policies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'command_policies'::text FROM command_policies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'command_policies'::text FROM command_policies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_composio_returns() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM composio_returns WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM composio_returns WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_composio_returns_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'composio_returns'::text FROM composio_returns WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'composio_returns'::text FROM composio_returns WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_connector_clients() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM connector_clients WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM connector_clients WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_connector_clients_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'connector_clients'::text FROM connector_clients WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'connector_clients'::text FROM connector_clients WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_consent_links() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM consent_links WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM consent_links WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_consent_links_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'consent_links'::text FROM consent_links WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'consent_links'::text FROM consent_links WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_context_requests() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM context_requests WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM context_requests WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_context_requests_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'context_requests'::text FROM context_requests WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'context_requests'::text FROM context_requests WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_crons() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM crons WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM crons WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_crons_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'crons'::text FROM crons WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'crons'::text FROM crons WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_crons_tenants_by_ownerscopeid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'crons'::text FROM crons
-                WHERE lower(json->>'ownerScopeId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'ownerScopeId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_crons_tenants_by_sharedfrom(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'crons'::text FROM crons
-                WHERE lower(json->>'sharedFrom') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'sharedFrom') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_custom_model_providers() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM custom_model_providers WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM custom_model_providers WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_custom_model_providers_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'custom_model_providers'::text FROM custom_model_providers WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'custom_model_providers'::text FROM custom_model_providers WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_deactivated_principals() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM deactivated_principals WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM deactivated_principals WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_deactivated_principals_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'deactivated_principals'::text FROM deactivated_principals WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'deactivated_principals'::text FROM deactivated_principals WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_deliveries(text, bigint) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -301,7 +301,7 @@ CREATE FUNCTION public.claim_deliveries(text, bigint) RETURNS TABLE(tenant_id uu
             WHERE (tenant_id, id) IN (
               SELECT tenant_id, id FROM deliveries d
                WHERE delivered_at IS NULL AND expired_at IS NULL AND NOT shadow
-  AND (claim_expires_at IS NULL OR claim_expires_at <= (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::BIGINT) AND destination->>'type' = $1 AND d.tenant_id IN (SELECT qm_serving_tenants())
+  AND (claim_expires_at IS NULL OR claim_expires_at <= (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::BIGINT) AND destination->>'type' = $1 AND d.tenant_id IN (SELECT cos_serving_tenants())
                  AND NOT EXISTS (
                    SELECT 1 FROM deliveries o
                     WHERE o.tenant_id = d.tenant_id AND o.destination->>'type' = $1
@@ -315,42 +315,42 @@ CREATE FUNCTION public.claim_deliveries(text, bigint) RETURNS TABLE(tenant_id uu
 CREATE FUNCTION public.claim_deploy_git_repos() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM deploy_git_repos WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM deploy_git_repos WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_deploy_git_repos_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'deploy_git_repos'::text FROM deploy_git_repos WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'deploy_git_repos'::text FROM deploy_git_repos WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_deployment_drafts() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM deployment_drafts WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM deployment_drafts WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_deployment_drafts_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'deployment_drafts'::text FROM deployment_drafts WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'deployment_drafts'::text FROM deployment_drafts WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_deployment_identity() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM deployment_identity WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM deployment_identity WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_deployment_identity_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'deployment_identity'::text FROM deployment_identity WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'deployment_identity'::text FROM deployment_identity WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_deployments() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM deployments WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM deployments WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_deployments_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'deployments'::text FROM deployments WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'deployments'::text FROM deployments WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_dirty_spend() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -360,32 +360,32 @@ CREATE FUNCTION public.claim_dirty_spend() RETURNS TABLE(tenant_id uuid, id text
 CREATE FUNCTION public.claim_do_managed_agents_sandbox_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM do_managed_agents_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM do_managed_agents_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_do_managed_agents_sandbox_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'do_managed_agents_sandbox_bodies'::text FROM do_managed_agents_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'do_managed_agents_sandbox_bodies'::text FROM do_managed_agents_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_e2b_sandbox_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM e2b_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM e2b_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_e2b_sandbox_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'e2b_sandbox_bodies'::text FROM e2b_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'e2b_sandbox_bodies'::text FROM e2b_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_egress_policies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM egress_policies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM egress_policies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_egress_policies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'egress_policies'::text FROM egress_policies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'egress_policies'::text FROM egress_policies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_expired_ephemeral_sessions(cutoff bigint, lim integer, after_id text DEFAULT ''::text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -399,7 +399,7 @@ CREATE FUNCTION public.claim_expired_file_uploads(bigint) RETURNS TABLE(tenant_i
     SET search_path TO 'public', 'pg_temp'
     AS $_$ WITH due AS (
              SELECT tenant_id, id FROM file_uploads
-             WHERE expires_at <= $1 AND next_attempt_at <= $1 AND state NOT IN ('complete','aborted','failed') AND tenant_id IN (SELECT qm_serving_tenants())
+             WHERE expires_at <= $1 AND next_attempt_at <= $1 AND state NOT IN ('complete','aborted','failed') AND tenant_id IN (SELECT cos_serving_tenants())
              ORDER BY next_attempt_at, expires_at, id FOR UPDATE SKIP LOCKED LIMIT 100
            ) UPDATE file_uploads SET next_attempt_at=$1+60000 FROM due
              WHERE file_uploads.tenant_id=due.tenant_id AND file_uploads.id=due.id
@@ -408,43 +408,43 @@ CREATE FUNCTION public.claim_expired_file_uploads(bigint) RETURNS TABLE(tenant_i
 CREATE FUNCTION public.claim_expired_process_sessions(bigint) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $_$ SELECT tenant_id, process_id FROM process_sessions WHERE status = 'running' AND expires_at <= $1 AND tenant_id IN (SELECT qm_serving_tenants())
+    AS $_$ SELECT tenant_id, process_id FROM process_sessions WHERE status = 'running' AND expires_at <= $1 AND tenant_id IN (SELECT cos_serving_tenants())
              ORDER BY expires_at, process_id $_$;
 
 CREATE FUNCTION public.claim_expired_runs(now bigint) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $_$ SELECT tenant_id, id FROM runs WHERE status='running' AND lease_expires_at IS NOT NULL AND lease_expires_at <= $1 AND tenant_id IN (SELECT qm_serving_tenants()) $_$;
+    AS $_$ SELECT tenant_id, id FROM runs WHERE status='running' AND lease_expires_at IS NOT NULL AND lease_expires_at <= $1 AND tenant_id IN (SELECT cos_serving_tenants()) $_$;
 
 CREATE FUNCTION public.claim_external_members() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM external_members WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM external_members WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_external_members_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'external_members'::text FROM external_members WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'external_members'::text FROM external_members WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_external_slack_participants_flag() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM external_slack_participants_flag WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM external_slack_participants_flag WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_external_slack_participants_flag_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'external_slack_participants_flag'::text FROM external_slack_participants_flag WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'external_slack_participants_flag'::text FROM external_slack_participants_flag WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_feature_flags() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM feature_flags WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM feature_flags WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_feature_flags_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'feature_flags'::text FROM feature_flags WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'feature_flags'::text FROM feature_flags WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_file_upload(text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -454,269 +454,269 @@ CREATE FUNCTION public.claim_file_upload(text) RETURNS TABLE(tenant_id uuid, id 
 CREATE FUNCTION public.claim_fly_deploy_configs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM fly_deploy_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM fly_deploy_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_fly_deploy_configs_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'fly_deploy_configs'::text FROM fly_deploy_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'fly_deploy_configs'::text FROM fly_deploy_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_idempotency() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM idempotency WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM idempotency WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_idempotency_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'idempotency'::text FROM idempotency WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'idempotency'::text FROM idempotency WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_individual_model_auth_flag() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM individual_model_auth_flag WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM individual_model_auth_flag WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_individual_model_auth_flag_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'individual_model_auth_flag'::text FROM individual_model_auth_flag WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'individual_model_auth_flag'::text FROM individual_model_auth_flag WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_interactive_fast_mode_flag() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM interactive_fast_mode_flag WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM interactive_fast_mode_flag WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_interactive_fast_mode_flag_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'interactive_fast_mode_flag'::text FROM interactive_fast_mode_flag WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'interactive_fast_mode_flag'::text FROM interactive_fast_mode_flag WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_keychain_asks() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM keychain_asks WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM keychain_asks WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_keychain_asks_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'keychain_asks'::text FROM keychain_asks WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'keychain_asks'::text FROM keychain_asks WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_keychain_credentials() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM keychain_credentials WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM keychain_credentials WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_keychain_credentials_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'keychain_credentials'::text FROM keychain_credentials WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'keychain_credentials'::text FROM keychain_credentials WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_keychain_credentials_tenants_by_ownerid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'keychain_credentials'::text FROM keychain_credentials
-                WHERE lower(json->>'ownerId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'ownerId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_keychain_grants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM keychain_grants WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM keychain_grants WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_keychain_grants_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'keychain_grants'::text FROM keychain_grants WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'keychain_grants'::text FROM keychain_grants WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_keychain_grants_tenants_by_ownerid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'keychain_grants'::text FROM keychain_grants
-                WHERE lower(json->>'ownerId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'ownerId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_live_bot_process_sessions(bigint) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $_$ SELECT fill_process_session_bot_actors(); SELECT tenant_id, process_id FROM process_sessions WHERE status = 'running' AND expires_at > $1 AND bot_actor <> '' AND tenant_id IN (SELECT qm_serving_tenants()) $_$;
+    AS $_$ SELECT fill_process_session_bot_actors(); SELECT tenant_id, process_id FROM process_sessions WHERE status = 'running' AND expires_at > $1 AND bot_actor <> '' AND tenant_id IN (SELECT cos_serving_tenants()) $_$;
 
 CREATE FUNCTION public.claim_loop_ingress() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM loop_ingress WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM loop_ingress WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_loop_ingress_deliveries() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM loop_ingress_deliveries WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM loop_ingress_deliveries WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_loop_ingress_deliveries_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'loop_ingress_deliveries'::text FROM loop_ingress_deliveries WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'loop_ingress_deliveries'::text FROM loop_ingress_deliveries WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_loop_ingress_deliveries_tenants_by_queuekey(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'loop_ingress_deliveries'::text FROM loop_ingress_deliveries
-                WHERE lower(json->>'queueKey') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'queueKey') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_loop_ingress_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'loop_ingress'::text FROM loop_ingress WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'loop_ingress'::text FROM loop_ingress WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_loop_ingress_tenants_by_loopid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'loop_ingress'::text FROM loop_ingress
-                WHERE lower(json->>'loopId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'loopId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_loop_items() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM loop_items WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM loop_items WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_loop_items_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'loop_items'::text FROM loop_items WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'loop_items'::text FROM loop_items WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_loop_items_tenants_by_loopid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'loop_items'::text FROM loop_items
-                WHERE lower(json->>'loopId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'loopId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_loop_outputs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM loop_outputs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM loop_outputs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_loop_outputs_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'loop_outputs'::text FROM loop_outputs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'loop_outputs'::text FROM loop_outputs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_loop_outputs_tenants_by_itemid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'loop_outputs'::text FROM loop_outputs
-                WHERE lower(json->>'itemId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'itemId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_loop_ship_grants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM loop_ship_grants WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM loop_ship_grants WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_loop_ship_grants_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'loop_ship_grants'::text FROM loop_ship_grants WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'loop_ship_grants'::text FROM loop_ship_grants WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_loops() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM loops WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM loops WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_loops_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'loops'::text FROM loops WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'loops'::text FROM loops WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_mcp_servers() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM mcp_servers WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM mcp_servers WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_mcp_servers_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'mcp_servers'::text FROM mcp_servers WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'mcp_servers'::text FROM mcp_servers WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_memory_registry() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM memory_registry WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM memory_registry WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_memory_registry_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'memory_registry'::text FROM memory_registry WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'memory_registry'::text FROM memory_registry WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_memory_tidy_profiles() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM memory_tidy_profiles WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM memory_tidy_profiles WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_memory_tidy_profiles_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'memory_tidy_profiles'::text FROM memory_tidy_profiles WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'memory_tidy_profiles'::text FROM memory_tidy_profiles WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_modal_sandbox_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM modal_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM modal_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_modal_sandbox_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'modal_sandbox_bodies'::text FROM modal_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'modal_sandbox_bodies'::text FROM modal_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_model_credentials() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM model_credentials WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM model_credentials WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_model_credentials_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'model_credentials'::text FROM model_credentials WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'model_credentials'::text FROM model_credentials WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_model_registry() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM model_registry WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM model_registry WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_model_registry_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'model_registry'::text FROM model_registry WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'model_registry'::text FROM model_registry WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_monitors() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM monitors WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM monitors WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_monitors_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'monitors'::text FROM monitors WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'monitors'::text FROM monitors WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_monitors_tenants_by_ownerscopeid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'monitors'::text FROM monitors
-                WHERE lower(json->>'ownerScopeId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'ownerScopeId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_oauth_flows() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM oauth_flows WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM oauth_flows WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_oauth_flows_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'oauth_flows'::text FROM oauth_flows WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'oauth_flows'::text FROM oauth_flows WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_org_ambient_flag() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM org_ambient_flag WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM org_ambient_flag WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_org_ambient_flag_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'org_ambient_flag'::text FROM org_ambient_flag WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'org_ambient_flag'::text FROM org_ambient_flag WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_pending_returns(lim integer, after_id text, now bigint) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -731,7 +731,7 @@ CREATE FUNCTION public.claim_pending_returns(lim integer, after_id text, now big
            AND wake.idempotency_key LIKE 'subagent-return:%'
            AND child.status IN ('done','failed') AND child.session_id LIKE 'agent:main:subagent:%'
            AND child.id > $2
-         ) pending) due WHERE retry_after <= $3 AND due.tenant_id IN (SELECT qm_serving_tenants()) ORDER BY id LIMIT $1 $_$;
+         ) pending) due WHERE retry_after <= $3 AND due.tenant_id IN (SELECT cos_serving_tenants()) ORDER BY id LIMIT $1 $_$;
 
 CREATE FUNCTION public.claim_persona_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -741,32 +741,32 @@ CREATE FUNCTION public.claim_persona_tenants() RETURNS TABLE(tenant_id uuid, id 
 CREATE FUNCTION public.claim_porter_deploy_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM porter_deploy_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM porter_deploy_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_porter_deploy_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'porter_deploy_bodies'::text FROM porter_deploy_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'porter_deploy_bodies'::text FROM porter_deploy_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_projects() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM projects WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM projects WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_projects_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'projects'::text FROM projects WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'projects'::text FROM projects WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_prompt_snapshots() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM prompt_snapshots WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM prompt_snapshots WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_prompt_snapshots_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'prompt_snapshots'::text FROM prompt_snapshots WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'prompt_snapshots'::text FROM prompt_snapshots WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_pruned_cron_fires(keep_per_cron integer, ended_before bigint) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -797,62 +797,62 @@ CREATE FUNCTION public.claim_purged_envelopes(cutoff bigint, lim integer) RETURN
 CREATE FUNCTION public.claim_render_app_storage() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM render_app_storage WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM render_app_storage WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_render_app_storage_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'render_app_storage'::text FROM render_app_storage WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'render_app_storage'::text FROM render_app_storage WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_render_deploy_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM render_deploy_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM render_deploy_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_render_deploy_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'render_deploy_bodies'::text FROM render_deploy_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'render_deploy_bodies'::text FROM render_deploy_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_render_deploy_credentials() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM render_deploy_credentials WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM render_deploy_credentials WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_render_deploy_credentials_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'render_deploy_credentials'::text FROM render_deploy_credentials WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'render_deploy_credentials'::text FROM render_deploy_credentials WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_render_sandbox_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM render_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM render_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_render_sandbox_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'render_sandbox_bodies'::text FROM render_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'render_sandbox_bodies'::text FROM render_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_render_sandbox_cleanup() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM render_sandbox_cleanup WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM render_sandbox_cleanup WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_render_sandbox_cleanup_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'render_sandbox_cleanup'::text FROM render_sandbox_cleanup WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'render_sandbox_cleanup'::text FROM render_sandbox_cleanup WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_render_scratch_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM render_scratch_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM render_scratch_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_render_scratch_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'render_scratch_bodies'::text FROM render_scratch_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'render_scratch_bodies'::text FROM render_scratch_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_runs(lease_until bigint, worker text, now bigint, lim integer) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -877,7 +877,7 @@ CREATE FUNCTION public.claim_runs(lease_until bigint, worker text, now bigint, l
         AND (ahead.created_at, ahead.seq) < (candidate.created_at, candidate.seq)
     ) THEN 1 ELSE 0 END), candidate.created_at, candidate.seq) END))))
     OFFSET 0
-  ) AND candidate.tenant_id IN (SELECT qm_serving_tenants())
+  ) AND candidate.tenant_id IN (SELECT cos_serving_tenants())
          ORDER BY candidate.claim_priority ASC, candidate.created_at ASC, candidate.seq ASC FOR UPDATE SKIP LOCKED LIMIT $4
        )
        UPDATE runs SET status='running', lease_token=gen_random_uuid()::text, lease_expires_at=$1, worker_id=$2,
@@ -887,77 +887,77 @@ CREATE FUNCTION public.claim_runs(lease_until bigint, worker text, now bigint, l
 CREATE FUNCTION public.claim_sandbox_defaults() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM sandbox_defaults WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM sandbox_defaults WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_sandbox_defaults_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'sandbox_defaults'::text FROM sandbox_defaults WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'sandbox_defaults'::text FROM sandbox_defaults WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_sandbox_loads() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM sandbox_loads WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM sandbox_loads WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_sandbox_loads_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'sandbox_loads'::text FROM sandbox_loads WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'sandbox_loads'::text FROM sandbox_loads WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_sandbox_resource_rollout() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM sandbox_resource_rollout WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM sandbox_resource_rollout WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_sandbox_resource_rollout_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'sandbox_resource_rollout'::text FROM sandbox_resource_rollout WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'sandbox_resource_rollout'::text FROM sandbox_resource_rollout WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_sandbox_resources() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM sandbox_resources WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM sandbox_resources WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_sandbox_resources_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'sandbox_resources'::text FROM sandbox_resources WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'sandbox_resources'::text FROM sandbox_resources WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_sandbox_routing() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM sandbox_routing WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM sandbox_routing WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_sandbox_routing_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'sandbox_routing'::text FROM sandbox_routing WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'sandbox_routing'::text FROM sandbox_routing WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_secret_drops() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM secret_drops WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM secret_drops WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_secret_drops_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'secret_drops'::text FROM secret_drops WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'secret_drops'::text FROM secret_drops WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_security_postures() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM security_postures WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM security_postures WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_security_postures_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'security_postures'::text FROM security_postures WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'security_postures'::text FROM security_postures WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_session_mailbox() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM session_mailbox WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM session_mailbox WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_session_mailbox_by_wake(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -967,190 +967,190 @@ CREATE FUNCTION public.claim_session_mailbox_by_wake(value text) RETURNS TABLE(t
 CREATE FUNCTION public.claim_session_mailbox_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'session_mailbox'::text FROM session_mailbox WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'session_mailbox'::text FROM session_mailbox WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_session_mailbox_tenants_by_recipientid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'session_mailbox'::text FROM session_mailbox
-                WHERE lower(json->>'recipientId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'recipientId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_session_mailbox_tenants_by_wake(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'session_mailbox'::text FROM session_mailbox
-                WHERE lower(json->>'wake') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'wake') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_session_shares() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM session_shares WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM session_shares WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_session_shares_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'session_shares'::text FROM session_shares WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'session_shares'::text FROM session_shares WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_sharing_postures() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM sharing_postures WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM sharing_postures WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_sharing_postures_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'sharing_postures'::text FROM sharing_postures WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'sharing_postures'::text FROM sharing_postures WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_signaled_runs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, run_id FROM run_signals WHERE consumed_at IS NULL AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, run_id $$;
+    AS $$ SELECT DISTINCT tenant_id, run_id FROM run_signals WHERE consumed_at IS NULL AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, run_id $$;
 
 CREATE FUNCTION public.claim_skill_bundles() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM skill_bundles WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM skill_bundles WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_skill_bundles_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'skill_bundles'::text FROM skill_bundles WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'skill_bundles'::text FROM skill_bundles WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_skill_packs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM skill_packs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM skill_packs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_skill_packs_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'skill_packs'::text FROM skill_packs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'skill_packs'::text FROM skill_packs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_skills() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM skills WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM skills WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_skills_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'skills'::text FROM skills WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'skills'::text FROM skills WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_skills_tenants_by_scopeid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'skills'::text FROM skills
-                WHERE lower(json->>'scopeId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'scopeId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_slack_accounts() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM slack_accounts WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM slack_accounts WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_slack_accounts_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'slack_accounts'::text FROM slack_accounts WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'slack_accounts'::text FROM slack_accounts WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_slack_emoji_catalog() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM slack_emoji_catalog WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM slack_emoji_catalog WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_slack_emoji_catalog_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'slack_emoji_catalog'::text FROM slack_emoji_catalog WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'slack_emoji_catalog'::text FROM slack_emoji_catalog WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_slack_installation() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM slack_installation WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM slack_installation WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_slack_installation_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'slack_installation'::text FROM slack_installation WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'slack_installation'::text FROM slack_installation WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_slack_session_status() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM slack_session_status WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM slack_session_status WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_slack_session_status_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'slack_session_status'::text FROM slack_session_status WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'slack_session_status'::text FROM slack_session_status WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_slack_staged_envelopes() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM slack_staged_envelopes WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM slack_staged_envelopes WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_slack_staged_envelopes_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'slack_staged_envelopes'::text FROM slack_staged_envelopes WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'slack_staged_envelopes'::text FROM slack_staged_envelopes WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_slack_task_acknowledgements() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM slack_task_acknowledgements WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM slack_task_acknowledgements WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_slack_task_acknowledgements_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'slack_task_acknowledgements'::text FROM slack_task_acknowledgements WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'slack_task_acknowledgements'::text FROM slack_task_acknowledgements WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_smolmachines_sandbox_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM smolmachines_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM smolmachines_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_smolmachines_sandbox_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'smolmachines_sandbox_bodies'::text FROM smolmachines_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'smolmachines_sandbox_bodies'::text FROM smolmachines_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_soul_configs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM soul_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM soul_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_soul_configs_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'soul_configs'::text FROM soul_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'soul_configs'::text FROM soul_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_soul_history() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM soul_history WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM soul_history WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_soul_history_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'soul_history'::text FROM soul_history WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'soul_history'::text FROM soul_history WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_spend_limit_configs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM spend_limit_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM spend_limit_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_spend_limit_configs_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'spend_limit_configs'::text FROM spend_limit_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'spend_limit_configs'::text FROM spend_limit_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_sprites_initialization() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM sprites_initialization WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM sprites_initialization WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_sprites_initialization_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'sprites_initialization'::text FROM sprites_initialization WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'sprites_initialization'::text FROM sprites_initialization WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_stranded_cron_fires(ended bigint, stranded_note text, fired_before bigint) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -1162,38 +1162,38 @@ CREATE FUNCTION public.claim_stranded_cron_fires(ended bigint, stranded_note tex
 CREATE FUNCTION public.claim_suggested_activity_profiles() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM suggested_activity_profiles WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM suggested_activity_profiles WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_suggested_activity_profiles_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'suggested_activity_profiles'::text FROM suggested_activity_profiles WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'suggested_activity_profiles'::text FROM suggested_activity_profiles WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_superserve_sandbox_bodies() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM superserve_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM superserve_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_superserve_sandbox_bodies_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'superserve_sandbox_bodies'::text FROM superserve_sandbox_bodies WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'superserve_sandbox_bodies'::text FROM superserve_sandbox_bodies WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_swarms() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM swarms WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM swarms WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_swarms_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'swarms'::text FROM swarms WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'swarms'::text FROM swarms WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_swarms_tenants_by_pending(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'swarms'::text FROM swarms
-                WHERE lower(json->>'pending') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'pending') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_terminal_runs(before bigint, after_finished bigint, after_id text, lim integer) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -1224,54 +1224,54 @@ CREATE FUNCTION public.claim_waiting_runs(created_before bigint, now bigint) RET
         AND (ahead.created_at, ahead.seq) < (candidate.created_at, candidate.seq)
     ) THEN 1 ELSE 0 END), candidate.created_at, candidate.seq) END))))
     OFFSET 0
-  ) AND candidate.tenant_id IN (SELECT qm_serving_tenants())
+  ) AND candidate.tenant_id IN (SELECT cos_serving_tenants())
          AND candidate.claim_priority=0 AND candidate.created_at <= $1 LIMIT 1 $_$;
 
 CREATE FUNCTION public.claim_web_ui_state() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM web_ui_state WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM web_ui_state WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_web_ui_state_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'web_ui_state'::text FROM web_ui_state WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'web_ui_state'::text FROM web_ui_state WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_webhook_history() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM webhook_history WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM webhook_history WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_webhook_history_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'webhook_history'::text FROM webhook_history WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'webhook_history'::text FROM webhook_history WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_webhooks() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM webhooks WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM webhooks WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_webhooks_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'webhooks'::text FROM webhooks WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'webhooks'::text FROM webhooks WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_webhooks_tenants_by_ownerscopeid(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT DISTINCT tenant_id, 'webhooks'::text FROM webhooks
-                WHERE lower(json->>'ownerScopeId') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+                WHERE lower(json->>'ownerScopeId') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.claim_webui_model_configs() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT tenant_id, id FROM webui_model_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM webui_model_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
 
 CREATE FUNCTION public.claim_webui_model_configs_tenants() RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ SELECT DISTINCT tenant_id, 'webui_model_configs'::text FROM webui_model_configs WHERE true AND tenant_id IN (SELECT qm_serving_tenants()) $$;
+    AS $$ SELECT DISTINCT tenant_id, 'webui_model_configs'::text FROM webui_model_configs WHERE true AND tenant_id IN (SELECT cos_serving_tenants()) $$;
 
 CREATE FUNCTION public.expire_deliveries(bigint) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER
@@ -1284,7 +1284,7 @@ CREATE FUNCTION public.expire_deliveries(bigint) RETURNS TABLE(tenant_id uuid, i
 
 CREATE FUNCTION public.fill_process_session_bot_actors() RETURNS void
     LANGUAGE plpgsql
-    AS $$ BEGIN IF to_regclass('runs') IS NOT NULL THEN UPDATE process_sessions p SET bot_actor = CASE WHEN to_jsonb(r) ->> 'bot_limited' = 'true' OR r.request::jsonb ->> 'botActor' = 'true' THEN coalesce(r.request::jsonb -> 'actor' ->> 'id', '') ELSE '' END FROM runs r WHERE r.tenant_id = p.tenant_id AND r.id = p.run_id AND p.status = 'running' AND p.bot_actor IS NULL AND pg_input_is_valid(r.request, 'jsonb') AND p.tenant_id IN (SELECT qm_serving_tenants()); END IF; END $$;
+    AS $$ BEGIN IF to_regclass('runs') IS NOT NULL THEN UPDATE process_sessions p SET bot_actor = CASE WHEN to_jsonb(r) ->> 'bot_limited' = 'true' OR r.request::jsonb ->> 'botActor' = 'true' THEN coalesce(r.request::jsonb -> 'actor' ->> 'id', '') ELSE '' END FROM runs r WHERE r.tenant_id = p.tenant_id AND r.id = p.run_id AND p.status = 'running' AND p.bot_actor IS NULL AND pg_input_is_valid(r.request, 'jsonb') AND p.tenant_id IN (SELECT cos_serving_tenants()); END IF; END $$;
 
 CREATE FUNCTION public.forbid_direct_delete() RETURNS trigger
     LANGUAGE plpgsql
@@ -1345,35 +1345,35 @@ CREATE FUNCTION public.pending_delivery_heads(text[]) RETURNS TABLE(tenant_id uu
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT DISTINCT tenant_id, jsonb_build_array(destination->>'type', destination->>'target')::text
              FROM deliveries
-            WHERE delivered_at IS NULL AND expired_at IS NULL AND NOT shadow AND destination->>'type' = ANY($1) AND tenant_id IN (SELECT qm_serving_tenants()) $_$;
+            WHERE delivered_at IS NULL AND expired_at IS NULL AND NOT shadow AND destination->>'type' = ANY($1) AND tenant_id IN (SELECT cos_serving_tenants()) $_$;
 
-CREATE FUNCTION public.qm_app_host_label(settings jsonb, name text) RETURNS text
+CREATE FUNCTION public.cos_app_host_label(settings jsonb, name text) RETURNS text
     LANGUAGE sql IMMUTABLE
     SET search_path TO 'public', 'pg_temp'
     AS $$
-  SELECT qm_tenant_handle(settings) || '-' || name
+  SELECT cos_tenant_handle(settings) || '-' || name
 $$;
 
-CREATE FUNCTION public.qm_boot_tenant() RETURNS uuid
+CREATE FUNCTION public.cos_boot_tenant() RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public'
     AS $$
       SELECT CASE WHEN count(*) = 1 THEN (array_agg(id))[1] END FROM (SELECT id FROM public.tenants LIMIT 2) one
     $$;
 
-CREATE FUNCTION public.qm_bound_external_org(issuer text) RETURNS text
+CREATE FUNCTION public.cos_bound_external_org(issuer text) RETURNS text
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$
   SELECT o.org_id FROM tenant_external_orgs o
-    WHERE o.issuer = $1 AND o.tenant = nullif(current_setting('qm.tenant_id', true), '')::uuid
+    WHERE o.issuer = $1 AND o.tenant = nullif(current_setting('cos.tenant_id', true), '')::uuid
   $_$;
 
-CREATE FUNCTION public.qm_bound_tenant() RETURNS uuid
+CREATE FUNCTION public.cos_bound_tenant() RETURNS uuid
     LANGUAGE plpgsql STABLE PARALLEL SAFE
     AS $$
 DECLARE
-  bound text := current_setting('qm.tenant_id', true);
+  bound text := current_setting('cos.tenant_id', true);
 BEGIN
   IF bound IS NULL OR bound = '' THEN
     RAISE insufficient_privilege USING MESSAGE = 'No tenant is bound to this query';
@@ -1381,7 +1381,7 @@ BEGIN
   RETURN bound::uuid;
 END $$;
 
-CREATE FUNCTION public.qm_external_org_account_check() RETURNS trigger
+CREATE FUNCTION public.cos_external_org_account_check() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$
@@ -1392,13 +1392,13 @@ CREATE FUNCTION public.qm_external_org_account_check() RETURNS trigger
     ELSE
       bound := NEW.tenant;
     END IF;
-    IF qm_external_org_account_differs(bound) THEN
+    IF cos_external_org_account_differs(bound) THEN
       RAISE EXCEPTION 'tenant % partnerChatAccount differs from its external organization id', bound USING ERRCODE = 'check_violation';
     END IF;
     RETURN NULL;
   END $$;
 
-CREATE FUNCTION public.qm_external_org_account_differs(tenant uuid) RETURNS boolean
+CREATE FUNCTION public.cos_external_org_account_differs(tenant uuid) RETURNS boolean
     LANGUAGE sql STABLE
     SET search_path TO 'public', 'pg_temp'
     AS $_$
@@ -1406,7 +1406,7 @@ CREATE FUNCTION public.qm_external_org_account_differs(tenant uuid) RETURNS bool
     WHERE t.id = $1 AND t.settings ? 'partnerChatAccount' AND t.settings->>'partnerChatAccount' IS DISTINCT FROM o.org_id)
   $_$;
 
-CREATE FUNCTION public.qm_move_exact_personal_scopes() RETURNS TABLE(scope_table text, scope_tenant uuid, moved_rows bigint, dropped_rows bigint)
+CREATE FUNCTION public.cos_move_exact_personal_scopes() RETURNS TABLE(scope_table text, scope_tenant uuid, moved_rows bigint, dropped_rows bigint)
     LANGUAGE plpgsql
     AS $_$
 DECLARE
@@ -1511,7 +1511,7 @@ BEGIN
   DELETE FROM personal_scope_tally;
 END $_$;
 
-CREATE FUNCTION public.qm_move_personal_scopes() RETURNS TABLE(scope_table text, scope_tenant uuid, moved_rows bigint, dropped_rows bigint)
+CREATE FUNCTION public.cos_move_personal_scopes() RETURNS TABLE(scope_table text, scope_tenant uuid, moved_rows bigint, dropped_rows bigint)
     LANGUAGE plpgsql
     AS $_$
 DECLARE
@@ -1616,7 +1616,7 @@ BEGIN
   DELETE FROM personal_scope_tally;
 END $_$;
 
-CREATE FUNCTION public.qm_self_serve_provisioned(tenant uuid, key text) RETURNS void
+CREATE FUNCTION public.cos_self_serve_provisioned(tenant uuid, key text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$
@@ -1628,13 +1628,13 @@ CREATE FUNCTION public.qm_self_serve_provisioned(tenant uuid, key text) RETURNS 
     END IF;
   END $_$;
 
-CREATE FUNCTION public.qm_self_serve_tenant(issuer text, org text, brand text) RETURNS TABLE(tenant uuid, created boolean, provisioned boolean, serving boolean)
+CREATE FUNCTION public.cos_self_serve_tenant(issuer text, org text, brand text) RETURNS TABLE(tenant uuid, created boolean, provisioned boolean, serving boolean)
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$
   DECLARE found uuid; fresh boolean := false;
   BEGIN
-    PERFORM pg_advisory_xact_lock(hashtextextended('qm-self-serve:' || $1 || chr(10) || $2, 0));
+    PERFORM pg_advisory_xact_lock(hashtextextended('cos-self-serve:' || $1 || chr(10) || $2, 0));
     SELECT o.tenant INTO found FROM tenant_external_orgs o WHERE o.issuer = $1 AND o.org_id = $2;
     IF found IS NULL THEN
       IF NOT EXISTS (SELECT 1 FROM tenants) THEN
@@ -1649,27 +1649,27 @@ CREATE FUNCTION public.qm_self_serve_tenant(issuer text, org text, brand text) R
       FROM tenants t JOIN tenant_external_orgs o ON o.tenant = t.id WHERE t.id = found;
   END $_$;
 
-CREATE FUNCTION public.qm_serving_tenants() RETURNS SETOF uuid
+CREATE FUNCTION public.cos_serving_tenants() RETURNS SETOF uuid
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$
       BEGIN
         RETURN QUERY SELECT id FROM tenants
-          WHERE settings->>'serving' IS DISTINCT FROM 'false' OR qm_boot_tenant() IS NOT NULL;
+          WHERE settings->>'serving' IS DISTINCT FROM 'false' OR cos_boot_tenant() IS NOT NULL;
       END $$;
 
-CREATE FUNCTION public.qm_set_tenant_handle(handle text) RETURNS void
+CREATE FUNCTION public.cos_set_tenant_handle(handle text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$
   BEGIN
-    IF qm_tenant_handle(jsonb_build_object('handle', handle)) IS DISTINCT FROM handle THEN
+    IF cos_tenant_handle(jsonb_build_object('handle', handle)) IS DISTINCT FROM handle THEN
       RAISE invalid_parameter_value USING MESSAGE = 'invalid app handle';
     END IF;
-    UPDATE tenants SET settings = jsonb_set(settings, '{handle}', to_jsonb(handle)) WHERE id = qm_bound_tenant();
+    UPDATE tenants SET settings = jsonb_set(settings, '{handle}', to_jsonb(handle)) WHERE id = cos_bound_tenant();
   END $$;
 
-CREATE FUNCTION public.qm_sync_app_host() RETURNS trigger
+CREATE FUNCTION public.cos_sync_app_host() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$
@@ -1678,43 +1678,43 @@ CREATE FUNCTION public.qm_sync_app_host() RETURNS trigger
     DELETE FROM app_hosts h WHERE h.tenant = NEW.tenant_id AND h.deployment_id = NEW.id;
     INSERT INTO app_hosts(label, tenant, deployment_id)
       SELECT label, NEW.tenant_id, NEW.id
-        FROM (SELECT qm_app_host_label(t.settings, coalesce(NEW.json->>'name', NEW.id)) AS label
+        FROM (SELECT cos_app_host_label(t.settings, coalesce(NEW.json->>'name', NEW.id)) AS label
                 FROM tenants t WHERE t.id = NEW.tenant_id) found
        WHERE label IS NOT NULL;
     RETURN NULL;
   END $$;
 
-CREATE FUNCTION public.qm_sync_tenant_app_hosts() RETURNS trigger
+CREATE FUNCTION public.cos_sync_tenant_app_hosts() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$
   BEGIN
-    IF qm_tenant_handle(NEW.settings) IS DISTINCT FROM qm_tenant_handle(OLD.settings) THEN
-      PERFORM qm_sync_tenant_app_hosts(NEW.id);
+    IF cos_tenant_handle(NEW.settings) IS DISTINCT FROM cos_tenant_handle(OLD.settings) THEN
+      PERFORM cos_sync_tenant_app_hosts(NEW.id);
     END IF;
     RETURN NULL;
   END $$;
 
-CREATE FUNCTION public.qm_sync_tenant_app_hosts(tenant uuid) RETURNS void
+CREATE FUNCTION public.cos_sync_tenant_app_hosts(tenant uuid) RETURNS void
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$
   DELETE FROM app_hosts h WHERE h.tenant = $1;
   INSERT INTO app_hosts(label, tenant, deployment_id)
     SELECT label, $1, id
-      FROM (SELECT qm_app_host_label(t.settings, coalesce(d.json->>'name', d.id)) AS label, d.id
+      FROM (SELECT cos_app_host_label(t.settings, coalesce(d.json->>'name', d.id)) AS label, d.id
               FROM deployments d JOIN tenants t ON t.id = d.tenant_id WHERE d.tenant_id = $1) found
      WHERE label IS NOT NULL;
 $_$;
 
-CREATE FUNCTION public.qm_tenant_for_app_handle(handle text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_app_handle(handle text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$
-  SELECT id FROM tenants WHERE qm_tenant_handle(settings) = lower(handle)
+  SELECT id FROM tenants WHERE cos_tenant_handle(settings) = lower(handle)
 $$;
 
-CREATE FUNCTION public.qm_tenant_for_app_host(label text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_app_host(label text) RETURNS uuid
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$
@@ -1722,68 +1722,68 @@ CREATE FUNCTION public.qm_tenant_for_app_host(label text) RETURNS uuid
   BEGIN
     SELECT h.tenant INTO found FROM app_hosts h WHERE h.label = lower($1);
     IF found IS NOT NULL THEN RETURN found; END IF;
-    RETURN qm_tenant_for_deployment($1);
+    RETURN cos_tenant_for_deployment($1);
   END $_$;
 
-CREATE FUNCTION public.qm_tenant_for_consent_link(key text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_consent_link(key text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT (array_agg(DISTINCT tenant_id))[1] FROM (SELECT tenant_id FROM consent_links WHERE id = $1) found HAVING count(DISTINCT tenant_id) = 1 $_$;
 
-CREATE FUNCTION public.qm_tenant_for_deployment(key text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_deployment(key text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT (array_agg(DISTINCT tenant_id))[1] FROM (SELECT tenant_id FROM deployments WHERE id = $1 OR json->>'name' = $1) found HAVING count(DISTINCT tenant_id) = 1 $_$;
 
-CREATE FUNCTION public.qm_tenant_for_external_org(issuer text, org text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_external_org(issuer text, org text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$
   SELECT o.tenant FROM tenant_external_orgs o
-    WHERE o.issuer = $1 AND o.org_id = $2 AND o.tenant IN (SELECT qm_serving_tenants())
+    WHERE o.issuer = $1 AND o.org_id = $2 AND o.tenant IN (SELECT cos_serving_tenants())
   $_$;
 
-CREATE FUNCTION public.qm_tenant_for_loop_ingress(key text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_loop_ingress(key text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT (array_agg(DISTINCT tenant_id))[1] FROM (SELECT tenant_id FROM loop_ingress WHERE id = $1) found HAVING count(DISTINCT tenant_id) = 1 $_$;
 
-CREATE FUNCTION public.qm_tenant_for_oauth_flow(key text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_oauth_flow(key text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT (array_agg(DISTINCT tenant_id))[1] FROM (SELECT tenant_id FROM oauth_flows WHERE id = $1) found HAVING count(DISTINCT tenant_id) = 1 $_$;
 
-CREATE FUNCTION public.qm_tenant_for_partner_chat(key text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_partner_chat(key text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $_$ SELECT id FROM tenants WHERE settings->>'partnerChatAccount' = $1 AND id IN (SELECT qm_serving_tenants()) $_$;
+    AS $_$ SELECT id FROM tenants WHERE settings->>'partnerChatAccount' = $1 AND id IN (SELECT cos_serving_tenants()) $_$;
 
-CREATE FUNCTION public.qm_tenant_for_secret_drop(key text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_secret_drop(key text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT (array_agg(DISTINCT tenant_id))[1] FROM (SELECT tenant_id FROM secret_drops WHERE id = $1) found HAVING count(DISTINCT tenant_id) = 1 $_$;
 
-CREATE FUNCTION public.qm_tenant_for_share(key text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_share(key text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT (array_agg(DISTINCT tenant_id))[1] FROM (SELECT tenant_id FROM session_shares WHERE id = $1) found HAVING count(DISTINCT tenant_id) = 1 $_$;
 
-CREATE FUNCTION public.qm_tenant_for_slack_bridge(key text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_slack_bridge(key text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT (array_agg(id))[1] FROM tenants WHERE settings->>'slackBridgeToken' = $1 HAVING count(*) = 1 $_$;
 
-CREATE FUNCTION public.qm_tenant_for_slack_team(key text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_slack_team(key text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT (array_agg(DISTINCT tenant_id))[1] FROM (SELECT tenant_id FROM slack_installation WHERE json->>'teamId' = $1 AND json->>'disabled' IS DISTINCT FROM 'true') found HAVING count(DISTINCT tenant_id) = 1 $_$;
 
-CREATE FUNCTION public.qm_tenant_for_webhook(key text) RETURNS uuid
+CREATE FUNCTION public.cos_tenant_for_webhook(key text) RETURNS uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT (array_agg(DISTINCT tenant_id))[1] FROM (SELECT tenant_id FROM webhooks WHERE id = $1) found HAVING count(DISTINCT tenant_id) = 1 $_$;
 
-CREATE FUNCTION public.qm_tenant_handle(settings jsonb) RETURNS text
+CREATE FUNCTION public.cos_tenant_handle(settings jsonb) RETURNS text
     LANGUAGE sql IMMUTABLE PARALLEL SAFE
     AS $_$
       SELECT CASE WHEN h ~ '^[a-z0-9][a-z0-9-]{0,59}[a-z0-9]$' AND h <> ALL (ARRAY['auth', 'slack', 'mt', 'www', 'api', 'docs', 'apps', 'admin']) THEN h END
@@ -1791,7 +1791,7 @@ CREATE FUNCTION public.qm_tenant_handle(settings jsonb) RETURNS text
           regexp_replace(lower(coalesce(settings->>'orgSlug', '')), '[^a-z0-9-]', '', 'g')) AS h) picked
     $_$;
 
-CREATE FUNCTION public.qm_tenants_for_email(email text) RETURNS TABLE(tenant_id uuid)
+CREATE FUNCTION public.cos_tenants_for_email(email text) RETURNS TABLE(tenant_id uuid)
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ BEGIN
@@ -1807,13 +1807,13 @@ CREATE FUNCTION public.qm_tenants_for_email(email text) RETURNS TABLE(tenant_id 
               WHERE s.tenant_id = u.tenant_id AND s.user_id = u.id AND s.alias_id <> u.primary_alias)) WHERE l.alias_id = lower(btrim(email));
     END $$;
 
-CREATE FUNCTION public.qm_tenants_for_gmail(key text) RETURNS SETOF uuid
+CREATE FUNCTION public.cos_tenants_for_gmail(key text) RETURNS SETOF uuid
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT DISTINCT tenant_id FROM loop_ingress
         WHERE json->>'kind' = 'gmail' AND json->'gmail'->>'email' = lower($1) AND json->>'enabled' = 'true' $_$;
 
-CREATE FUNCTION public.qm_tenants_for_principal(principal text) RETURNS SETOF uuid
+CREATE FUNCTION public.cos_tenants_for_principal(principal text) RETURNS SETOF uuid
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$ BEGIN
@@ -1831,10 +1831,10 @@ CREATE FUNCTION public.qm_tenants_for_principal(principal text) RETURNS SETOF uu
            WHERE l.alias_id = CASE WHEN position('@' IN btrim(principal)) > 0 THEN lower(btrim(principal)) ELSE btrim(principal) END;
       END $$;
 
-CREATE FUNCTION public.qm_tenants_with_slack() RETURNS SETOF uuid
+CREATE FUNCTION public.cos_tenants_with_slack() RETURNS SETOF uuid
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$ BEGIN RETURN QUERY SELECT DISTINCT tenant_id FROM slack_installation WHERE json->>'disabled' IS DISTINCT FROM 'true' AND tenant_id IN (SELECT qm_serving_tenants()); END $$;
+    AS $$ BEGIN RETURN QUERY SELECT DISTINCT tenant_id FROM slack_installation WHERE json->>'disabled' IS DISTINCT FROM 'true' AND tenant_id IN (SELECT cos_serving_tenants()); END $$;
 
 CREATE FUNCTION public.session_bot_work(spawn_meta text) RETURNS boolean
     LANGUAGE plpgsql IMMUTABLE
@@ -1869,7 +1869,7 @@ CREATE FUNCTION public.undelivered_delivery_tenants(text) RETURNS TABLE(tenant_i
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $_$ SELECT DISTINCT tenant_id, $1 FROM deliveries
-            WHERE delivered_at IS NULL AND expired_at IS NULL AND NOT shadow AND destination->>'type' = $1 AND tenant_id IN (SELECT qm_serving_tenants()) $_$;
+            WHERE delivered_at IS NULL AND expired_at IS NULL AND NOT shadow AND destination->>'type' = $1 AND tenant_id IN (SELECT cos_serving_tenants()) $_$;
 
 SET LOCAL default_tablespace = '';
 
@@ -1878,7 +1878,7 @@ SET LOCAL default_table_access_method = heap;
 CREATE TABLE public.ack_emoji (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.ack_emoji_picks (
@@ -1895,7 +1895,7 @@ CREATE TABLE public.ack_emoji_picks (
     model text,
     latency_ms integer,
     created_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE SEQUENCE public.ack_emoji_picks_id_seq
@@ -1913,20 +1913,20 @@ CREATE TABLE public.acl_grants (
     grantee_scope_id text NOT NULL,
     permission text NOT NULL,
     granted_by text NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.acl_grants_version (
     only_row boolean DEFAULT true NOT NULL,
     v bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     CONSTRAINT acl_grants_version_only_row_check CHECK (only_row)
 );
 
 CREATE TABLE public.activity_seeds_configs (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.admin_grants (
@@ -1935,13 +1935,13 @@ CREATE TABLE public.admin_grants (
     role text NOT NULL,
     granted_by text,
     created_at bigint,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.ambient_cursors (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.ambient_judgments (
@@ -1958,7 +1958,7 @@ CREATE TABLE public.ambient_judgments (
     ts_from text,
     ts_to text,
     created_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     start_error text
 );
 
@@ -1987,7 +1987,7 @@ CREATE TABLE public.app_page_views (
     path text NOT NULL,
     ip text,
     user_agent text,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE SEQUENCE public.app_page_views_id_seq
@@ -2002,19 +2002,19 @@ ALTER SEQUENCE public.app_page_views_id_seq OWNED BY public.app_page_views.id;
 CREATE TABLE public.approval_grant_modes (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.approval_grants (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.approvals (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.audit_log (
@@ -2027,7 +2027,7 @@ CREATE TABLE public.audit_log (
     status text,
     detail text,
     idempotency_key text,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     impersonated_by text
 );
 
@@ -2052,23 +2052,23 @@ CREATE TABLE public.auth_broker_sessions (
 CREATE TABLE public.aws_deploy_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.aws_sandbox_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.base_model_configs (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.blobs (
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     sha256 bytea NOT NULL,
     size bigint NOT NULL,
     mime text,
@@ -2083,19 +2083,19 @@ CREATE TABLE public.blobs (
 CREATE TABLE public.branding_configs (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.browse_max_steps_configs (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.browser_sessions (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.budget_spend (
@@ -2103,7 +2103,7 @@ CREATE TABLE public.budget_spend (
     principal_id text NOT NULL,
     at bigint NOT NULL,
     usd double precision NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE SEQUENCE public.budget_spend_id_seq
@@ -2127,13 +2127,13 @@ CREATE TABLE public.channel_files (
     size bigint,
     surface text DEFAULT 'slack'::text NOT NULL,
     account text DEFAULT ''::text NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.channel_header_pin_flag (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.channel_messages (
@@ -2160,7 +2160,7 @@ CREATE TABLE public.channel_messages (
     raw jsonb,
     surface text DEFAULT 'slack'::text NOT NULL,
     account text DEFAULT ''::text NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     ambient_claimed boolean DEFAULT true NOT NULL
 );
 
@@ -2172,7 +2172,7 @@ CREATE TABLE public.channel_policy (
     set_by text,
     updated_at bigint NOT NULL,
     ambient_enabled boolean,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.channel_policy_history (
@@ -2185,7 +2185,7 @@ CREATE TABLE public.channel_policy_history (
     created_at bigint NOT NULL,
     bots jsonb,
     ambient_enabled boolean,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE SEQUENCE public.channel_policy_history_id_seq
@@ -2208,45 +2208,45 @@ CREATE TABLE public.channel_state (
     updated_at bigint NOT NULL,
     surface text DEFAULT 'slack'::text NOT NULL,
     account text DEFAULT ''::text NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     source jsonb
 );
 
 CREATE TABLE public.command_policies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.composio_returns (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.connector_clients (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.consent_links (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.context_requests (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.credential_daily_calls (
     slug text NOT NULL,
     day bigint NOT NULL,
     sent integer NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.credential_usage (
@@ -2258,7 +2258,7 @@ CREATE TABLE public.credential_usage (
     upstream_status integer,
     scope_label text NOT NULL,
     principal_id text NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE SEQUENCE public.credential_usage_id_seq
@@ -2281,25 +2281,25 @@ CREATE TABLE public.cron_fires (
     status text,
     note text,
     reply text,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.crons (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.custom_model_providers (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.deactivated_principals (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.decision_providers (
@@ -2309,7 +2309,7 @@ CREATE TABLE public.decision_providers (
     credential text,
     updated_by text NOT NULL,
     updated_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.decision_rules (
@@ -2323,7 +2323,7 @@ CREATE TABLE public.decision_rules (
     on_error text NOT NULL,
     updated_by text NOT NULL,
     updated_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     CONSTRAINT decision_rules_mode_check CHECK ((mode = ANY (ARRAY['off'::text, 'observe'::text, 'enforce'::text])))
 );
 
@@ -2344,7 +2344,7 @@ CREATE TABLE public.deliveries (
     expired_at bigint,
     source_cron_id text,
     failed_reason text,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     message_ts text,
     seq bigint NOT NULL
 );
@@ -2361,25 +2361,25 @@ ALTER TABLE public.deliveries ALTER COLUMN seq ADD GENERATED BY DEFAULT AS IDENT
 CREATE TABLE public.deploy_git_repos (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.deployment_access (
     id text NOT NULL,
     last_access_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.deployment_drafts (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.deployment_identity (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.deployment_layer (
@@ -2390,14 +2390,14 @@ CREATE TABLE public.deployment_layer (
 CREATE TABLE public.deployments (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.directory_channel_members (
     org_id text NOT NULL,
     channel_id text NOT NULL,
     principal_id text NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.directory_channels (
@@ -2409,21 +2409,21 @@ CREATE TABLE public.directory_channels (
     is_external boolean DEFAULT false NOT NULL,
     roster_known boolean DEFAULT false NOT NULL,
     observed_at bigint,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.directory_group_members (
     org_id text NOT NULL,
     group_id text NOT NULL,
     principal_id text NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.directory_groups (
     org_id text NOT NULL,
     group_id text NOT NULL,
     roster_known boolean DEFAULT false NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     surface text NOT NULL
 );
 
@@ -2435,7 +2435,7 @@ CREATE TABLE public.directory_members (
     type text NOT NULL,
     slack_id text,
     avatar_url text,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     is_bot boolean
 );
 
@@ -2443,7 +2443,7 @@ CREATE TABLE public.directory_meta (
     org_id text NOT NULL,
     workspace_url text,
     updated_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     app_icon_url text
 );
 
@@ -2456,25 +2456,25 @@ CREATE TABLE public.directory_sync (
     members_synced_at bigint,
     channels_synced_at bigint,
     groups_synced_at bigint,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.do_managed_agents_sandbox_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.durable_map_versions (
     tbl text NOT NULL,
     v bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.e2b_sandbox_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.egress_events (
@@ -2489,7 +2489,7 @@ CREATE TABLE public.egress_events (
     via text,
     peer_ip text,
     principal_id text,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE SEQUENCE public.egress_events_id_seq
@@ -2504,7 +2504,7 @@ ALTER SEQUENCE public.egress_events_id_seq OWNED BY public.egress_events.id;
 CREATE TABLE public.egress_policies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.environment_attachments (
@@ -2512,7 +2512,7 @@ CREATE TABLE public.environment_attachments (
     environment_id text NOT NULL,
     attached_by text NOT NULL,
     attached_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.environments (
@@ -2522,7 +2522,7 @@ CREATE TABLE public.environments (
     owner_actor_id text,
     created_at bigint NOT NULL,
     updated_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.error_events (
@@ -2533,7 +2533,7 @@ CREATE TABLE public.error_events (
     code text NOT NULL,
     message text NOT NULL,
     session_id text,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE SEQUENCE public.error_events_id_seq
@@ -2548,25 +2548,25 @@ ALTER SEQUENCE public.error_events_id_seq OWNED BY public.error_events.id;
 CREATE TABLE public.external_members (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.external_slack_participants_flag (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.feature_flags (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.file_artifact_deletions (
     id text NOT NULL,
     deleted_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.file_artifacts (
@@ -2586,7 +2586,7 @@ CREATE TABLE public.file_artifacts (
     updated_at bigint NOT NULL,
     enabled boolean DEFAULT true NOT NULL,
     source text DEFAULT 'live'::text NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.file_uploads (
@@ -2597,13 +2597,13 @@ CREATE TABLE public.file_uploads (
     expires_at bigint NOT NULL,
     data jsonb NOT NULL,
     next_attempt_at bigint DEFAULT 0 NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.fly_deploy_configs (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.fly_deploy_ports (
@@ -2619,13 +2619,13 @@ CREATE TABLE public.fly_peer_claims (
 CREATE TABLE public.idempotency (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.individual_model_auth_flag (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.instance_heartbeats (
@@ -2639,11 +2639,11 @@ CREATE TABLE public.instance_heartbeats (
 CREATE TABLE public.interactive_fast_mode_flag (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.items (
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     session_id text NOT NULL,
     seq bigint NOT NULL,
     turn_id uuid,
@@ -2698,68 +2698,68 @@ CREATE TABLE public.items (
 CREATE TABLE public.keychain_asks (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.keychain_credentials (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.keychain_grants (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.llm_prompt_envelopes (
     hash text NOT NULL,
     body text NOT NULL,
     created_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.loop_ingress (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.loop_ingress_deliveries (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.loop_items (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.loop_outputs (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.loop_ship_grants (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.loops (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.mcp_servers (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.memory_facts (
@@ -2774,7 +2774,7 @@ CREATE TABLE public.memory_facts (
     updated_at bigint NOT NULL,
     deleted_at bigint,
     text_hash text NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     session_id text
 );
 
@@ -2790,49 +2790,49 @@ ALTER SEQUENCE public.memory_facts_id_seq OWNED BY public.memory_facts.id;
 CREATE TABLE public.memory_registry (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.memory_tidy_profiles (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.modal_sandbox_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.model_credentials (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.model_registry (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.monitors (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.oauth_flows (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.org_ambient_flag (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.participants (
@@ -2843,7 +2843,7 @@ CREATE TABLE public.participants (
     pinned boolean DEFAULT false NOT NULL,
     color text,
     read_at bigint,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     notified_at bigint
 );
 
@@ -2853,7 +2853,7 @@ CREATE TABLE public.persona_access (
     role text NOT NULL,
     granted_by uuid NOT NULL,
     granted_at timestamp with time zone DEFAULT now() NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     pinned boolean DEFAULT false NOT NULL,
     CONSTRAINT persona_access_grantee_scope_id_check CHECK ((split_part(grantee_scope_id, ':'::text, 1) = ANY (ARRAY['personal'::text, 'team'::text, 'org'::text, 'channel'::text, 'group'::text]))),
     CONSTRAINT persona_access_role_check CHECK ((role = ANY (ARRAY['owner'::text, 'write'::text, 'read'::text])))
@@ -2869,7 +2869,7 @@ CREATE TABLE public.persona_versions (
     restored_from integer,
     edited_by uuid NOT NULL,
     edited_at timestamp with time zone DEFAULT now() NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     CONSTRAINT persona_versions_version_check CHECK ((version > 0))
 );
 
@@ -2882,14 +2882,14 @@ CREATE TABLE public.personas (
     created_by uuid NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     CONSTRAINT personas_name_check CHECK ((btrim(name) <> ''::text))
 );
 
 CREATE TABLE public.porter_deploy_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.process_sessions (
@@ -2905,23 +2905,23 @@ CREATE TABLE public.process_sessions (
     sandbox_id text,
     purpose text,
     credential_files jsonb,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     bot_actor text
 );
 
 CREATE TABLE public.projects (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.prompt_snapshots (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
-CREATE TABLE public.qm_settings (
+CREATE TABLE public.cos_settings (
     key text NOT NULL,
     value jsonb NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
@@ -2930,19 +2930,19 @@ CREATE TABLE public.qm_settings (
 CREATE TABLE public.render_app_storage (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.render_deploy_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.render_deploy_credentials (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.render_sandbox_bases (
@@ -2953,19 +2953,19 @@ CREATE TABLE public.render_sandbox_bases (
 CREATE TABLE public.render_sandbox_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.render_sandbox_cleanup (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.render_scratch_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.run_activity (
@@ -2976,7 +2976,7 @@ CREATE TABLE public.run_activity (
     type text NOT NULL,
     payload jsonb NOT NULL,
     created_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE SEQUENCE public.run_activity_id_seq
@@ -2997,7 +2997,7 @@ CREATE TABLE public.run_signals (
     created_at bigint NOT NULL,
     consumed_at bigint,
     dedupe_key text,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE SEQUENCE public.run_signals_id_seq
@@ -3033,7 +3033,7 @@ CREATE TABLE public.runs (
     last_stop text,
     claim_priority smallint DEFAULT 2 NOT NULL,
     preemptions integer DEFAULT 0 NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     handbacks integer DEFAULT 0 NOT NULL,
     bot_limited boolean DEFAULT false NOT NULL
 );
@@ -3050,43 +3050,43 @@ ALTER SEQUENCE public.runs_seq_seq OWNED BY public.runs.seq;
 CREATE TABLE public.sandbox_defaults (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.sandbox_loads (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.sandbox_resource_rollout (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.sandbox_resources (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.sandbox_routing (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.secret_drops (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.security_postures (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.session_goals (
@@ -3104,7 +3104,7 @@ CREATE TABLE public.session_goals (
     pause_reason text,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     CONSTRAINT session_goals_status_check CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'complete'::text, 'cancelled'::text])))
 );
 
@@ -3125,13 +3125,13 @@ CREATE TABLE public.session_llm_requests (
     transport_json text,
     gap_phases_json text,
     prompt_hash text,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.session_mailbox (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.session_pins (
@@ -3141,27 +3141,27 @@ CREATE TABLE public.session_pins (
     entry_seq integer,
     added_by text NOT NULL,
     created_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.session_shares (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.session_spend_days (
     day bigint NOT NULL,
     rows jsonb NOT NULL,
     updated_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.session_spend_dirty (
     day bigint,
     session_id text,
     writer xid8 DEFAULT pg_current_xact_id() NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     CONSTRAINT session_spend_dirty_check CHECK ((num_nonnulls(day, session_id) = 1))
 );
 
@@ -3192,7 +3192,7 @@ CREATE TABLE public.sessions (
     slack_binding jsonb,
     runtime jsonb,
     persona_id text,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     bot_work boolean GENERATED ALWAYS AS (public.session_bot_work(spawn_meta)) STORED NOT NULL,
     ephemeral boolean DEFAULT false NOT NULL,
     CONSTRAINT sessions_fork_provenance_pair CHECK (((forked_from_session_id IS NULL) = (fork_boundary_seq IS NULL)))
@@ -3202,79 +3202,79 @@ WITH (fillfactor='70');
 CREATE TABLE public.sharing_postures (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.skill_bundles (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.skill_packs (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.skills (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.slack_accounts (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.slack_emoji_catalog (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.slack_installation (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.slack_session_status (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.slack_staged_envelopes (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.slack_task_acknowledgements (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.smolmachines_sandbox_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.soul_configs (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.soul_history (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.source_auth_replay (
@@ -3285,19 +3285,19 @@ CREATE TABLE public.source_auth_replay (
 CREATE TABLE public.spend_limit_configs (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.sprites_initialization (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.suggested_activity_profiles (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.superserve_config_epochs (
@@ -3308,13 +3308,13 @@ CREATE TABLE public.superserve_config_epochs (
 CREATE TABLE public.superserve_sandbox_bodies (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.swarms (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.team_members (
@@ -3323,14 +3323,14 @@ CREATE TABLE public.team_members (
     role text NOT NULL,
     added_by text NOT NULL,
     added_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     CONSTRAINT team_members_role_check CHECK ((role = ANY (ARRAY['member'::text, 'admin'::text])))
 );
 
 CREATE TABLE public.team_rooms (
     team_id text NOT NULL,
     scope_id text NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.teams (
@@ -3339,7 +3339,7 @@ CREATE TABLE public.teams (
     isolated_in_open boolean DEFAULT false NOT NULL,
     created_by text NOT NULL,
     created_at bigint NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.tenant_external_orgs (
@@ -3363,7 +3363,7 @@ CREATE TABLE public.user_links (
     evidence text NOT NULL,
     linked_by uuid,
     created_at timestamp with time zone NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     CONSTRAINT user_links_alias_id_check CHECK ((alias_id <> ''::text))
 );
 
@@ -3375,7 +3375,7 @@ CREATE TABLE public.users (
     source text,
     offboarded_at timestamp with time zone,
     offboarded_by uuid,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL,
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL,
     display_name text,
     CONSTRAINT users_check CHECK (((first_seen_at IS NULL) = (source IS NULL))),
     CONSTRAINT users_check1 CHECK (((offboarded_at IS NOT NULL) OR (offboarded_by IS NULL))),
@@ -3387,25 +3387,25 @@ CREATE TABLE public.users (
 CREATE TABLE public.web_ui_state (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.webhook_history (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.webhooks (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 CREATE TABLE public.webui_model_configs (
     id text NOT NULL,
     json jsonb NOT NULL,
-    tenant_id uuid DEFAULT public.qm_bound_tenant() NOT NULL
+    tenant_id uuid DEFAULT public.cos_bound_tenant() NOT NULL
 );
 
 ALTER TABLE ONLY public.ack_emoji_picks ALTER COLUMN id SET DEFAULT nextval('public.ack_emoji_picks_id_seq'::regclass);
@@ -3758,8 +3758,8 @@ ALTER TABLE ONLY public.projects
 ALTER TABLE ONLY public.prompt_snapshots
     ADD CONSTRAINT prompt_snapshots_pkey PRIMARY KEY (tenant_id, id);
 
-ALTER TABLE ONLY public.qm_settings
-    ADD CONSTRAINT qm_settings_pkey PRIMARY KEY (key);
+ALTER TABLE ONLY public.cos_settings
+    ADD CONSTRAINT cos_settings_pkey PRIMARY KEY (key);
 
 ALTER TABLE ONLY public.render_app_storage
     ADD CONSTRAINT render_app_storage_pkey PRIMARY KEY (tenant_id, id);
@@ -4232,7 +4232,7 @@ CREATE INDEX team_members_principal ON public.team_members USING btree (principa
 
 CREATE INDEX team_rooms_scope ON public.team_rooms USING btree (scope_id);
 
-CREATE UNIQUE INDEX tenants_app_handle ON public.tenants USING btree (public.qm_tenant_handle(settings));
+CREATE UNIQUE INDEX tenants_app_handle ON public.tenants USING btree (public.cos_tenant_handle(settings));
 
 CREATE UNIQUE INDEX tenants_partner_chat_account ON public.tenants USING btree (((settings ->> 'partnerChatAccount'::text)));
 
@@ -4280,9 +4280,9 @@ CREATE STATISTICS public.webhooks_ownerscopeid_stats ON (json ->> 'ownerScopeId'
 
 CREATE TRIGGER acl_grants_bump AFTER INSERT OR DELETE OR UPDATE OR TRUNCATE ON public.acl_grants FOR EACH STATEMENT EXECUTE FUNCTION public.acl_grants_bump_version();
 
-CREATE TRIGGER app_hosts_sync AFTER INSERT OR UPDATE OF json ON public.deployments FOR EACH ROW EXECUTE FUNCTION public.qm_sync_app_host();
+CREATE TRIGGER app_hosts_sync AFTER INSERT OR UPDATE OF json ON public.deployments FOR EACH ROW EXECUTE FUNCTION public.cos_sync_app_host();
 
-CREATE TRIGGER app_hosts_sync AFTER UPDATE OF settings ON public.tenants FOR EACH ROW EXECUTE FUNCTION public.qm_sync_tenant_app_hosts();
+CREATE TRIGGER app_hosts_sync AFTER UPDATE OF settings ON public.tenants FOR EACH ROW EXECUTE FUNCTION public.cos_sync_tenant_app_hosts();
 
 CREATE TRIGGER blobs_immutable BEFORE DELETE OR UPDATE ON public.blobs FOR EACH ROW EXECUTE FUNCTION public.forbid_mutation();
 
@@ -4300,9 +4300,9 @@ CREATE TRIGGER session_llm_requests_spend_dirty AFTER INSERT OR DELETE OR UPDATE
 
 CREATE TRIGGER sessions_spend_dirty AFTER INSERT OR DELETE OR UPDATE OF id, scope_id, origin, thread_ref, parent_session_id ON public.sessions FOR EACH ROW EXECUTE FUNCTION public.invalidate_session_spend();
 
-CREATE CONSTRAINT TRIGGER tenant_external_orgs_account AFTER INSERT OR UPDATE ON public.tenant_external_orgs DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.qm_external_org_account_check();
+CREATE CONSTRAINT TRIGGER tenant_external_orgs_account AFTER INSERT OR UPDATE ON public.tenant_external_orgs DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.cos_external_org_account_check();
 
-CREATE CONSTRAINT TRIGGER tenants_external_org_account AFTER INSERT OR UPDATE OF settings ON public.tenants DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.qm_external_org_account_check();
+CREATE CONSTRAINT TRIGGER tenants_external_org_account AFTER INSERT OR UPDATE OF settings ON public.tenants DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.cos_external_org_account_check();
 
 ALTER TABLE ONLY public.ack_emoji_picks
     ADD CONSTRAINT ack_emoji_picks_tenant FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
@@ -5111,309 +5111,309 @@ ALTER TABLE public.teams ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.tenant_external_orgs ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY tenant_isolation ON public.ack_emoji USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.ack_emoji USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.ack_emoji_picks USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.ack_emoji_picks USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.acl_grants USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.acl_grants USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.acl_grants_version USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.acl_grants_version USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.activity_seeds_configs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.activity_seeds_configs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.admin_grants USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.admin_grants USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.ambient_cursors USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.ambient_cursors USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.ambient_judgments USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.ambient_judgments USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.app_page_views USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.app_page_views USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.approval_grant_modes USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.approval_grant_modes USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.approval_grants USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.approval_grants USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.approvals USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.approvals USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.audit_log USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.audit_log USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.aws_deploy_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.aws_deploy_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.aws_sandbox_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.aws_sandbox_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.base_model_configs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.base_model_configs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.blobs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.blobs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.branding_configs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.branding_configs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.browse_max_steps_configs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.browse_max_steps_configs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.browser_sessions USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.browser_sessions USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.budget_spend USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.budget_spend USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.channel_files USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.channel_files USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.channel_header_pin_flag USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.channel_header_pin_flag USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.channel_messages USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.channel_messages USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.channel_policy USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.channel_policy USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.channel_policy_history USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.channel_policy_history USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.channel_state USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.channel_state USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.command_policies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.command_policies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.composio_returns USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.composio_returns USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.connector_clients USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.connector_clients USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.consent_links USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.consent_links USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.context_requests USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.context_requests USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.credential_daily_calls USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.credential_daily_calls USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.credential_usage USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.credential_usage USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.cron_fires USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.cron_fires USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.crons USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.crons USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.custom_model_providers USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.custom_model_providers USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.deactivated_principals USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.deactivated_principals USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.decision_providers USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.decision_providers USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.decision_rules USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.decision_rules USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.deliveries USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.deliveries USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.deploy_git_repos USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.deploy_git_repos USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.deployment_access USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.deployment_access USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.deployment_drafts USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.deployment_drafts USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.deployment_identity USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.deployment_identity USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.deployments USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.deployments USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.directory_channel_members USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.directory_channel_members USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.directory_channels USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.directory_channels USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.directory_group_members USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.directory_group_members USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.directory_groups USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.directory_groups USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.directory_members USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.directory_members USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.directory_meta USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.directory_meta USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.directory_sync USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.directory_sync USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.do_managed_agents_sandbox_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.do_managed_agents_sandbox_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.durable_map_versions USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.durable_map_versions USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.e2b_sandbox_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.e2b_sandbox_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.egress_events USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.egress_events USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.egress_policies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.egress_policies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.environment_attachments USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.environment_attachments USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.environments USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.environments USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.error_events USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.error_events USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.external_members USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.external_members USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.external_slack_participants_flag USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.external_slack_participants_flag USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.feature_flags USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.feature_flags USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.file_artifact_deletions USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.file_artifact_deletions USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.file_artifacts USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.file_artifacts USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.file_uploads USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.file_uploads USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.fly_deploy_configs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.fly_deploy_configs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.idempotency USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.idempotency USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.individual_model_auth_flag USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.individual_model_auth_flag USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.interactive_fast_mode_flag USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.interactive_fast_mode_flag USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.items USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.items USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.keychain_asks USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.keychain_asks USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.keychain_credentials USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.keychain_credentials USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.keychain_grants USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.keychain_grants USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.llm_prompt_envelopes USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.llm_prompt_envelopes USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.loop_ingress USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.loop_ingress USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.loop_ingress_deliveries USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.loop_ingress_deliveries USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.loop_items USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.loop_items USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.loop_outputs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.loop_outputs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.loop_ship_grants USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.loop_ship_grants USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.loops USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.loops USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.mcp_servers USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.mcp_servers USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.memory_facts USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.memory_facts USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.memory_registry USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.memory_registry USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.memory_tidy_profiles USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.memory_tidy_profiles USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.modal_sandbox_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.modal_sandbox_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.model_credentials USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.model_credentials USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.model_registry USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.model_registry USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.monitors USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.monitors USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.oauth_flows USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.oauth_flows USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.org_ambient_flag USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.org_ambient_flag USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.participants USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.participants USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.persona_access USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.persona_access USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.persona_versions USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.persona_versions USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.personas USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.personas USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.porter_deploy_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.porter_deploy_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.process_sessions USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.process_sessions USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.projects USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.projects USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.prompt_snapshots USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.prompt_snapshots USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.render_app_storage USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.render_app_storage USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.render_deploy_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.render_deploy_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.render_deploy_credentials USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.render_deploy_credentials USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.render_sandbox_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.render_sandbox_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.render_sandbox_cleanup USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.render_sandbox_cleanup USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.render_scratch_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.render_scratch_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.run_activity USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.run_activity USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.run_signals USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.run_signals USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.runs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.runs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.sandbox_defaults USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.sandbox_defaults USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.sandbox_loads USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.sandbox_loads USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.sandbox_resource_rollout USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.sandbox_resource_rollout USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.sandbox_resources USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.sandbox_resources USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.sandbox_routing USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.sandbox_routing USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.secret_drops USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.secret_drops USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.security_postures USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.security_postures USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.session_goals USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.session_goals USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.session_llm_requests USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.session_llm_requests USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.session_mailbox USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.session_mailbox USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.session_pins USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.session_pins USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.session_shares USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.session_shares USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.session_spend_days USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.session_spend_days USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.session_spend_dirty USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.session_spend_dirty USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.sessions USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.sessions USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.sharing_postures USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.sharing_postures USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.skill_bundles USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.skill_bundles USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.skill_packs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.skill_packs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.skills USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.skills USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.slack_accounts USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.slack_accounts USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.slack_emoji_catalog USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.slack_emoji_catalog USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.slack_installation USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.slack_installation USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.slack_session_status USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.slack_session_status USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.slack_staged_envelopes USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.slack_staged_envelopes USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.slack_task_acknowledgements USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.slack_task_acknowledgements USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.smolmachines_sandbox_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.smolmachines_sandbox_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.soul_configs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.soul_configs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.soul_history USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.soul_history USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.spend_limit_configs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.spend_limit_configs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.sprites_initialization USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.sprites_initialization USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.suggested_activity_profiles USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.suggested_activity_profiles USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.superserve_sandbox_bodies USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.superserve_sandbox_bodies USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.swarms USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.swarms USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.team_members USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.team_members USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.team_rooms USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.team_rooms USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.teams USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.teams USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.tenants FOR SELECT USING ((id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.tenants FOR SELECT USING ((id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.user_links USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.user_links USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.users USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.users USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.web_ui_state USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.web_ui_state USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.webhook_history USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.webhook_history USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.webhooks USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.webhooks USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
-CREATE POLICY tenant_isolation ON public.webui_model_configs USING ((tenant_id = public.qm_bound_tenant())) WITH CHECK ((tenant_id = public.qm_bound_tenant()));
+CREATE POLICY tenant_isolation ON public.webui_model_configs USING ((tenant_id = public.cos_bound_tenant())) WITH CHECK ((tenant_id = public.cos_bound_tenant()));
 
 ALTER TABLE public.tenants ENABLE ROW LEVEL SECURITY;
 
@@ -5429,13 +5429,13 @@ ALTER TABLE public.webhooks ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.webui_model_configs ENABLE ROW LEVEL SECURITY;
 
-REVOKE ALL ON FUNCTION public.qm_external_org_account_check() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.cos_external_org_account_check() FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public.qm_external_org_account_differs(tenant uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.cos_external_org_account_differs(tenant uuid) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public.qm_self_serve_provisioned(tenant uuid, key text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.cos_self_serve_provisioned(tenant uuid, key text) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public.qm_self_serve_tenant(issuer text, org text, brand text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.cos_self_serve_tenant(issuer text, org text, brand text) FROM PUBLIC;
 
 INSERT INTO public.tenants DEFAULT VALUES;
-INSERT INTO public.qm_schema_migrations(id, checksum) VALUES ('migrations/0001-mark-earlier-links', 'a6a108bdf7d224393a5fa175ff5416e14e22303e3d76503d8559ac96f145425f');
+INSERT INTO public.cos_schema_migrations(id, checksum) VALUES ('migrations/0001-mark-earlier-links', 'a6a108bdf7d224393a5fa175ff5416e14e22303e3d76503d8559ac96f145425f');
