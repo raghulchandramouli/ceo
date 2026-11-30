@@ -19,7 +19,7 @@ test(
   "desktop handoff redeems once, cancels stale completion, and opens the authenticated session",
   { timeout: 10_000 },
   async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "qm-desktop-test-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "cos-desktop-test-"));
     await writeFile(path.join(directory, "instance.json"), JSON.stringify({ url: "https://old.example/auth/login" }));
     const app = Object.assign(new EventEmitter(), {
       setName() {},
@@ -126,8 +126,8 @@ test(
         dialog: { showErrorBox: (...args) => errors.push(args), showMessageBox: async (...args) => errors.push(args) },
       },
     });
-    const original = process.env.QM_DESKTOP_URL;
-    delete process.env.QM_DESKTOP_URL;
+    const original = process.env.COS_DESKTOP_URL;
+    delete process.env.COS_DESKTOP_URL;
     try {
       await import("../main.mjs");
       await initialLoad.promise;
@@ -177,22 +177,22 @@ test(
       assert.equal(reserved, false);
       input("Tab", true);
       assert.equal(reserved, true);
-      assert.deepEqual(sent, [["qm:cycle-tab", 1]]);
+      assert.deepEqual(sent, [["cos:cycle-tab", 1]]);
       const newSession = menu.flatMap((item) => item.submenu ?? []).find((item) => item.label === "New Session");
       assert.equal(newSession.accelerator, "CmdOrCtrl+N");
       newSession.click();
-      assert.deepEqual(sent.at(-1), ["qm:new-session"]);
+      assert.deepEqual(sent.at(-1), ["cos:new-session"]);
       const frame = { url: "https://old.example/", origin: "https://old.example" };
       windows[0].webContents.mainFrame = frame;
       const browserEvent = { sender: windows[0].webContents, senderFrame: frame };
-      await assert.rejects(handlers.get("qm:open-browser")(browserEvent, "https://evil.example/"));
+      await assert.rejects(handlers.get("cos:open-browser")(browserEvent, "https://evil.example/"));
       await assert.rejects(
-        handlers.get("qm:open-browser")({ ...browserEvent, senderFrame: { url: frame.url } }, "/settings"),
+        handlers.get("cos:open-browser")({ ...browserEvent, senderFrame: { url: frame.url } }, "/settings"),
       );
-      await assert.rejects(handlers.get("qm:open-browser")(browserEvent, "https://user:pass@old.example/"));
+      await assert.rejects(handlers.get("cos:open-browser")(browserEvent, "https://user:pass@old.example/"));
       frame.origin = "null";
       assert.throws(
-        () => handlers.get("qm:computer-call")(browserEvent, { code: "1+1" }, crypto.randomUUID(), Date.now() + 1000),
+        () => handlers.get("cos:computer-call")(browserEvent, { code: "1+1" }, crypto.randomUUID(), Date.now() + 1000),
         /Untrusted workspace/,
       );
       frame.origin = "https://old.example";
@@ -216,7 +216,7 @@ test(
         const request = browser.searchParams.has("returnTo")
           ? new URL(browser.searchParams.get("returnTo"), browser)
           : browser;
-        return `qm-desktop://auth/callback?code=test-code&state=${request.searchParams.get("state")}`;
+        return `cos-desktop://auth/callback?code=test-code&state=${request.searchParams.get("state")}`;
       };
       const event = { preventDefault() {} };
       app.emit("open-url", event, callback(0));
@@ -225,7 +225,7 @@ test(
       assert.equal(requests[0].options.credentials, "include");
       const setup = windows[1];
       assert.deepEqual(
-        await handlers.get("qm:connect")(
+        await handlers.get("cos:connect")(
           { sender: setup.webContents, senderFrame: { url: setup.url } },
           "https://new.example/",
         ),
@@ -258,7 +258,7 @@ test(
       const active = windows.at(-1);
       const ready = Promise.withResolvers();
       active.webContents.executeJavaScript = async (source) =>
-        source.includes("qm:prepare-update") ? ready.promise : true;
+        source.includes("cos:prepare-update") ? ready.promise : true;
       const preparing = prepareUpdate();
       assert.equal(active.enabled, false, "input is disabled before asking the renderer for readiness");
       ready.resolve(false);
@@ -309,8 +309,8 @@ test(
       assert.equal(requests.length, 2);
       assert.deepEqual(errors, []);
     } finally {
-      if (original === undefined) delete process.env.QM_DESKTOP_URL;
-      else process.env.QM_DESKTOP_URL = original;
+      if (original === undefined) delete process.env.COS_DESKTOP_URL;
+      else process.env.COS_DESKTOP_URL = original;
       mock.restoreAll();
       await rm(directory, { recursive: true, force: true });
     }
