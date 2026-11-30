@@ -61,8 +61,8 @@ export function testBareDatabaseUrl(): string {
 }
 
 export function testMigratedDatabaseUrl(): string {
-  const template = process.env.QM_TEST_TEMPLATE_DATABASE;
-  if (!template) throw new Error("QM_TEST_TEMPLATE_DATABASE is unset: run tests through scripts/run-pg-tests.mjs");
+  const template = process.env.COS_TEST_TEMPLATE_DATABASE;
+  if (!template) throw new Error("COS_TEST_TEMPLATE_DATABASE is unset: run tests through scripts/run-pg-tests.mjs");
   return boundUrl(databaseUrl(askDatabaseWorker({ template })), APP_ROLE);
 }
 
@@ -80,13 +80,13 @@ function sharedDatabase(): NonNullable<typeof shared> {
 const mapTable = (table: string, fields: readonly string[] = []): string => `
   CREATE TABLE ${table} (LIKE ack_emoji INCLUDING ALL);
   ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY;
-  CREATE POLICY tenant_isolation ON ${table} USING (tenant_id = qm_bound_tenant()) WITH CHECK (tenant_id = qm_bound_tenant());
+  CREATE POLICY tenant_isolation ON ${table} USING (tenant_id = cos_bound_tenant()) WITH CHECK (tenant_id = cos_bound_tenant());
   CREATE FUNCTION claim_${table}() RETURNS TABLE(tenant_id uuid, id text) LANGUAGE sql SECURITY DEFINER
     SET search_path = public, pg_temp
-    AS $$ SELECT tenant_id, id FROM ${table} WHERE tenant_id IN (SELECT qm_serving_tenants()) ORDER BY tenant_id, id $$;
+    AS $$ SELECT tenant_id, id FROM ${table} WHERE tenant_id IN (SELECT cos_serving_tenants()) ORDER BY tenant_id, id $$;
   CREATE FUNCTION claim_${table}_tenants() RETURNS TABLE(tenant_id uuid, id text) LANGUAGE sql SECURITY DEFINER
     SET search_path = public, pg_temp
-    AS $$ SELECT DISTINCT tenant_id, '${table}'::text FROM ${table} WHERE tenant_id IN (SELECT qm_serving_tenants()) $$;${fields
+    AS $$ SELECT DISTINCT tenant_id, '${table}'::text FROM ${table} WHERE tenant_id IN (SELECT cos_serving_tenants()) $$;${fields
       .map((field) => {
         const name = `${table}_${field.toLowerCase()}`;
         return `
@@ -96,7 +96,7 @@ const mapTable = (table: string, fields: readonly string[] = []): string => `
   CREATE FUNCTION claim_${table}_tenants_by_${field.toLowerCase()}(value text) RETURNS TABLE(tenant_id uuid, id text)
     LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp
     AS $$ SELECT DISTINCT tenant_id, '${table}'::text FROM ${table}
-      WHERE lower(json->>'${field}') = lower(value) AND tenant_id IN (SELECT qm_serving_tenants()) $$;`;
+      WHERE lower(json->>'${field}') = lower(value) AND tenant_id IN (SELECT cos_serving_tenants()) $$;`;
       })
       .join("")}`;
 
