@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { PluginSecret, QmConfig } from "./config.ts";
+import type { PluginSecret, CosConfig } from "./config.ts";
 import { pluginNameError } from "./services.ts";
 
 export interface ResolvedPlugin {
@@ -27,7 +27,7 @@ const subdirs = (dir: string): string[] => {
   return readdirSync(dir).filter((name) => isDir(join(dir, name)));
 };
 
-export function discoverPlugins(configDir: string, config: QmConfig): { plugins: ResolvedPlugin[]; errors: string[] } {
+export function discoverPlugins(configDir: string, config: CosConfig): { plugins: ResolvedPlugin[]; errors: string[] } {
   const pluginsRoot = join(configDir, "plugins");
   const sourceDirs = new Set(subdirs(pluginsRoot).filter((d) => existsSync(join(pluginsRoot, d, "Dockerfile"))));
   const byName = new Map(config.plugins.map((p) => [p.name, p]));
