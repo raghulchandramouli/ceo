@@ -4,9 +4,9 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildAwsMicrovmImage, deleteAwsMicrovmImage, microvmBuildArchive } from "../src/commands/infra.ts";
-import { loadConfigAt, type QmConfig } from "../src/config.ts";
+import { loadConfigAt, type CosConfig } from "../src/config.ts";
 
-function config(): QmConfig {
+function config(): CosConfig {
   return {
     contract: 1,
     orgId: "acme",
@@ -20,9 +20,9 @@ function config(): QmConfig {
     aws: {
       accountId: "123456789012",
       region: "us-west-2",
-      cluster: "acme-qm",
+      cluster: "acme-cos",
       deployRoleArn: "arn:aws:iam::123456789012:role/deploy",
-      secretsPrefix: "acme/qm/",
+      secretsPrefix: "acme/cos/",
       imageLabel: "latest",
       networking: { cloudMapNamespace: "acme.internal" },
       services: { core: { ecrRepository: "core", ecsService: "core", cpu: 256, memory: 512 } },
@@ -103,7 +103,7 @@ else if (command === "s3api put-object") {
     console.log(JSON.stringify({items:[image()]}));
   }
 } else if (command === "lambda-microvms list-tags") {
-  console.log(JSON.stringify({Tags:{ManagedBy:"qm-cli",Deployment:process.env.FAKE_DEPLOYMENT_TAG || "acme"}}));
+  console.log(JSON.stringify({Tags:{ManagedBy:"cos-cli",Deployment:process.env.FAKE_DEPLOYMENT_TAG || "acme"}}));
 } else if (command === "lambda-microvms create-microvm-image" || command === "lambda-microvms update-microvm-image") {
   state = state || {version:0,state:"CREATED"};
   if (process.env.FAKE_CONFLICT === "1" && !state.conflictUsed) {
@@ -161,8 +161,8 @@ interface Harness {
 }
 
 async function withHarness(env: Record<string, string>, fn: (h: Harness) => Promise<void>): Promise<void> {
-  const dir = mkdtempSync(join(tmpdir(), "qm-infra-image-"));
-  const configPath = join(dir, "qm.config.jsonc");
+  const dir = mkdtempSync(join(tmpdir(), "cos-infra-image-"));
+  const configPath = join(dir, "cos.config.jsonc");
   const log = join(dir, "aws.log");
   writeFileSync(log, "");
   writeFileSync(configPath, `// deployment\n${JSON.stringify(config(), null, 2)}\n`);
@@ -220,12 +220,12 @@ for (const mode of ["create", "update"] as const) {
       assert.equal(result.version, expectedVersion);
       const loaded = loadConfigAt(configPath).config;
       assert.equal(loaded.env.core?.AWS_DEPLOY_IMAGE_VERSION, expectedVersion);
-      assert.equal(loaded.env.core?.AWS_DEPLOY_EXEC_ROLE_ARN, "arn:aws:iam::123456789012:role/acme-qm-microvm-exec");
+      assert.equal(loaded.env.core?.AWS_DEPLOY_EXEC_ROLE_ARN, "arn:aws:iam::123456789012:role/acme-cos-microvm-exec");
       assert.match(readFileSync(configPath, "utf8"), /^\/\/ deployment/);
       const logged = calls();
       assert.match(logged, /s3api put-object .*deployment\/microvm-images\/[a-f0-9]{64}\.zip/);
       assert.match(logged, new RegExp(`lambda-microvms ${mode}-microvm-image`));
-      assert.match(logged, /--build-role-arn arn:aws:iam::123456789012:role\/acme-qm-microvm-build/);
+      assert.match(logged, /--build-role-arn arn:aws:iam::123456789012:role\/acme-cos-microvm-build/);
       assert.match(
         logged,
         new RegExp(
@@ -233,7 +233,7 @@ for (const mode of ["create", "update"] as const) {
         ),
       );
       assert.equal(logged.match(/lambda-microvms get-microvm-image-version/g)?.length, 2);
-      if (mode === "create") assert.match(logged, /--tags \{"ManagedBy":"qm-cli","Deployment":"acme"\}/);
+      if (mode === "create") assert.match(logged, /--tags \{"ManagedBy":"cos-cli","Deployment":"acme"\}/);
     });
   });
 }
@@ -307,7 +307,7 @@ for (const contender of ["build-image", "delete-image"] as const) {
           contender === "build-image"
             ? buildAwsMicrovmImage(config(), configPath, { intervalMs: 0 })
             : deleteAwsMicrovmImage(config(), { intervalMs: 0 });
-        await assert.rejects(second, /another QM operation holds the "deploy" lease/);
+        await assert.rejects(second, /another COS operation holds the "deploy" lease/);
         const whileHeld = calls();
         assert.equal(whileHeld.match(/lambda-microvms (?:create|update)-microvm-image/g)?.length, 1);
         assert.doesNotMatch(whileHeld, /terminate-microvm|delete-microvm-image-version|delete-microvm-image --/);
