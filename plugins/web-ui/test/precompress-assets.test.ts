@@ -56,7 +56,7 @@ test("the build follows the configured outDir rather than a hardcoded one", () =
 
 test("the build config actually registers the precompressor", () => {
   const plugins = (viteConfig as { plugins?: Plugin[] }).plugins ?? [];
-  const registered = plugins.find((p) => p.name === "qm-precompress-static-assets");
+  const registered = plugins.find((p) => p.name === "cos-precompress-static-assets");
   assert.ok(registered, "vite.config.ts must register the precompressor or the build ships raw assets");
   assert.equal(registered.apply, "build");
 });
