@@ -58,8 +58,8 @@ import type {
 
 const HOME_DIR = "/root";
 const WORKSPACE_BASENAME = "workspace";
-const HOME_TAR = `${HOME_DIR}/.qm-home.tar`;
-const HYDRATED_MARKER = `${HOME_DIR}/.qm-hydrated`;
+const HOME_TAR = `${HOME_DIR}/.cos-home.tar`;
+const HYDRATED_MARKER = `${HOME_DIR}/.cos-hydrated`;
 const ACTIVITY_TOUCH_INTERVAL_MS = 10 * 60_000;
 const ACTIVITY_GRACE_MS = 2 * ACTIVITY_TOUCH_INTERVAL_MS;
 const activeSince = (row: StoredModalSandbox | null | undefined, cutoffMs: number): boolean =>
@@ -67,7 +67,7 @@ const activeSince = (row: StoredModalSandbox | null | undefined, cutoffMs: numbe
 const swallowGone = (error: unknown): void => {
   if (!(error instanceof ModalSandboxGoneError)) throw error;
 };
-const SNAPSHOT_PRUNE = ["./.qm-hydrated", ...HOME_SNAPSHOT_PRUNE];
+const SNAPSHOT_PRUNE = ["./.cos-hydrated", ...HOME_SNAPSHOT_PRUNE];
 
 export interface StoredModalSandbox extends SnapshotBookkeeping {
   sandboxId: string;
@@ -108,7 +108,7 @@ export interface ModalSandboxOptions extends BlobStagingOptions {
 
 export function createModalSandbox(opts: ModalSandboxOptions): Sandbox {
   const client = opts.client;
-  const deploymentPrefix = opts.namePrefix ?? "qm";
+  const deploymentPrefix = opts.namePrefix ?? "cos";
   const namePrefix = (): Promise<string> => tenantModalNamePrefix(deploymentPrefix);
   const defaultTimeoutSec = opts.defaultTimeoutSec ?? 600;
   const snapshotIntervalMs = opts.nativeSnapshotIntervalMs ?? 5 * 60_000;
@@ -122,9 +122,9 @@ export function createModalSandbox(opts: ModalSandboxOptions): Sandbox {
   const rotationHoldUntil = new Map<string, number>();
   const orphanFirstSeenMs = new Map<string, number>();
   const tags = (kind: "scope" | "scratch"): Record<string, string> => ({
-    "qm-org": configOrgId(),
-    "qm-prefix": deploymentPrefix,
-    "qm-kind": kind,
+    "cos-org": configOrgId(),
+    "cos-prefix": deploymentPrefix,
+    "cos-kind": kind,
   });
   const workspaceDir = `${HOME_DIR}/${WORKSPACE_BASENAME}`;
   const store = opts.store;
