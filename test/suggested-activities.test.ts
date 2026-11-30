@@ -105,7 +105,7 @@ test("normal personal cron produces durable suggestions without a notification d
   assert.deepEqual(await restarted.get(tenant, "alice", []), { activities, pending: false });
 });
 
-test("someone who has not sent QM a message gets the seeds and no generation job until they do", async () => {
+test("someone who has not sent COS a message gets the seeds and no generation job until they do", async () => {
   const f = fixture(false);
   const person = `newcomer-${Date.now()}`;
   const dm = await f.sessions.getOrCreateByThread(`web:${person}:first`, "dm", scopeId("personal", person));
