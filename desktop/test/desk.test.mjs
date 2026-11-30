@@ -6,7 +6,7 @@ import { mock, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 
 test("cancellation kills native work and discards queued actions for that run", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "qm-desk-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "cos-desk-"));
   const binary = path.join(directory, "helper.mjs");
   const started = path.join(directory, "started");
   const acted = path.join(directory, "acted");
@@ -25,8 +25,8 @@ createInterface({input:process.stdin}).on("line", line => {
 `,
   );
   await chmod(binary, 0o700);
-  process.env.QM_DESK_BIN = binary;
-  process.env.QM_DESK_CURSOR = "0";
+  process.env.COS_DESK_BIN = binary;
+  process.env.COS_DESK_CURSOR = "0";
   mock.module("electron", { namedExports: { app: { isPackaged: false } } });
   mock.module("../cursor.mjs", { namedExports: { flyTo: async () => {} } });
   const { desk } = await import("../desk.mjs");
@@ -55,7 +55,7 @@ createInterface({input:process.stdin}).on("line", line => {
   } finally {
     desk.stop();
     await rm(directory, { recursive: true, force: true });
-    delete process.env.QM_DESK_BIN;
-    delete process.env.QM_DESK_CURSOR;
+    delete process.env.COS_DESK_BIN;
+    delete process.env.COS_DESK_CURSOR;
   }
 });
