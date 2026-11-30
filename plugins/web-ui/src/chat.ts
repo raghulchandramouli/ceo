@@ -1490,12 +1490,12 @@ export function createChatSurface(
     return html`
       <article class="message-row assistant-row welcome-greeting">
         <div class="assistant-body">
-          <qm-onboarding-welcome
+          <cos-onboarding-welcome
             .me=${appState.me}
             .animateWelcome=${animate}
             .onIdea=${(prompt: string) => chatState.agent && ctx.composer.fillSuggestedPrompt(prompt, chatState.agent)}
             .base=${withBase("")}
-          ></qm-onboarding-welcome>
+          ></cos-onboarding-welcome>
         </div>
       </article>
     `;
@@ -2443,7 +2443,7 @@ export function createChatSurface(
   }
 
   function connectorWidget(link: ConnectorLink): TemplateResult {
-    if (link.provider === "slack-bot") return html`<qm-slack-setup></qm-slack-setup>`;
+    if (link.provider === "slack-bot") return html`<cos-slack-setup></cos-slack-setup>`;
     return connectorCard(link, connectedConnectors.has(link.provider), withReturnTo);
   }
 
@@ -2495,7 +2495,7 @@ export function createChatSurface(
       if (part.type !== "text") {
         if (returnKey !== null)
           parts.push(
-            html`<qm-onboarding-welcome
+            html`<cos-onboarding-welcome
               class="inline-setup"
               .me=${appState.me}
               .base=${withBase("")}
@@ -2505,7 +2505,7 @@ export function createChatSurface(
               .returnKey=${`${returnKey}:${partIndex}`}
               .setupOnly=${true}
               .animateWelcome=${false}
-            ></qm-onboarding-welcome>`,
+            ></cos-onboarding-welcome>`,
           );
         continue;
       }
@@ -2862,7 +2862,7 @@ export function createChatSurface(
   }
 
   const swarmUi = createSwarmStrip(() => drawActiveChat());
-  const SUBAGENT_ACK_KEY = "qm.subagentAck";
+  const SUBAGENT_ACK_KEY = "cos.subagentAck";
   const SUBAGENT_POLL_MS = 4000;
   const subagentUi = {
     expanded: false,
@@ -3926,7 +3926,7 @@ export function createChatSurface(
   }
 
   function scrollTranscript(force = false): void {
-    if (preserveConnectionScroll || ctx.container()?.querySelector(".empty-chat qm-onboarding-welcome")) {
+    if (preserveConnectionScroll || ctx.container()?.querySelector(".empty-chat cos-onboarding-welcome")) {
       transcriptViewport.sync(null);
       return;
     }
