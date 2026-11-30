@@ -19,7 +19,7 @@ import { sleep } from "./util.ts";
 
 const xdgConfigHome = (): string => process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config");
 
-const cliStateDir = (): string => join(xdgConfigHome(), "qm");
+const cliStateDir = (): string => join(xdgConfigHome(), "cos");
 
 function ensureDir(dir: string): string {
   mkdirSync(dir, { recursive: true });
@@ -76,7 +76,7 @@ export async function withDeploymentLock<T>(lock: string, fn: () => Promise<T>):
         if (!["EEXIST", "ENOTEMPTY"].includes((error as NodeJS.ErrnoException).code ?? "")) throw error;
       }
       if (Date.now() >= deadline)
-        throw new CliError(`Another qm operation holds ${lock}; wait for it to finish and retry`);
+        throw new CliError(`Another cos operation holds ${lock}; wait for it to finish and retry`);
       await sleep(50);
     }
     return await fn();
