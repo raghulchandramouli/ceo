@@ -73,7 +73,7 @@ export class ManagedAgentsCommandLostError extends Error {
 export class ManagedAgentsHitlRejectedError extends Error {
   constructor(sessionId: string) {
     super(
-      `do-managed-agents rejected a command in session ${sessionId} at its own approval gate; set the session permissions to allow bash so qm's approval gates stay authoritative`,
+      `do-managed-agents rejected a command in session ${sessionId} at its own approval gate; set the session permissions to allow bash so cos's approval gates stay authoritative`,
     );
     this.name = "ManagedAgentsHitlRejectedError";
   }
