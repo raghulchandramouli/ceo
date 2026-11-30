@@ -271,7 +271,7 @@ function secretsBackendEnvStrict(value: string | undefined, prefix: string): Con
   if (backend === "aws") {
     if (!prefix)
       throw new Error(
-        "SECRETS_BACKEND=aws requires a non-empty SECRETS_PREFIX (e.g. qm-prod-) so lookups can't collide across stacks sharing an account.",
+        "SECRETS_BACKEND=aws requires a non-empty SECRETS_PREFIX (e.g. cos-prod-) so lookups can't collide across stacks sharing an account.",
       );
     return backend;
   }
@@ -324,7 +324,7 @@ export function modelGatewayFromEnv(env: NodeJS.ProcessEnv): ModelGatewayTranspo
     throw new Error("MODEL_GATEWAY_API_KEY_HEADER must be a valid HTTP header name");
   }
   if (Object.hasOwn(MODEL_REQUEST_CONTEXT_HEADERS, apiKeyHeader.toLowerCase())) {
-    throw new Error("MODEL_GATEWAY_API_KEY_HEADER cannot be a QM request context header");
+    throw new Error("MODEL_GATEWAY_API_KEY_HEADER cannot be a COS request context header");
   }
   const models: Record<string, string> = {};
   for (const mapping of env.MODEL_GATEWAY_MODELS?.trim() ? env.MODEL_GATEWAY_MODELS.split(",") : []) {
