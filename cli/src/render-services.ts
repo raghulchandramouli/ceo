@@ -1,4 +1,4 @@
-import { securityScreenEnv, type QmConfig, type RenderConfig } from "./config.ts";
+import { securityScreenEnv, type CosConfig, type RenderConfig } from "./config.ts";
 import { CliError } from "./log.ts";
 import { sandboxBaseRef } from "./manifest.ts";
 import { discoverPlugins, type ResolvedPlugin } from "./plugins.ts";
@@ -26,7 +26,7 @@ const SLACK_SIGN_IN = {
 };
 
 export function renderWorkloads(
-  config: QmConfig,
+  config: CosConfig,
   configDir: string,
 ): Array<RenderBuild & { name: string; plugin?: ResolvedPlugin }> {
   const discovered = discoverPlugins(configDir, config);
@@ -48,7 +48,7 @@ export function renderWorkloads(
 }
 
 interface RenderBuild {
-  source: NonNullable<QmConfig["render"]>["source"];
+  source: NonNullable<CosConfig["render"]>["source"];
   dockerfile: string;
 }
 
@@ -78,17 +78,17 @@ export function renderManagedCoreEnv(render: RenderConfig, baseImage?: string): 
 
 export function renderStorageEnv(storage?: { endpoint: string; secretKey: string }): Record<string, string> {
   return {
-    S3_BUCKET: "qm-storage",
+    S3_BUCKET: "cos-storage",
     S3_REGION: "us-east-1",
     AWS_ENDPOINT_URL_S3: storage?.endpoint ?? "",
-    AWS_ACCESS_KEY_ID: "qm-storage",
+    AWS_ACCESS_KEY_ID: "cos-storage",
     AWS_SECRET_ACCESS_KEY: storage?.secretKey ?? "",
     AWS_SESSION_TOKEN: "",
   };
 }
 
 export function renderServiceEnv(
-  config: QmConfig,
+  config: CosConfig,
   service: string,
   values: ReadonlyMap<string, string>,
   connections: {
