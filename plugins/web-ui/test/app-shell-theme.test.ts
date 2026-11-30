@@ -25,7 +25,7 @@ test("the app bar accepts the chat palette only from its portal iframe, even whi
       new win.MessageEvent("message", {
         origin,
         source: source as Window,
-        data: { type: "qm:theme", dark, colors: palette },
+        data: { type: "cos:theme", dark, colors: palette },
       }),
     );
   assert.match(chat.src, /app-edit\?slug=demo&embed=1&themeOnly=1$/);
@@ -90,7 +90,7 @@ test("embedded chat publishes active colors and tracks theme changes from other 
     new frame.MessageEvent("message", {
       source: dom.window as unknown as Window,
       origin: "https://demo.apps.example.com",
-      data: { type: "qm:theme-request" },
+      data: { type: "cos:theme-request" },
     }),
   );
   assert.equal(messages.length, 1);
