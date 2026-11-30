@@ -40,12 +40,12 @@ test("a new person sees their company's seeded activities, only apps they connec
     const rows = () =>
       [
         ...document.querySelectorAll(
-          "qm-onboarding-welcome .suggested-activity-row:not(.is-leaving) .suggested-activity",
+          "cos-onboarding-welcome .suggested-activity-row:not(.is-leaving) .suggested-activity",
         ),
       ].map((row) => row.textContent!.replace(/\s+/g, " ").trim());
     for (let i = 0; i < 100 && !rows()[0]?.includes("Gmail"); i++)
       await new Promise((resolve) => setTimeout(resolve, 10));
-    assert.match(h.mainText(), /Hi Maya!\s*Welcome to QM/);
+    assert.match(h.mainText(), /Hi Maya!\s*Welcome to COS/);
     assert.deepEqual(
       rows().map((row) => row.replace(/^\S+ /, "")),
       [
@@ -53,7 +53,7 @@ test("a new person sees their company's seeded activities, only apps they connec
         "Build a tracker for the harbor pilots we are courting from your goals",
       ],
     );
-    document.querySelector<HTMLButtonElement>("qm-onboarding-welcome .suggested-activity")!.click();
+    document.querySelector<HTMLButtonElement>("cos-onboarding-welcome .suggested-activity")!.click();
     await new Promise((resolve) => setTimeout(resolve, 30));
     assert.equal(
       document.querySelector<HTMLTextAreaElement>(".composer-input")!.value,
@@ -68,17 +68,17 @@ test("a new person sees their company's seeded activities, only apps they connec
       )!;
     link("What is this?").click();
     await new Promise((resolve) => setTimeout(resolve, 30));
-    const about = document.querySelector("qm-welcome-about")!.textContent!.replace(/\s+/g, " ");
-    for (const shown of ["What is this?", "@qm make me a CRM", "A virtual employee in Slack", "Agent swarms"])
+    const about = document.querySelector("cos-welcome-about")!.textContent!.replace(/\s+/g, " ");
+    for (const shown of ["What is this?", "@cos make me a CRM", "A virtual employee in Slack", "Agent swarms"])
       assert.ok(about.includes(shown), shown);
-    const scenes = () => document.querySelector("qm-welcome-about .W-figs")!.textContent!.replace(/\s+/g, " ");
+    const scenes = () => document.querySelector("cos-welcome-about .W-figs")!.textContent!.replace(/\s+/g, " ");
     for (const shown of ["Maya", "Omar", "Harbor Line /", "claims.harborline.apps"])
       assert.ok(scenes().includes(shown), shown);
     assert.doesNotMatch(scenes(), /Tidewater|tidewater|\bDev\b/);
     assert.equal(rows().length, 0);
     link("Back to welcome").click();
     await new Promise((resolve) => setTimeout(resolve, 30));
-    assert.equal(document.querySelector("qm-welcome-about"), null);
+    assert.equal(document.querySelector("cos-welcome-about"), null);
     assert.equal(rows().length, 2);
   } finally {
     await h.close();
@@ -132,7 +132,7 @@ test("/onboard shows the welcome to a person who already has conversations, with
     assert.ok(h.sessionsState.list.length > 0);
     for (let i = 0; i < 100 && !h.mainText().includes("from Slack"); i++)
       await new Promise((resolve) => setTimeout(resolve, 10));
-    assert.match(h.mainText(), /Welcome to QM!\s*What is this\?\s*Where to start/);
+    assert.match(h.mainText(), /Welcome to COS!\s*What is this\?\s*Where to start/);
     assert.match(h.mainText(), /Summarize the channels I missed\s*from Slack/);
     assert.equal(location.pathname, "/");
   } finally {
