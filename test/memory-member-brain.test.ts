@@ -35,7 +35,7 @@ function ownedBy(url: string, owner: string): MemoryRegistry {
     {
       preset: "gbrain-v1",
       url: "https://brain.alice.example/mcp",
-      clientId: "qm-member",
+      clientId: "cos-member",
       clientSecret: "member-secret",
       label: "Alice's brain",
       timeoutMs: 300,
@@ -76,7 +76,7 @@ function causes(error: unknown): string {
 function brainServer(t: { after(fn: () => Promise<void>): void }, call: () => unknown) {
   return startMcpTestServer(t, {
     tools: [{ name: "memory_recall", inputSchema: { type: "object" } }],
-    clients: { "qm-member": "member-secret" },
+    clients: { "cos-member": "member-secret" },
     call: call as never,
   });
 }
@@ -98,7 +98,7 @@ test("a member's brain is called only through the guarded fetch, which refuses p
   assert.equal(brain.requests.at(-1)?.actor, "U1");
 });
 
-test("a stalled member brain ends at its deadline, and QM cancels the request it left open", async (t) => {
+test("a stalled member brain ends at its deadline, and COS cancels the request it left open", async (t) => {
   const brain = await brainServer(t, () => new Promise(() => {}));
   const requests: Array<{ rpc?: string; signal?: AbortSignal | null }> = [];
   const watched: AddressFetch = (input, init) => {
@@ -136,7 +136,7 @@ test("a brain that never answers its session end can't hold a call past its dead
     };
     const client = createMcpClient({
       url: brain.url,
-      auth: { mode: "client-credentials", clientId: "qm-member", clientSecret: "member-secret" },
+      auth: { mode: "client-credentials", clientId: "cos-member", clientSecret: "member-secret" },
       fetch: wedged,
     });
     const outcome = await Promise.race([
@@ -194,7 +194,7 @@ test("a session end the brain trickles is cut off by the call timeout, not kept 
   assert.equal(ends[0]?.closed, true);
 });
 
-test("an https brain can't move QM's token request, and the client secret in it, onto http", async () => {
+test("an https brain can't move COS's token request, and the client secret in it, onto http", async () => {
   const origin = "https://brain.alice.example";
   const seen: string[] = [];
   const tls: AddressFetch = async (input) => {
