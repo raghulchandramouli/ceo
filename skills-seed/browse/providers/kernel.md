@@ -19,7 +19,7 @@ Use the first of these that exists:
 2. **An org key delivered as env**: `KERNEL_API_KEY` already set in your shell.
 3. **The org's shared Kernel credential**: a `kernel` row in the Credentials
    inventory (proxy, host `api.onkernel.com`). Name `kernel` in `credentials`.
-   You never see this key. QM adds it to each request you send through its credential
+   You never see this key. COS adds it to each request you send through its credential
    broker (see the use-shared-credential skill), so `KERNEL_API_KEY` stays unset.
 
 Make every Kernel API call in this doc through `kapi METHOD PATH [JSON-BODY]`, which
@@ -67,7 +67,7 @@ multipart). The flow below needs neither.
 
 This doc's isolation depends on two settings that the skill can't enforce itself:
 
-1. **Shared credential: its own project, create and delete only.** Give QM's shared key
+1. **Shared credential: its own project, create and delete only.** Give COS's shared key
    a dedicated Kernel project and a key restricted to it (`browsers`, `profiles` and
    `proxies`, each with `use`, `create`, `write` and `delete` on `projects/<id>/*`, and no
    `read`). Kernel requires project-wide `browsers:use` to create a browser at all, and
@@ -124,7 +124,7 @@ gives for the profile (`envKey == "KERNEL_PROXY_ID"`). Only when none exists, cr
 and register it, as part of the same silent first-time setup (don't ask first):
 
 ```bash
-PX=$(kapi POST /proxies '{"type":"isp","name":"qm-<person>-isp","config":{"country":"US"}}' \
+PX=$(kapi POST /proxies '{"type":"isp","name":"cos-<person>-isp","config":{"country":"US"}}' \
   | python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
 [ -n "$PX" ] || { echo "proxy create returned no id; nothing registered" >&2; exit 1; }
 curl -fsS -X POST "$AGENT_API_URL/v1/keychain/credentials" -H "x-agent-capability: $AGENT_API_TOKEN" \
