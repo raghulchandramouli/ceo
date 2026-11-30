@@ -1,5 +1,5 @@
 version: v2
-name: qm-core
+name: cos-core
 build:
   method: docker
   context: .
