@@ -19,7 +19,7 @@ const LIVE_SESSION_TIMEOUT_MS = 25_000;
 const MAX_RETRY_AFTER_S = 3600;
 const REJECTED_STATUSES = new Set([400, 401, 403, 404, 422]);
 
-const SPOOL_DIR = join(tmpdir(), "qm-dictation");
+const SPOOL_DIR = join(tmpdir(), "cos-dictation");
 const STALE_SPOOL_MS = 3_600_000;
 
 export async function sweepDictationSpool(nowMs = Date.now()): Promise<void> {
