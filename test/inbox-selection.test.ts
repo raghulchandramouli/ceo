@@ -117,7 +117,7 @@ test("selection reuses original items, counts items, omits heavy fields, and enf
     owner: "alice",
     createdBy: "alice",
     ownerScopeId: personalScope("alice"),
-    name: "QM error repairs",
+    name: "COS error repairs",
     icon: "bug",
     sources: ["gmail"],
     playbook: "Repair",
