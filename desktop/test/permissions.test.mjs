@@ -47,7 +47,7 @@ mock.module("electron", {
         moved++;
         return true;
       },
-      getName: () => "QM-cu",
+      getName: () => "COS-cu",
       getFileIcon: async () => ({ toDataURL: () => "data:image/png;base64,AA==" }),
     },
     BrowserWindow: Window,
@@ -91,16 +91,19 @@ test("permission setup validates sender, checks grants before continuing, and ca
   await new Promise((resolve) => setImmediate(resolve));
   const window = windows.at(-1);
   const event = { sender: window.webContents, senderFrame: window.webContents.mainFrame };
-  const call = (name, ...args) => handlers.get(`qm:permissions-${name}`)(event, ...args);
-  await assert.rejects(handlers.get("qm:permissions-status")({ sender: {} }), /Untrusted/);
+  const call = (name, ...args) => handlers.get(`cos:permissions-${name}`)(event, ...args);
+  await assert.rejects(handlers.get("cos:permissions-status")({ sender: {} }), /Untrusted/);
   await assert.rejects(
-    handlers.get("qm:permissions-settings")({ ...event, senderFrame: { url: event.senderFrame.url } }, "accessibility"),
+    handlers.get("cos:permissions-settings")(
+      { ...event, senderFrame: { url: event.senderFrame.url } },
+      "accessibility",
+    ),
     /Untrusted/,
   );
   await assert.rejects(call("settings", "__proto__"), /Unknown/);
   await call("settings", "accessibility");
   assert.match(opened[0], /Privacy_Accessibility$/);
-  assert.equal((await call("status")).name, "QM-cu");
+  assert.equal((await call("status")).name, "COS-cu");
   assert.equal(await call("close", true), false);
   failure = true;
   await assert.rejects(call("status"), /Native helper unavailable/);
@@ -125,24 +128,24 @@ test("a packaged app outside Applications is flagged and can be moved there", as
   const platform = process.platform;
   Object.defineProperty(process, "platform", { value: "darwin" });
   const execPath = process.execPath;
-  process.env.QM_DESK_BIN = "desk";
-  process.execPath = "/Users/a/Downloads/QM.app/Contents/MacOS/QM";
+  process.env.COS_DESK_BIN = "desk";
+  process.execPath = "/Users/a/Downloads/COS.app/Contents/MacOS/COS";
   t.after(() => {
     process.execPath = execPath;
     Object.defineProperty(process, "platform", { value: platform });
-    delete process.env.QM_DESK_BIN;
+    delete process.env.COS_DESK_BIN;
   });
   app.isPackaged = true;
   try {
-    assert.equal(misplaced("/private/var/folders/x/AppTranslocation/1/d/QM.app"), true);
-    assert.equal(misplaced("/Applications/QM.app"), false);
-    assert.equal(misplaced("/Users/a/src/qm/desktop/dist/QM.app"), false);
+    assert.equal(misplaced("/private/var/folders/x/AppTranslocation/1/d/COS.app"), true);
+    assert.equal(misplaced("/Applications/COS.app"), false);
+    assert.equal(misplaced("/Users/a/src/cos/desktop/dist/COS.app"), false);
     const pending = showComputerPermissions();
     await new Promise((resolve) => setImmediate(resolve));
     const window = windows.at(-1);
     const event = { sender: window.webContents, senderFrame: window.webContents.mainFrame };
-    assert.equal((await handlers.get("qm:permissions-status")(event)).misplaced, true);
-    assert.equal(await handlers.get("qm:permissions-move")(event), true);
+    assert.equal((await handlers.get("cos:permissions-status")(event)).misplaced, true);
+    assert.equal(await handlers.get("cos:permissions-move")(event), true);
     assert.equal(moved, 1);
     window.close();
     await pending;
