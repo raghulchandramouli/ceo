@@ -16,7 +16,7 @@ test("Slack conversations can jump back to the bottom without replacing the repl
     await h.boot();
     await new Promise((resolve) => requestAnimationFrame(resolve));
     const scroller = document.querySelector<HTMLElement>(".chat-scroll")!;
-    const reply = document.querySelector("qm-slack-reply");
+    const reply = document.querySelector("cos-slack-reply");
     const button = document.querySelector<HTMLButtonElement>('button[aria-label="Scroll to bottom"]');
     assert.ok(button);
     assert.ok(reply);
@@ -34,7 +34,7 @@ test("Slack conversations can jump back to the bottom without replacing the repl
     assert.equal(scroller.scrollTop, 2000);
     scroller.dispatchEvent(new Event("scroll"));
     assert.equal(scroller.hasAttribute("data-away-from-bottom"), false);
-    assert.equal(document.querySelector("qm-slack-reply"), reply);
+    assert.equal(document.querySelector("cos-slack-reply"), reply);
   } finally {
     await h.close();
   }
