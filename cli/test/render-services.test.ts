@@ -17,19 +17,19 @@ interface ScaffoldConfig {
 }
 
 function deployment(t: TestContext, change?: (raw: ScaffoldConfig) => void) {
-  const dir = mkdtempSync(join(tmpdir(), "qm-render-services-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-render-services-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const raw = parseConfigJson(
-    renderScaffold.renderConfig("acme", "anthropic", "resend", { repo: "https://github.com/acme/qm", branch: "main" }),
+    renderScaffold.renderConfig("acme", "anthropic", "resend", { repo: "https://github.com/acme/cos", branch: "main" }),
   ) as ScaffoldConfig;
   change?.(raw);
-  const path = join(dir, "qm.config.jsonc");
+  const path = join(dir, "cos.config.jsonc");
   writeFileSync(path, JSON.stringify(raw));
   return { dir, path, raw, config: loadConfigAt(path).config };
 }
 
 const connections = {
-  databaseUrl: "postgres://qm:password@postgres/qm",
+  databaseUrl: "postgres://cos:password@postgres/cos",
   coreUrl: "http://core-assigned:8080",
   projectId: "prj-acme",
   environmentId: "evm-production",
@@ -46,22 +46,22 @@ test("Render rejects services that require TCP ingress", (t) => {
 });
 
 test("Render Git source accepts GitHub repositories and branch names without credentials", () => {
-  assert.deepEqual(renderSource({ repo: "https://github.com/acme/qm.git/", branch: "feature/render" }, "config"), {
-    repo: "https://github.com/acme/qm",
+  assert.deepEqual(renderSource({ repo: "https://github.com/acme/cos.git/", branch: "feature/render" }, "config"), {
+    repo: "https://github.com/acme/cos",
     branch: "feature/render",
   });
   for (const source of [
     {},
-    { repo: "https://github.com/acme/qm" },
-    { repo: "https://github.com/acme/qm", branch: "main", commit: "a" },
+    { repo: "https://github.com/acme/cos" },
+    { repo: "https://github.com/acme/cos", branch: "main", commit: "a" },
     ...[
-      "http://github.com/acme/qm",
-      "git@github.com:acme/qm.git",
-      "https://token@github.com/acme/qm",
-      "https://github.com/acme/qm?token=secret",
+      "http://github.com/acme/cos",
+      "git@github.com:acme/cos.git",
+      "https://token@github.com/acme/cos",
+      "https://github.com/acme/cos?token=secret",
       "https://github.com/acme/..",
-      "https://github.com/acme/qm/tree/main",
-      "https://other.test/acme/qm",
+      "https://github.com/acme/cos/tree/main",
+      "https://other.test/acme/cos",
     ].map((repo) => ({ repo, branch: "main" })),
     ...[
       "",
@@ -78,7 +78,7 @@ test("Render Git source accepts GitHub repositories and branch names without cre
       "main\\next",
       "main/",
       "main.",
-    ].map((branch) => ({ repo: "https://github.com/acme/qm", branch })),
+    ].map((branch) => ({ repo: "https://github.com/acme/cos", branch })),
   ])
     assert.throws(() => renderSource(source, "config"), /render.source/);
 });
@@ -101,7 +101,7 @@ test("Render uses Git builds for all services and rejects image overrides", (t) 
 });
 
 test("Render core starts sandboxes from the configured base image and refuses the unpublished placeholder", (t) => {
-  const image = `ghcr.io/yc-software/qm/sandbox-base:${"c".repeat(40)}@sha256:${"d".repeat(64)}`;
+  const image = `ghcr.io/yc-software/cos/sandbox-base:${"c".repeat(40)}@sha256:${"d".repeat(64)}`;
   const { config } = deployment(t, (raw) => Object.assign(raw, { sandbox: { backend: "render", baseImage: image } }));
   assert.equal(renderServiceEnv(config, "core", new Map(), connections).RENDER_SANDBOX_IMAGE, image);
   assert.ok(!renderConfigErrors(config, []).some((error) => /sandbox.baseImage/.test(error.message)));
@@ -173,24 +173,24 @@ test("Render core receives scoped storage credentials and assigned URLs", (t) =>
     ["MINIO_ROOT_USER", "root-user"],
     ["MINIO_ROOT_PASSWORD", "root-secret"],
     ["AWS_SESSION_TOKEN", "old-token"],
-    ["CORE_SIGNING_SECRET", "qm-signing-key"],
+    ["CORE_SIGNING_SECRET", "cos-signing-key"],
   ]);
   const wired = {
     ...connections,
     storage: { endpoint: "https://minio-assigned.onrender.com", secretKey: "scoped-secret" },
   };
   const core = renderServiceEnv(config, "core", values, wired);
-  assert.equal(core.AWS_ACCESS_KEY_ID, "qm-storage");
+  assert.equal(core.AWS_ACCESS_KEY_ID, "cos-storage");
   assert.equal(core.AWS_SECRET_ACCESS_KEY, "scoped-secret");
   assert.equal(core.AWS_ENDPOINT_URL_S3, "https://minio-assigned.onrender.com");
   assert.equal(core.AWS_SESSION_TOKEN, "");
-  assert.equal(core.S3_BUCKET, "qm-storage");
+  assert.equal(core.S3_BUCKET, "cos-storage");
   assert.equal(core.RENDER_PROJECT_ID, connections.projectId);
   assert.equal(core.RENDER_ENVIRONMENT_ID, connections.environmentId);
   assert.equal(core.PUBLIC_API_URL, config.apiUrl);
   assert.equal(core.PUBLIC_WEB_URL, config.publicUrl);
   assert.equal(core.DATABASE_URL, connections.databaseUrl);
-  assert.equal(core.CORE_SIGNING_SECRET, "qm-signing-key");
+  assert.equal(core.CORE_SIGNING_SECRET, "cos-signing-key");
   assert.equal(core.WORKERS, undefined);
   for (const service of ["core", "reports"]) {
     const env = renderServiceEnv(config, service, values, wired);
