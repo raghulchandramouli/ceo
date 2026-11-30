@@ -9,7 +9,7 @@ let anchor: Element | null = null;
 function ensureEl(): HTMLDivElement {
   if (!tipEl) {
     tipEl = document.createElement("div");
-    tipEl.className = "qm-tooltip";
+    tipEl.className = "cos-tooltip";
     tipEl.setAttribute("role", "tooltip");
     tipEl.setAttribute("popover", "manual");
     document.body.appendChild(tipEl);
@@ -26,7 +26,7 @@ function showTooltip(target: Element, content: TooltipText): void {
   const text = typeof content === "function" ? content(target) : content;
   if (!text || hoverless()) return;
   anchor = target;
-  target.setAttribute("data-qm-tooltip-anchor", "");
+  target.setAttribute("data-cos-tooltip-anchor", "");
   const el = ensureEl();
   el.textContent = text;
   el.classList.toggle("beside", !!target.closest('[data-tip-placement="right"]'));
@@ -38,7 +38,7 @@ export function hideTooltip(target?: Element): void {
   if (target && anchor && target !== anchor) return;
   tipEl?.hidePopover?.();
   tipEl?.classList.remove("visible");
-  anchor?.removeAttribute("data-qm-tooltip-anchor");
+  anchor?.removeAttribute("data-cos-tooltip-anchor");
   anchor = null;
 }
 
