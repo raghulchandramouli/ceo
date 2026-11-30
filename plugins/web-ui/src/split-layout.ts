@@ -1,4 +1,4 @@
-export const splitTheme = { name: "qm", className: "dockview-theme-qm", gap: 6 };
+export const splitTheme = { name: "cos", className: "dockview-theme-cos", gap: 6 };
 
 export type DropEdge = "left" | "right" | "top" | "bottom" | "center";
 
