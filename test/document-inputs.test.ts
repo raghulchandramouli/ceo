@@ -492,7 +492,10 @@ test("native file inputs normalize text MIME types rejected by the provider", as
 
 test("unknown vision gateways do not assume native PDF support", async () => {
   assert.equal(
-    nativeDocumentFormat({ api: "openai-completions", provider: "qm:gateway", input: ["image"] }, await fixture("pdf")),
+    nativeDocumentFormat(
+      { api: "openai-completions", provider: "cos:gateway", input: ["image"] },
+      await fixture("pdf"),
+    ),
     undefined,
   );
 });
