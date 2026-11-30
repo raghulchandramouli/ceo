@@ -106,7 +106,7 @@ ${opts.annotationsEnabled ? ANNOTATE_CSS : ""}</style>
 <script>
 (() => {
   if (window.top !== window.self) { document.body.className = "bare"; return; }
-  window.__qmAppShell = true;
+  window.__cosAppShell = true;
   const slug = ${JSON.stringify(opts.slug).replace(/</g, "\\u003c")};
   const portal = ${JSON.stringify(opts.portalUrl.replace(/\/$/, "")).replace(/</g, "\\u003c")};
   const app = document.getElementById("app");
@@ -117,27 +117,27 @@ ${opts.annotationsEnabled ? ANNOTATE_CSS : ""}</style>
   const verEl = document.getElementById("ver");
   const hide = document.getElementById("hide");
   const drag = document.getElementById("drag");
-  const openKey = "qmChat:" + slug;
+  const openKey = "cosChat:" + slug;
 ${SHARE_JS}
   const portalOrigin = new URL(portal).origin;
   const themeColors = ["--background", "--foreground", "--secondary", "--muted-foreground", "--border", "--brand-accent"];
   window.addEventListener("message", (event) => {
     if (event.origin !== portalOrigin) return;
     if (event.source !== chat.contentWindow && event.source !== share.contentWindow) return;
-    if (event.data?.type === "qm:app-check") return void poll();
+    if (event.data?.type === "cos:app-check") return void poll();
     if (event.source === share.contentWindow) {
-      if (event.data?.type === "qm:app-share-closed") closeShare();
-      if (event.data?.type === "qm:app-share-ready") share.focus();
+      if (event.data?.type === "cos:app-share-closed") closeShare();
+      if (event.data?.type === "cos:app-share-ready") share.focus();
       return;
     }
     const theme = event.data;
-    if (theme?.type !== "qm:theme" || typeof theme.dark !== "boolean" || !theme.colors) return;
+    if (theme?.type !== "cos:theme" || typeof theme.dark !== "boolean" || !theme.colors) return;
     if (!themeColors.every((key) => typeof theme.colors[key] === "string" && CSS.supports("color", theme.colors[key]))) return;
     for (const key of themeColors) document.documentElement.style.setProperty(key, theme.colors[key]);
     document.documentElement.style.colorScheme = theme.dark ? "dark" : "light";
   });
   chat.addEventListener("load", () => {
-    chat.contentWindow.postMessage({ type: "qm:theme-request" }, portalOrigin);
+    chat.contentWindow.postMessage({ type: "cos:theme-request" }, portalOrigin);
   });
   const chatUrl = portal + "/app-edit?slug=" + encodeURIComponent(slug) + "&embed=1";
   chat.src = chatUrl + "&themeOnly=1";
@@ -151,7 +151,7 @@ ${SHARE_JS}
     panel.classList.toggle("open", on);
     toggle.dataset.on = on ? "1" : "0";
     toggle.setAttribute("aria-expanded", String(on));
-    window.dispatchEvent(new CustomEvent("qm:chat-open", { detail: on }));
+    window.dispatchEvent(new CustomEvent("cos:chat-open", { detail: on }));
     try { localStorage.setItem(openKey, on ? "1" : "0"); } catch {}
   };
   toggle.addEventListener("click", () => setOpen(!panel.classList.contains("open")));
@@ -184,7 +184,7 @@ ${SHARE_JS}
     try { framed = app.contentWindow.location.href !== "about:blank"; } catch {}
     if (!framed) {
       const target = new URL(location.href);
-      target.searchParams.set("__qm_no_shell", "1");
+      target.searchParams.set("__cos_no_shell", "1");
       location.assign(target.href);
       return;
     }
@@ -193,7 +193,7 @@ ${SHARE_JS}
     sync();
     chat.style.width = chat.offsetWidth + "px";
     document.body.classList.add("leaving");
-    window.dispatchEvent(new Event("qm:shell-bare"));
+    window.dispatchEvent(new Event("cos:shell-bare"));
     const done = () => { document.body.classList.add("bare"); chat.src = "about:blank"; };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) done();
     else setTimeout(done, 260);
@@ -210,7 +210,7 @@ ${SHARE_JS}
       if (loc.href === "about:blank" || loc.href === lastHref) return;
       lastHref = loc.href;
       const shown = new URL(loc.pathname + loc.search + loc.hash, location.origin);
-      if (bare) shown.searchParams.set("__qm_no_shell", "1");
+      if (bare) shown.searchParams.set("__cos_no_shell", "1");
       history.replaceState(null, "", shown.pathname + shown.search + shown.hash);
     } catch {}
   };
