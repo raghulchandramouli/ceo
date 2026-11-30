@@ -1,7 +1,7 @@
-# Running qm on Porter
+# Running cos on Porter
 
 [Porter](https://porter.run) provisions and manages a Kubernetes cluster inside your own
-AWS, GCP, or Azure account. qm can use it two ways, independently:
+AWS, GCP, or Azure account. cos can use it two ways, independently:
 
 - `SANDBOX_BACKEND=porter` — every agent computer is a Porter sandbox with a persistent
   home volume.
@@ -16,13 +16,13 @@ DEPLOY_PROVIDER=porter
 PORTER_DEPLOY_API_TOKEN=<ADMIN-role api token from Settings -> API tokens>
 PORTER_DEPLOY_PROJECT_ID=<project id>
 PORTER_DEPLOY_CLUSTER_ID=<cluster id>
-PORTER_SANDBOX_IMAGE=ghcr.io/porter-dev/qm-sandbox:latest
-PORTER_DEPLOY_RUNNER_IMAGE=ghcr.io/porter-dev/qm-app-runner:latest
+PORTER_SANDBOX_IMAGE=ghcr.io/porter-dev/cos-sandbox:latest
+PORTER_DEPLOY_RUNNER_IMAGE=ghcr.io/porter-dev/cos-app-runner:latest
 # PORTER_DEPLOY_URL=            # only when the API host is not https://dashboard.porter.run
 # PORTER_DEPLOY_APPS_DOMAIN=    # optional; puts apps on sandbox ingress (see below)
 # PORTER_DEPLOY_VISIBILITY=internal  # default: no ingress host, core reaches apps in-cluster;
                                      # private/public put apps on sandbox ingress, and public
-                                     # serves them to ANYONE with the URL, bypassing qm's gate
+                                     # serves them to ANYONE with the URL, bypassing cos's gate
 ```
 
 ## Onboarding checklist
@@ -67,7 +67,7 @@ any other way.
 4. **Provision Postgres and set `DATABASE_URL` before first boot.** Sign-in is not
    optional here: the auth broker's single-use claim endpoint needs core's durable
    store, so an instance without a database accepts no sign-ins at all. The Porter
-   path has no `qm`-CLI database provisioning — create a datastore in the dashboard
+   path has no `cos`-CLI database provisioning — create a datastore in the dashboard
    (Datastores tab) or run in-cluster Postgres. A datastore created through the API
    can come back with `connected_cluster_ids` naming your cluster while its security
    group still refuses it — verify with a `psql` from a pod before booting, and
@@ -87,7 +87,7 @@ any other way.
    dropped, and the app boots without its configuration. Verify by signing in as the
    admin and opening Settings.
 
-## Hosting the qm surfaces
+## Hosting the cos surfaces
 
 `porter/apps/` declares two services (core and egress-proxy) as one Porter app per
 file, built from `deploy/*/Dockerfile` — `porter apply` takes exactly one app per
@@ -127,15 +127,15 @@ latest environment with provided name`, because `porter env create` makes a
 Nothing generates the wiring for you — `cli/src/services.ts` has `fly` and `docker`
 targets but no Porter one — so set it by hand on each app:
 
-| Service      | Wiring                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| core         | `ORG_ID`, `CORE_SIGNING_SECRET`, `PORTAL_IDENTITY_SECRET`, `MODEL_PROVIDER`, `SANDBOX_BACKEND`, `CAPABILITY_SECRET`, `CONNECTOR_SECRET_KEY`, `SKILL_SIGNING_SECRET`, `DATABASE_URL` — production refuses to boot without them                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| core         | `PUBLIC_PORT=8000`, and `PUBLIC_WEB_URL` set to core's public hostname; `PORTAL_SESSION_SECRET`; `OIDC_ALLOWED_EMAILS` or `OIDC_ALLOWED_EMAIL_DOMAIN` — production refuses to boot without an allow-list                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| core         | built-in sign-in: the `brokerWiring` set in `cli/src/services.ts` (`AUTH_EMBEDDED=1`, `AUTH_BROKER_UPSTREAM=http://127.0.0.1:8099`, `AUTH_BROKER_PREFIX=/idp`, `AUTH_ISSUER=<public>/idp`, `AUTH_CLIENT_ID=qm-portal`, `AUTH_REDIRECT_URI=<public>/auth/callback` and the matching `OIDC_*` endpoints), `AUTH_CLIENT_SECRET` and the same value as `OIDC_CLIENT_SECRET`, `AUTH_TOKEN_SECRET`, `AUTH_SIGNING_JWK` (a P-256 private JWK), `AUTH_EMAIL_FROM`, and `AUTH_EMAIL_TRANSPORT` with a `RESEND_API_KEY` or SMTP credentials — without a mail transport nobody can sign in. With an external identity provider, set `OIDC_*` for it instead |
-| egress-proxy | `CAPABILITY_SECRET` and `DATABASE_URL`; the proxy writes its audit records to Postgres directly, because core's API port is not reachable from other Porter apps                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Service      | Wiring                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| core         | `ORG_ID`, `CORE_SIGNING_SECRET`, `PORTAL_IDENTITY_SECRET`, `MODEL_PROVIDER`, `SANDBOX_BACKEND`, `CAPABILITY_SECRET`, `CONNECTOR_SECRET_KEY`, `SKILL_SIGNING_SECRET`, `DATABASE_URL` — production refuses to boot without them                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| core         | `PUBLIC_PORT=8000`, and `PUBLIC_WEB_URL` set to core's public hostname; `PORTAL_SESSION_SECRET`; `OIDC_ALLOWED_EMAILS` or `OIDC_ALLOWED_EMAIL_DOMAIN` — production refuses to boot without an allow-list                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| core         | built-in sign-in: the `brokerWiring` set in `cli/src/services.ts` (`AUTH_EMBEDDED=1`, `AUTH_BROKER_UPSTREAM=http://127.0.0.1:8099`, `AUTH_BROKER_PREFIX=/idp`, `AUTH_ISSUER=<public>/idp`, `AUTH_CLIENT_ID=cos-portal`, `AUTH_REDIRECT_URI=<public>/auth/callback` and the matching `OIDC_*` endpoints), `AUTH_CLIENT_SECRET` and the same value as `OIDC_CLIENT_SECRET`, `AUTH_TOKEN_SECRET`, `AUTH_SIGNING_JWK` (a P-256 private JWK), `AUTH_EMAIL_FROM`, and `AUTH_EMAIL_TRANSPORT` with a `RESEND_API_KEY` or SMTP credentials — without a mail transport nobody can sign in. With an external identity provider, set `OIDC_*` for it instead |
+| egress-proxy | `CAPABILITY_SECRET` and `DATABASE_URL`; the proxy writes its audit records to Postgres directly, because core's API port is not reachable from other Porter apps                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 Core also uses `RESEND_API_KEY` and `AUTH_EMAIL_FROM` to email external-user invitations
-from the Users settings page or by chatting with QM.
+from the Users settings page or by chatting with COS.
 
 `src/deployment/secret-schema.ts` is the authoritative list of what each service
 requires; when a boot refusal names a variable this table doesn't, that file is the place
@@ -155,7 +155,7 @@ host name, whatever `sslmode` the URL carries.
 
 `deploy/helm/` carries the same topology as a Helm chart for operators who would rather
 manage the release themselves; it expects the core and egress-proxy images published at
-`ghcr.io/yc-software/qm/<service>` and an ingress you configure. Pin `image.tag` to a
+`ghcr.io/yc-software/cos/<service>` and an ingress you configure. Pin `image.tag` to a
 commit that actually carries the Porter backend — the published tags are commit SHAs, and
 one from before Porter support landed rejects `SANDBOX_BACKEND=porter` at startup. Set
 `publicUrl` and the chart derives core's front-door URLs and the broker wiring
@@ -191,13 +191,13 @@ defaulted from `DEPLOY_APPS_DOMAIN`.
 
 By default published apps get no sandbox ingress host at all. Core reaches each app at the
 cluster-internal address the cluster reports, so `/d/<app>/` and `DEPLOY_APPS_DOMAIN` work,
-no Porter hostname skips qm's gate, and the cluster needs no sandbox ingress. This needs core
+no Porter hostname skips cos's gate, and the cluster needs no sandbox ingress. This needs core
 running in the same cluster as the sandboxes and sandbox-api 0.1.58 or newer. Apps published
 before an upgrade keep their ingress host until they are redeployed. The rest of this section
 applies only when `PORTER_DEPLOY_VISIBILITY` is `private` or `public`, or
 `PORTER_DEPLOY_APPS_DOMAIN` is set (which implies `private`).
 
-With ingress, published apps get their address from the cluster, not from qm. Declare the sandbox load
+With ingress, published apps get their address from the cluster, not from cos. Declare the sandbox load
 balancer with a root domain at cluster creation and **Porter names every published app
 itself**: `<app>.<root domain>`, served on a wildcard Let's Encrypt certificate that Porter
 also obtains. `PORTER_DEPLOY_APPS_DOMAIN` is then only for choosing a different name — leave
@@ -337,7 +337,7 @@ PORTER_DEPLOY_APPS_DOMAIN=apps.example.com   # optional; overrides the assigned 
 Set it only to choose the name yourself; the wildcard record it relies on is the one Porter
 already created. `PORTER_DEPLOY_VISIBILITY=private` serves apps on the private sandbox
 ingress, and `public` opts them into public ingress. Note the
-cluster-assigned hostname is Porter ingress only — qm's sign-on gate, request-access flow,
+cluster-assigned hostname is Porter ingress only — cos's sign-on gate, request-access flow,
 and live editing need `DEPLOY_APPS_DOMAIN` (a domain you control, not a shared platform
 domain like `onporter.run`).
 
