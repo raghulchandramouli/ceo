@@ -17,7 +17,7 @@ interface PickerSection {
   items: PickerItem[];
 }
 
-const RECENT_KEY = "qm.projectIcon.recent";
+const RECENT_KEY = "cos.projectIcon.recent";
 const RECENT_MAX = 16;
 
 let customEmoji: Record<string, string> | null = null;
