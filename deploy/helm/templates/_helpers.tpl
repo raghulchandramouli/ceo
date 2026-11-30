@@ -1,8 +1,8 @@
-{{- define "qm.name" -}}
+{{- define "cos.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
-{{- define "qm.fullname" -}}
+{{- define "cos.fullname" -}}
 {{- if .Values.fullnameOverride -}}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" -}}
 {{- else -}}
@@ -15,12 +15,12 @@
 {{- end -}}
 {{- end -}}
 
-{{- define "qm.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "qm.name" . }}
+{{- define "cos.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "cos.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
-{{- define "qm.hasSecretEnv" -}}
+{{- define "cos.hasSecretEnv" -}}
 {{- $found := "" -}}
 {{- range $k, $v := .Values.secretEnv -}}
 {{- if $v }}{{ $found = "1" }}{{ end -}}
@@ -28,9 +28,9 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- $found -}}
 {{- end -}}
 
-{{- define "qm.labels" -}}
+{{- define "cos.labels" -}}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
-{{ include "qm.selectorLabels" . }}
+{{ include "cos.selectorLabels" . }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
@@ -46,15 +46,15 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 {{- end -}}
 
-{{- define "qm.serviceAccountName" -}}
+{{- define "cos.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create -}}
-{{- default (include "qm.fullname" .) .Values.serviceAccount.name -}}
+{{- default (include "cos.fullname" .) .Values.serviceAccount.name -}}
 {{- else -}}
 {{- default "default" .Values.serviceAccount.name -}}
 {{- end -}}
 {{- end -}}
 
-{{- define "qm.image" -}}
+{{- define "cos.image" -}}
 {{- if .service.imageRef -}}
 {{- .service.imageRef -}}
 {{- else -}}
