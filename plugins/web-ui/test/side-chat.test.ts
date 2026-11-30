@@ -246,7 +246,7 @@ test("select a passage, discuss beside the source, reopen, and expand the same s
     assert.ok(document.querySelector(".side-chat-card"));
     await until(() => Boolean(document.querySelector(".side-chat-marker")));
     assert.equal(document.querySelector(".side-chat-marker")!.getAttribute("aria-expanded"), "false");
-    assert.match(document.querySelector(".side-chat-marker")!.textContent!, /QM · Re:\s*“durable”/);
+    assert.match(document.querySelector(".side-chat-marker")!.textContent!, /COS · Re:\s*“durable”/);
     document.querySelector<HTMLButtonElement>(".side-chat-markers button")!.click();
     await until(() => Boolean(document.querySelector(".side-chat-conversation .custom-chat")));
     document
@@ -255,7 +255,7 @@ test("select a passage, discuss beside the source, reopen, and expand the same s
     assert.equal(document.querySelector(".side-chat-panel"), null);
     assert.equal(document.activeElement, document.querySelector(".side-chat-markers button"));
     assert.equal(document.querySelector(".side-chat-marker")!.getAttribute("aria-expanded"), "false");
-    assert.match(document.querySelector(".side-chat-marker")!.textContent!, /QM · Re:\s*“durable”/);
+    assert.match(document.querySelector(".side-chat-marker")!.textContent!, /COS · Re:\s*“durable”/);
     const { passageRange } = await import("../src/passage-range.ts");
     const anchor = passageRange(paragraph, "durable", fork!.sideChat!.occurrence);
     assert.equal(anchor?.toString(), "durable");
