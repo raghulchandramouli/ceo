@@ -35,7 +35,7 @@ test("selectable models span providers (multi-provider is wired)", () => {
   assert.ok(providers.has("openrouter"), "expected an OpenRouter-hosted open-model option");
 });
 
-test("codex subscription ids stay namespaced inside QM and bare toward the provider", () => {
+test("codex subscription ids stay namespaced inside COS and bare toward the provider", () => {
   assert.equal(codexSubscriptionModelId("gpt-5.6-sol"), "codex/gpt-5.6-sol");
   assert.equal(codexSubscriptionModelId("codex/gpt-5.6-sol"), "codex/gpt-5.6-sol");
   assert.equal(codexProviderModelId("codex/gpt-5.6-sol"), "gpt-5.6-sol");
