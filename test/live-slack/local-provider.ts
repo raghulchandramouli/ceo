@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadConfig } from "../../src/config.ts";
-import { startQm } from "../../src/start.ts";
+import { startCos } from "../../src/start.ts";
 import { setOnboardingStatus } from "../../src/onboarding/onboarding.ts";
 import { personalScope } from "../../src/types.ts";
 import { bootTenant, inBootTenant } from "../../src/tenants/boot.ts";
@@ -16,11 +16,11 @@ async function main(): Promise<void> {
     "a live model credential or model gateway is required",
   );
   assert.ok(process.env.LOCAL_SANDBOX_IMAGE?.startsWith("sha256:"), "use an immutable local sandbox image ID");
-  assert.ok(process.env.QM_CORE_CONTAINER, "the candidate core container name is required");
+  assert.ok(process.env.COS_CORE_CONTAINER, "the candidate core container name is required");
   assert.ok(process.env.EXPECTED_SOURCE_SHA, "the expected source pin is required");
   assert.equal(process.env.GIT_SHA, process.env.EXPECTED_SOURCE_SHA, "candidate image does not match the source pin");
   assert.ok(process.env.DATABASE_URL, "DATABASE_URL must point at a Postgres server");
-  const { built, stop } = await startQm({
+  const { built, stop } = await startCos({
     ...loadConfig(),
     port: 0,
     signingSecret: randomBytes(32).toString("hex"),
@@ -43,7 +43,7 @@ async function main(): Promise<void> {
   );
 }
 
-async function qualify(built: Awaited<ReturnType<typeof startQm>>["built"]): Promise<unknown[]> {
+async function qualify(built: Awaited<ReturnType<typeof startCos>>["built"]): Promise<unknown[]> {
   const actorId = `provider-qualification-${randomUUID()}`;
   const scopeId = personalScope(actorId);
   const name = `local-${randomUUID()}`;
