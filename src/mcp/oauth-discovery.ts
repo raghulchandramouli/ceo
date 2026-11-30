@@ -93,7 +93,7 @@ export async function registerPublicClient(
   const client = await registerClient(metadata.issuer, {
     metadata,
     clientMetadata: {
-      client_name: "QM",
+      client_name: "COS",
       redirect_uris: redirectUris,
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
