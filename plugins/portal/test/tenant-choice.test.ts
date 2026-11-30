@@ -211,7 +211,7 @@ test("on a shared host, an email no workspace admits gets the no-workspace page 
     assert.equal(response.status, 403);
     assert.equal(sessionOf(response), null);
     const html = await response.text();
-    assert.match(html, /<h1 id="t">No QM workspace for this account yet<\/h1>/);
+    assert.match(html, /<h1 id="t">No COS workspace for this account yet<\/h1>/);
     assert.match(html, /Signed in as<\/strong>moved@company\.test/);
     shared = false;
     const single = await callback();
@@ -338,9 +338,9 @@ test("a trusted sign-in on a shared host picks the tenant by the provider's emai
   const nobody = await trustedCallback("stranger@nowhere.test");
   assert.equal(nobody.status, 403);
   const nobodyHtml = await nobody.text();
-  assert.match(nobodyHtml, /<h1 id="t">No QM workspace for this account yet<\/h1>/);
+  assert.match(nobodyHtml, /<h1 id="t">No COS workspace for this account yet<\/h1>/);
   assert.match(nobodyHtml, /<p class="account"><strong>Signed in as<\/strong>stranger@nowhere\.test<\/p>/);
-  assert.match(nobodyHtml, /<p class="msg">This account isn&#39;t in a QM workspace yet\.<\/p>/);
+  assert.match(nobodyHtml, /<p class="msg">This account isn&#39;t in a COS workspace yet\.<\/p>/);
   assert.match(
     nobodyHtml,
     /<div class="actions">\s*<a class="btn ghost workspace" href="\/auth\/login">Sign in with a different account<\/a>\s*<\/div>/,
@@ -402,7 +402,7 @@ test("a trusted founder with no workspace opens or joins their company's, and pi
     orgs = [];
     const staff = await trustedCallback("staff@acme.test");
     assert.equal(staff.status, 403);
-    assert.match(await staff.text(), /No QM workspace for this account yet/);
+    assert.match(await staff.text(), /No COS workspace for this account yet/);
     assert.equal(selfServed.length, 0);
 
     orgs = [{ id: "42", name: "Acme" }];
@@ -450,7 +450,7 @@ test("a trusted provider that sends no email picks the tenant from the principal
   assert.equal(unlinked.status, 403);
   assert.match(
     await unlinked.text(),
-    /No QM workspace for this account yet[\s\S]*Signed in as<\/strong>an account without an email address/,
+    /No COS workspace for this account yet[\s\S]*Signed in as<\/strong>an account without an email address/,
   );
   assert.equal(sessionOf(unlinked), null);
 
