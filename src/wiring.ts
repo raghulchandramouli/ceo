@@ -225,7 +225,7 @@ import { createE2bSandbox, E2B_TEMPLATE_TOOLS, type StoredE2bSandbox } from "./s
 import { createSdkE2bClient, type E2bClient } from "./sandbox/e2b-client.ts";
 import {
   createManagedAgentsSandbox,
-  QM_TEMPLATE_TOOLS,
+  COS_TEMPLATE_TOOLS,
   type StoredManagedAgentsSandbox,
 } from "./sandbox/managed-agents-sandbox.ts";
 import { createSdkManagedAgentsClient } from "./sandbox/managed-agents-client.ts";
@@ -576,7 +576,7 @@ export function buildApp(
   const createSweeper: typeof createUntrackedSweeper = (work, interval, options) =>
     createUntrackedSweeper(() => admittedWork.run(work), interval, options);
   const databaseUrl = config.databaseUrl;
-  if (!databaseUrl) throw new Error("DATABASE_URL is required: QM keeps all state in Postgres");
+  if (!databaseUrl) throw new Error("DATABASE_URL is required: COS keeps all state in Postgres");
   if (!config.connectorSecretKey) throw new Error("CONNECTOR_SECRET_KEY is required");
   configurePgPooling({
     databaseUrl,
@@ -972,7 +972,7 @@ export function buildApp(
         ? { snapshotIntervalMs: managedAgents.snapshotIntervalSec * 1000 }
         : {}),
       ...(managedAgents.egressProxyUrl ? { egressProxyUrl: managedAgents.egressProxyUrl } : {}),
-      extraTools: [...(managedAgents.template ? QM_TEMPLATE_TOOLS : []), ...deploymentLayer.advertisedTools],
+      extraTools: [...(managedAgents.template ? COS_TEMPLATE_TOOLS : []), ...deploymentLayer.advertisedTools],
       credentialPaths: deploymentLayer.credentialPaths,
       layerToolFiles: () => deploymentLayer.installFiles,
       blobTransfer,
@@ -995,7 +995,7 @@ export function buildApp(
       imageFor: sandboxImageFor,
       advisoryLock,
       client: tenantModalClient(
-        { appName: modal.appName ?? "qm", ...(modal.environment ? { environment: modal.environment } : {}) },
+        { appName: modal.appName ?? "cos", ...(modal.environment ? { environment: modal.environment } : {}) },
         (shape) =>
           createSdkModalClient({
             tokenId,
@@ -1052,13 +1052,13 @@ export function buildApp(
     if (!ss.apiKey && config.sandboxBackend === "superserve")
       throw new Error("SANDBOX_BACKEND=superserve requires SUPERSERVE_API_KEY");
     if (!ss.template)
-      throw new Error("SANDBOX_BACKEND=superserve requires SUPERSERVE_TEMPLATE (a ready qm-agent-<release> template)");
+      throw new Error("SANDBOX_BACKEND=superserve requires SUPERSERVE_TEMPLATE (a ready cos-agent-<release> template)");
     const keepWarmSec = Math.ceil(config.backgroundJobTtlMaxMs / 1000);
     const generationKey = superserveGenerationKey(ss, config.buildSha, keepWarmSec);
     const configEpoch = ss.configGeneration ?? createConfigEpochResolver(superserveEpochs, generationKey, advisoryLock);
     const base = {
       ...(ss.apiKey ? { apiKey: ss.apiKey } : {}),
-      namePrefix: ss.namePrefix ?? "qm",
+      namePrefix: ss.namePrefix ?? "cos",
       template: ss.template,
     };
     return tenantSuperserveSandbox(base, ({ apiKey, namePrefix, template = ss.template }) =>
@@ -1711,7 +1711,7 @@ export function buildApp(
       !config.connectorSecretKey
     )
       throw new Error(
-        "Render app deployment requires the QM database, storage, Git source, environment, and credential keys",
+        "Render app deployment requires the COS database, storage, Git source, environment, and credential keys",
       );
     const storage = createRenderAppStorage({
       apiKey: render.apiKey,
