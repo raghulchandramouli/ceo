@@ -36,7 +36,7 @@ import {
   sandboxCoreEnv,
   securityScreenEnv,
   updateConfigImageOverrides,
-  type QmConfig,
+  type CosConfig,
 } from "../config.ts";
 import { discoverPlugins, type ResolvedPlugin } from "../plugins.ts";
 import {
@@ -49,7 +49,7 @@ import {
 import { isPlaceholderRef, manifestRef } from "../manifest.ts";
 import { CONNECTIVITY_CODES, CoreUnreachableError, type DeploymentLayerTransport } from "../deployment-layer.ts";
 
-const flyServiceCtx = (config: QmConfig, appPrefix: string, deployAppPrefix: string): ServiceCtx => {
+const flyServiceCtx = (config: CosConfig, appPrefix: string, deployAppPrefix: string): ServiceCtx => {
   const brand = brandEnvOf(config);
   return {
     appPrefix,
@@ -65,8 +65,8 @@ const flyServiceCtx = (config: QmConfig, appPrefix: string, deployAppPrefix: str
   };
 };
 
-const FLY_RESPONSE = "QM_LAYER_RESPONSE=";
-const FLY_REMOTE_ERROR = "QM_LAYER_ERROR=";
+const FLY_RESPONSE = "COS_LAYER_RESPONSE=";
+const FLY_REMOTE_ERROR = "COS_LAYER_ERROR=";
 const FLY_REQUEST_TIMEOUT_MS = 120_000;
 const FLY_EXEC_TIMEOUT_SEC = 120;
 const FLY_EXEC_ARG_BYTES = 64 * 1024;
@@ -114,7 +114,7 @@ function flyExecOutput(payload: unknown): string {
 }
 
 async function flyRequest(
-  config: QmConfig,
+  config: CosConfig,
   method: "GET" | "PUT",
   body: string,
 ): Promise<{ status: number; body: string }> {
@@ -187,7 +187,7 @@ export interface FlyUpOpts {
 }
 
 interface FlyCtx {
-  config: QmConfig;
+  config: CosConfig;
   generatedRoot: string;
   commandCwd: string;
   sourceRoot?: string;
@@ -291,7 +291,7 @@ function stageSecret(app: string, name: string, value: string): void {
 }
 
 export function stageFlyEmailAllowlist(
-  config: QmConfig,
+  config: CosConfig,
   configDir: string,
   selectedWorkloads: ReadonlySet<string>,
 ): void {
@@ -320,11 +320,11 @@ function flySensitive(args: string[], failure: string): string {
 }
 
 const tomlStr = (v: string): string => JSON.stringify(v);
-const FLY_DEPLOYMENT_ID_ENV = "QM_DEPLOYMENT_ID";
+const FLY_DEPLOYMENT_ID_ENV = "COS_DEPLOYMENT_ID";
 const flyDeploymentId = (flyOrg: string, orgId: string, appPrefix: string): string =>
-  `qm-v2:${flyOrg}:${orgId}:${appPrefix}`;
+  `cos-v2:${flyOrg}:${orgId}:${appPrefix}`;
 const flyOwnershipMarker = (flyOrg: string, orgId: string, appPrefix: string): string =>
-  `QM_OWNER_${createHash("sha256")
+  `COS_OWNER_${createHash("sha256")
     .update(flyDeploymentId(flyOrg, orgId, appPrefix))
     .digest("hex")
     .slice(0, 16)
@@ -420,7 +420,7 @@ function deriveToml(ctx: FlyCtx, service: ServiceName): string {
   }
 }
 
-export function derivedTomlFor(config: QmConfig, service: ServiceName, repoRoot: string): string {
+export function derivedTomlFor(config: CosConfig, service: ServiceName, repoRoot: string): string {
   const appPrefix = appPrefixOf(config);
   const deployAppPrefix = config.deployAppPrefix ?? `${appPrefix}-d`;
   const ctx: FlyCtx = {
@@ -456,7 +456,7 @@ function secretNames(app: string): Set<string> | undefined {
   );
 }
 
-function flyProviderSecrets(config: QmConfig, workload: string): string[] {
+function flyProviderSecrets(config: CosConfig, workload: string): string[] {
   if (workload !== "core") return [];
   const core = config.env.core ?? {};
   if (core.SNAPSHOT_STORE !== "s3" && core.TRANSFER_STORE !== "s3") return [];
@@ -502,8 +502,8 @@ const { randomUUID } = require("node:crypto");
 const { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } = require("@aws-sdk/client-s3");
 const bucket = process.env.S3_BUCKET;
 if (!bucket) throw new Error("S3_BUCKET is missing");
-const body = "qm-storage-probe-" + randomUUID();
-const key = "qm-health/" + randomUUID();
+const body = "cos-storage-probe-" + randomUUID();
+const key = "cos-health/" + randomUUID();
 const client = new S3Client({
   region: process.env.S3_REGION || "auto",
   ...(process.env.AWS_ENDPOINT_URL_S3 ? { endpoint: process.env.AWS_ENDPOINT_URL_S3 } : {}),
@@ -753,7 +753,7 @@ function imageSourceFor(ctx: FlyCtx, opts: FlyUpOpts): ImageSource | undefined {
   return { kind: "manifest" };
 }
 
-function resolveServices(config: QmConfig, only?: ServiceName[]): ServiceName[] {
+function resolveServices(config: CosConfig, only?: ServiceName[]): ServiceName[] {
   const runnable = runnableServices(config.services);
   for (const s of runnable) {
     if (!serviceDef(s).fly) {
@@ -805,10 +805,10 @@ function flyTemplateRoot(): string {
   return fileURLToPath(new URL("../../../templates/fly", import.meta.url));
 }
 
-function buildCtx(config: QmConfig, configDir: string, opts: Pick<FlyUpOpts, "buildFrom" | "buildFromPath">): FlyCtx {
+function buildCtx(config: CosConfig, configDir: string, opts: Pick<FlyUpOpts, "buildFrom" | "buildFromPath">): FlyCtx {
   const sourceRoot = opts.buildFrom ? sourceRootFor(configDir, opts.buildFromPath) : undefined;
   if (opts.buildFrom && !sourceRoot) {
-    throw new CliError(`--build-from requires a QM checkout containing src/ and deploy/<service>/Dockerfile`);
+    throw new CliError(`--build-from requires a COS checkout containing src/ and deploy/<service>/Dockerfile`);
   }
   const appPrefix = appPrefixOf(config);
   if (!config.flyOrg)
@@ -935,7 +935,7 @@ function pluginTomlContent(
   return lines.join("\n") + "\n";
 }
 
-export function derivedPluginTomlFor(config: QmConfig, plugin: ResolvedPlugin): string {
+export function derivedPluginTomlFor(config: CosConfig, plugin: ResolvedPlugin): string {
   return pluginTomlContent(
     appPrefixOf(config),
     config.flyOrg ?? "",
@@ -1045,7 +1045,7 @@ function runFlyDeploy(args: string[], cwd: string): Promise<void> {
   });
 }
 
-function unsetDisabledSecurityScreenToken(config: QmConfig, appPrefix: string): void {
+function unsetDisabledSecurityScreenToken(config: CosConfig, appPrefix: string): void {
   if (config.securityScreen?.classifier === "proxy") return;
   const app = `${appPrefix}-core`;
   if (!secretNames(app)?.has("SECURITY_SCREEN_PROXY_TOKEN")) return;
@@ -1053,7 +1053,7 @@ function unsetDisabledSecurityScreenToken(config: QmConfig, appPrefix: string): 
   note(`removed the disabled security screen token from ${app}`);
 }
 
-function unsetDisabledFlyPublisherToken(config: QmConfig, appPrefix: string): void {
+function unsetDisabledFlyPublisherToken(config: CosConfig, appPrefix: string): void {
   if (config.env.core?.DEPLOY_PROVIDER === "fly") return;
   const app = `${appPrefix}-core`;
   if (!secretNames(app)?.has("FLY_DEPLOY_API_TOKEN")) return;
@@ -1076,7 +1076,7 @@ function unsetCorelessPluginCoreSecrets(plugins: ResolvedPlugin[], appPrefix: st
   return changed;
 }
 
-export async function flyUp(config: QmConfig, configDir: string, opts: FlyUpOpts = {}): Promise<void> {
+export async function flyUp(config: CosConfig, configDir: string, opts: FlyUpOpts = {}): Promise<void> {
   if (opts.imageLabel && opts.imageFrom) {
     throw new CliError("--image-label and --image-from select different image sources and cannot be combined");
   }
@@ -1132,7 +1132,7 @@ export async function flyUp(config: QmConfig, configDir: string, opts: FlyUpOpts
     let runMode = "";
     if (opts.dryRun) runMode = ", plan";
     else if (opts.buildOnly) runMode = ", build-only";
-    header(`qm up — ${ctx.appPrefix} (target: fly${runMode}${imageMode})`);
+    header(`cos up — ${ctx.appPrefix} (target: fly${runMode}${imageMode})`);
 
     if (!opts.dryRun) {
       for (const s of services)
@@ -1231,7 +1231,7 @@ export async function flyUp(config: QmConfig, configDir: string, opts: FlyUpOpts
     ok(`deployment ${ctx.appPrefix} deployed.`);
     note(`   Web UI: ${config.publicUrl.replace(/\/$/, "")}`);
     note(`   Health check: ${config.publicUrl.replace(/\/$/, "")}/healthz`);
-    note(`   Slack app links: qm outputs`);
+    note(`   Slack app links: cos outputs`);
   } finally {
     appendGithubTimingSummary(timing.rows);
   }
@@ -1306,7 +1306,7 @@ function listRunningApps(
   return { apps, unverified };
 }
 
-function discoverFlyApps(config: QmConfig, configDir: string): FlyAppDiscovery {
+function discoverFlyApps(config: CosConfig, configDir: string): FlyAppDiscovery {
   const appPrefix = appPrefixOf(config);
   const deployAppPrefix = config.deployAppPrefix ?? `${appPrefix}-d`;
   const services = resolveServices(config).map((s) => `${appPrefix}-${s}`);
@@ -1325,7 +1325,7 @@ function discoverFlyApps(config: QmConfig, configDir: string): FlyAppDiscovery {
     : { apps: [...new Set([...services, ...plugins])], unverified: runtime.unverified };
 }
 
-function flyAppNames(config: QmConfig, configDir: string): string[] {
+function flyAppNames(config: CosConfig, configDir: string): string[] {
   const discovery = discoverFlyApps(config, configDir);
   for (const item of discovery.unverified)
     warn(`skipping ${item.app}: could not verify deployment ownership (${item.reason})`);
@@ -1340,9 +1340,9 @@ function flyInherit(args: string[]): void {
   }
 }
 
-export function flyStatus(config: QmConfig, configDir: string): void {
+export function flyStatus(config: CosConfig, configDir: string): void {
   const apps = flyAppNames(config, configDir);
-  header(`qm status — ${appPrefixOf(config)} (target: fly)`);
+  header(`cos status — ${appPrefixOf(config)} (target: fly)`);
   if (!which(flyBin())) {
     note(`flyctl not found — run:`);
     for (const app of apps) note(`  ${flyBin()} status -a ${app}`);
@@ -1360,7 +1360,7 @@ export function flyStatus(config: QmConfig, configDir: string): void {
 }
 
 export function flyLogs(
-  config: QmConfig,
+  config: CosConfig,
   configDir: string,
   service: string | undefined,
   opts: LogOpts = {},
@@ -1394,10 +1394,10 @@ export function flyLogs(
   );
 }
 
-export function flyDown(config: QmConfig, configDir: string): void {
+export function flyDown(config: CosConfig, configDir: string): void {
   const { apps, unverified } = discoverFlyApps(config, configDir);
-  header(`qm down — ${appPrefixOf(config)} (target: fly)`);
-  note("stopping the deployment by scaling every app to 0 machines (reversible: re-run `qm up`).");
+  header(`cos down — ${appPrefixOf(config)} (target: fly)`);
+  note("stopping the deployment by scaling every app to 0 machines (reversible: re-run `cos up`).");
   if (!which(flyBin())) {
     note(`flyctl not found — run:`);
     for (const app of apps) note(`  ${flyBin()} scale count 0 -a ${app}`);
@@ -1434,7 +1434,7 @@ export function flyRollback(): void {
   throw new CliError("rollback is not implemented for target fly");
 }
 
-export async function flyDoctor(config: QmConfig, configDir: string, envFile?: string): Promise<void> {
+export async function flyDoctor(config: CosConfig, configDir: string, envFile?: string): Promise<void> {
   const discovered = discoverPlugins(configDir, config);
   if (discovered.errors.length)
     throw new CliError(`doctor failed:\n${discovered.errors.map((error) => `  - ${error}`).join("\n")}`);
@@ -1449,7 +1449,7 @@ export async function flyDoctor(config: QmConfig, configDir: string, envFile?: s
     const app = `${prefix}-${workload}`;
     const existing = secretNames(app);
     if (!existing) {
-      step(`${app}: not created yet — secret checks run after the first \`qm up\``);
+      step(`${app}: not created yet — secret checks run after the first \`cos up\``);
       continue;
     }
     if (discovered.plugins.some((plugin) => plugin.name === workload && plugin.coreAccess === false)) {
@@ -1481,7 +1481,7 @@ export async function flyDoctor(config: QmConfig, configDir: string, envFile?: s
   await doctorCommon(config, localSecrets, { configDir, allowMissingValues: true });
 }
 
-export function verifyLocalFlyTokens(config: QmConfig, secrets: ReadonlyMap<string, string>): void {
+export function verifyLocalFlyTokens(config: CosConfig, secrets: ReadonlyMap<string, string>): void {
   const verify = (name: string, args: string[], purpose: string): void => {
     const token = deploymentSecretValue(name, secrets.get(name));
     if (!token) {
@@ -1495,7 +1495,7 @@ export function verifyLocalFlyTokens(config: QmConfig, secrets: ReadonlyMap<stri
     });
     if (result.status !== 0) {
       throw new CliError(
-        `${name} was rejected while checking ${purpose}; mint a fresh scoped token, run \`qm secrets push\`, and retry`,
+        `${name} was rejected while checking ${purpose}; mint a fresh scoped token, run \`cos secrets push\`, and retry`,
       );
     }
     step(`${name}: live authorization ok`);
@@ -1511,7 +1511,7 @@ export function verifyLocalFlyTokens(config: QmConfig, secrets: ReadonlyMap<stri
 }
 
 export async function flyCheckLive(
-  config: QmConfig,
+  config: CosConfig,
   configDir: string,
   opts: { report?: boolean; fetchImpl?: typeof fetch } = {},
 ): Promise<void> {
@@ -1708,7 +1708,7 @@ export async function flyCheckLive(
   if (report) ok("Fly live deployment check passed");
 }
 
-export async function flySecretsPush(config: QmConfig, configDir: string, envFile?: string): Promise<void> {
+export async function flySecretsPush(config: CosConfig, configDir: string, envFile?: string): Promise<void> {
   validatedSecrets(config);
   const path = resolve(envFile ?? join(configDir, ".env"));
   const values = existsSync(path) ? readEnvFile(path) : new Map<string, string>();
@@ -1758,6 +1758,6 @@ export async function flySecretsPush(config: QmConfig, configDir: string, envFil
   const running = [...stagedApps].filter(appHasMachines);
   if (running.length) {
     warn(`staged secrets are NOT live yet on ${running.join(", ")}: running machines keep their old values`);
-    warn("run `qm up` to apply them — a plain machine restart does not");
+    warn("run `cos up` to apply them — a plain machine restart does not");
   }
 }
