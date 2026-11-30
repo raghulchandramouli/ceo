@@ -46,7 +46,7 @@ export function acquireAwsLease(aws: AwsConfig, key = "deploy"): AwsLease {
   } catch (error) {
     if (/ConditionalCheckFailedException/.test(errMessage(error))) {
       throw new CliError(
-        `another QM operation holds the ${JSON.stringify(key)} lease in ${table}; it expires within ${LEASE_SECONDS / 60} minutes, or delete that item to release it manually`,
+        `another COS operation holds the ${JSON.stringify(key)} lease in ${table}; it expires within ${LEASE_SECONDS / 60} minutes, or delete that item to release it manually`,
       );
     }
     throw error;
@@ -64,7 +64,7 @@ export function acquireAwsLease(aws: AwsConfig, key = "deploy"): AwsLease {
   };
   lease.renewTimer = setInterval(
     () => renewAwsLease(aws, lease),
-    envNum("QM_AWS_LEASE_RENEW_MS", (LEASE_SECONDS / 3) * 1000),
+    envNum("COS_AWS_LEASE_RENEW_MS", (LEASE_SECONDS / 3) * 1000),
   );
   lease.renewTimer.unref();
   return lease;
@@ -92,7 +92,7 @@ function renewAwsLease(aws: AwsConfig, lease: AwsLease): void {
       clearInterval(lease.renewTimer);
       lease.renewTimer = undefined;
       warn(
-        `the ${JSON.stringify(lease.key)} lease in ${lease.table} was taken over by another QM operation; this run no longer holds it and a concurrent operation may be mutating the stack`,
+        `the ${JSON.stringify(lease.key)} lease in ${lease.table} was taken over by another COS operation; this run no longer holds it and a concurrent operation may be mutating the stack`,
       );
     } else {
       warn(`could not renew the ${JSON.stringify(lease.key)} lease in ${lease.table}: ${errMessage(error)}`);
