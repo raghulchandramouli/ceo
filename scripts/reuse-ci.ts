@@ -23,7 +23,7 @@ const codeql = "dynamic/github-code-scanning/codeql";
 type Api = (path: string) => Promise<any>;
 
 export function readReceipt(log: string) {
-  const receipts = [...log.matchAll(/^\S+ QM_CI_TREE=(\{[^\r\n]+\})\r?$/gm)];
+  const receipts = [...log.matchAll(/^\S+ COS_CI_TREE=(\{[^\r\n]+\})\r?$/gm)];
   assert.equal(receipts.length, 1);
   const proof = JSON.parse(receipts[0]![1]!);
   sha(proof.sha);
@@ -227,7 +227,7 @@ async function main() {
   } catch (error) {
     console.log(`No reusable CI proof: ${error instanceof Error ? error.message : String(error)}`);
   }
-  if (proof) console.log(`QM_CI_REUSE=${JSON.stringify(proof)}`);
+  if (proof) console.log(`COS_CI_REUSE=${JSON.stringify(proof)}`);
   appendFileSync(GITHUB_OUTPUT, `reusable=${Boolean(proof)}\n`);
   if (GITHUB_STEP_SUMMARY)
     appendFileSync(
