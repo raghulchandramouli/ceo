@@ -28,20 +28,20 @@ test("Slack chats show the composer before the connection check returns", async 
     await h.boot();
     h.releaseTranscript();
     await h.openSession(session);
-    await until(() => !!document.querySelector("qm-slack-reply textarea"));
+    await until(() => !!document.querySelector("cos-slack-reply textarea"));
     assert.equal(h.requests.filter((path) => path.endsWith("/slack/reply-status")).length, 1);
-    assert.doesNotMatch(document.querySelector("qm-slack-reply")!.textContent!, /Checking your Slack connection/);
+    assert.doesNotMatch(document.querySelector("cos-slack-reply")!.textContent!, /Checking your Slack connection/);
     assert.match(
-      document.querySelector("qm-slack-reply .composer-input")!.getAttribute("aria-label")!,
+      document.querySelector("cos-slack-reply .composer-input")!.getAttribute("aria-label")!,
       /Reply in Slack as yourself/,
     );
     answer(Response.json({ connected: true, user: "Alice" }));
     await until(() =>
       /Reply in Slack as Alice/.test(
-        document.querySelector("qm-slack-reply .composer-input")!.getAttribute("aria-label")!,
+        document.querySelector("cos-slack-reply .composer-input")!.getAttribute("aria-label")!,
       ),
     );
-    assert.equal(document.querySelector("qm-slack-reply .welcome-slack"), null);
+    assert.equal(document.querySelector("cos-slack-reply .welcome-slack"), null);
   } finally {
     await h.close();
   }
