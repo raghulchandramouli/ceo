@@ -26,7 +26,7 @@ export function fakeApi() {
   let n = 0;
   const api: AwsMicrovmApi = {
     async listImages() {
-      return [{ name: "qm-microvm-sandbox", imageArn: "arn:img", state: "ACTIVE", latestActiveImageVersion: "1" }];
+      return [{ name: "cos-microvm-sandbox", imageArn: "arn:img", state: "ACTIVE", latestActiveImageVersion: "1" }];
     },
     async findImage(name) {
       return { name, imageArn: "arn:img", state: "ACTIVE", latestActiveImageVersion: "1" };
@@ -181,7 +181,7 @@ export function provider(
   return createAwsDeployProvider({
     ...singleProcessDeps(),
     region: REGION,
-    imageIdentifier: "qm-microvm-sandbox",
+    imageIdentifier: "cos-microvm-sandbox",
     appPort: 8081,
     appsDomain: "apps.example.com",
     api,
