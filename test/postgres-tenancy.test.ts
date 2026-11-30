@@ -30,12 +30,12 @@ before(async () => {
   app = new pg.Pool({ connectionString: asRole(url, role) });
   await owner.query("INSERT INTO tenants(id) VALUES ($1), ($2)", [a, b]);
   await owner.query(
-    `CREATE TABLE tenant_probe(tenant_id uuid NOT NULL DEFAULT qm_bound_tenant() REFERENCES tenants(id), n int)`,
+    `CREATE TABLE tenant_probe(tenant_id uuid NOT NULL DEFAULT cos_bound_tenant() REFERENCES tenants(id), n int)`,
   );
   await owner.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON tenant_probe TO ${role}`);
   await owner.query("ALTER TABLE tenant_probe ENABLE ROW LEVEL SECURITY");
   await owner.query(`CREATE POLICY tenant_app ON tenant_probe FOR ALL TO ${role}
-    USING (tenant_id = qm_bound_tenant()) WITH CHECK (tenant_id = qm_bound_tenant())`);
+    USING (tenant_id = cos_bound_tenant()) WITH CHECK (tenant_id = cos_bound_tenant())`);
   await owner.query("INSERT INTO tenant_probe(tenant_id, n) VALUES ($1, 1), ($2, 2)", [a, b]);
 });
 
@@ -46,13 +46,13 @@ after(async () => {
   await owner?.end();
 });
 
-test("qm_bound_tenant raises when no tenant is bound and returns the bound one", { skip }, async () => {
-  await assert.rejects(owner.query("SELECT qm_bound_tenant()"), { code: "42501", message: /No tenant is bound/ });
+test("cos_bound_tenant raises when no tenant is bound and returns the bound one", { skip }, async () => {
+  await assert.rejects(owner.query("SELECT cos_bound_tenant()"), { code: "42501", message: /No tenant is bound/ });
   const client = await owner.connect();
   try {
     await client.query("BEGIN");
-    await client.query("SELECT set_config('qm.tenant_id', $1, true)", [a]);
-    assert.equal((await client.query("SELECT qm_bound_tenant()::text AS t")).rows[0].t, a);
+    await client.query("SELECT set_config('cos.tenant_id', $1, true)", [a]);
+    assert.equal((await client.query("SELECT cos_bound_tenant()::text AS t")).rows[0].t, a);
     await client.query("COMMIT");
   } finally {
     client.release();
@@ -62,7 +62,7 @@ test("qm_bound_tenant raises when no tenant is bound and returns the bound one",
 test("the pool binds the current tenant to each query and transaction in one batch", { skip }, async () => {
   const pool = createPgPool(asRole(url, role));
   try {
-    const setting = "SELECT current_setting('qm.tenant_id', true) AS t";
+    const setting = "SELECT current_setting('cos.tenant_id', true) AS t";
     const probe = await withTenant(b, () =>
       pool.q("SELECT n, current_setting('statement_timeout') AS timeout FROM tenant_probe", [], { timeoutMs: 5_000 }),
     );
