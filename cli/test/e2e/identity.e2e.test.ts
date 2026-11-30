@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { CONFIG_FILENAME, type QmConfig } from "../../src/config.ts";
+import { CONFIG_FILENAME, type CosConfig } from "../../src/config.ts";
 import { runCli, tmp, rmDir, writeConfig } from "./harness.ts";
 
 const manifest = (dir: string): string => readFileSync(join(dir, "slack-app-manifest.yml"), "utf8");
@@ -13,8 +13,8 @@ test("init → uncomment the scaffold's botName/orgName → check accepts → sl
   try {
     const initialized = runCli(["init", dir, "--org", "acme"]);
     assert.equal(initialized.code, 0, initialized.out);
-    assert.match(manifest(dir), /name: qm\n/);
-    assert.match(manifest(dir), /display_name: qm\n/);
+    assert.match(manifest(dir), /name: cos\n/);
+    assert.match(manifest(dir), /display_name: cos\n/);
 
     const cfgPath = join(dir, CONFIG_FILENAME);
     const scaffolded = readFileSync(cfgPath, "utf8");
@@ -30,7 +30,7 @@ test("init → uncomment the scaffold's botName/orgName → check accepts → sl
     const checked = runCli(["check"], { cwd: dir });
     assert.equal(checked.code, 0, checked.out);
 
-    assert.match(manifest(dir), /name: qm\n/, "the init-time manifest is stale until re-rendered");
+    assert.match(manifest(dir), /name: cos\n/, "the init-time manifest is stale until re-rendered");
 
     const rendered = runCli(["slack", "render"], { cwd: dir });
     assert.equal(rendered.code, 0, rendered.out);
@@ -38,7 +38,7 @@ test("init → uncomment the scaffold's botName/orgName → check accepts → sl
     assert.match(branded, /name: straylight\n/);
     assert.match(branded, /display_name: straylight\n/);
     assert.match(branded, /description: straylight workspace agent for acme\n/);
-    assert.doesNotMatch(branded, /\bqm\b/);
+    assert.doesNotMatch(branded, /\bcos\b/);
   } finally {
     rmDir(root);
   }
@@ -46,8 +46,8 @@ test("init → uncomment the scaffold's botName/orgName → check accepts → sl
 
 test("outputs refuses a manifest that predates a botName change until slack render", () => {
   const dep = tmp("identity-outputs");
-  const org = `qm-e2e-id-${process.pid}`;
-  const services: QmConfig["services"] = ["core", "slack"];
+  const org = `cos-e2e-id-${process.pid}`;
+  const services: CosConfig["services"] = ["core", "slack"];
   try {
     writeConfig(dep, { orgId: org, target: "docker", services });
     assert.equal(runCli(["slack", "render"], { cwd: dep }).code, 0);
@@ -55,7 +55,7 @@ test("outputs refuses a manifest that predates a botName change until slack rend
     writeConfig(dep, { orgId: org, target: "docker", services, botName: "straylight" });
     const stale = runCli(["outputs"], { cwd: dep });
     assert.equal(stale.code, 1);
-    assert.match(stale.out, /Slack manifests do not match the current configuration; run `qm slack render`/);
+    assert.match(stale.out, /Slack manifests do not match the current configuration; run `cos slack render`/);
 
     assert.equal(runCli(["slack", "render"], { cwd: dep }).code, 0);
     const fresh = runCli(["outputs"], { cwd: dep });
