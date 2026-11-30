@@ -139,7 +139,7 @@ export function createS3DurableByteStore(options: S3DurableByteOptions): Durable
 
   return {
     async put(source, opts) {
-      const dir = await mkdtemp(join(tmpdir(), "qm-files-"));
+      const dir = await mkdtemp(join(tmpdir(), "cos-files-"));
       const path = join(dir, "upload");
       let uploadId: string | undefined;
       let Key: string | undefined;
