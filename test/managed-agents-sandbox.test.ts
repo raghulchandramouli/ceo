@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { pollProcess } from "../src/sandbox/process-poll.ts";
 import {
   createManagedAgentsSandbox,
-  QM_TEMPLATE_TOOLS,
+  COS_TEMPLATE_TOOLS,
   type StoredManagedAgentsSandbox,
 } from "../src/sandbox/managed-agents-sandbox.ts";
 import { managedAgentsSessionState, ManagedAgentsHitlRejectedError } from "../src/sandbox/managed-agents-client.ts";
@@ -26,14 +26,14 @@ import { testMap } from "./support/test-database.ts";
 let fake: FakeManagedAgents;
 let sandbox: Sandbox;
 const scope = scopeId("personal", "tester");
-const scopeName = (): string => sandboxScopeName("qmt", scope);
+const scopeName = (): string => sandboxScopeName("cost", scope);
 
 function make(extra: Record<string, unknown> = {}): Sandbox {
   return createManagedAgentsSandbox({
     snapshots: createMemorySnapshotStore(),
     store: testMap(),
     client: fake.client,
-    namePrefix: "qmt",
+    namePrefix: "cost",
     ...extra,
   });
 }
@@ -78,7 +78,7 @@ test("teardown captures a provider checkpoint before pausing", async () => {
   await sandbox.teardown(h);
   const calls = fake.checkpointCalls();
   assert.equal(calls.length, 1);
-  assert.equal(calls[0]?.label, "qm teardown");
+  assert.equal(calls[0]?.label, "cos teardown");
   assert.equal(calls[0]?.sessionId, fake.current(scopeName())?.sessionId);
   const stored = await store.get(scope);
   assert.equal(stored?.checkpointId, calls[0]?.checkpointId);
@@ -409,10 +409,10 @@ test("the profile advertises provider-managed persistence and parks on teardown"
   assert.equal(supportsProcessSessions(sandbox), true);
 });
 
-test("the QM template's tools are advertised as installed, not missing", () => {
+test("the COS template's tools are advertised as installed, not missing", () => {
   assert.ok(sandbox.profile.spec?.notInstalled?.includes("jq"));
-  const spec = make({ extraTools: QM_TEMPLATE_TOOLS }).profile.spec;
-  for (const tool of QM_TEMPLATE_TOOLS) {
+  const spec = make({ extraTools: COS_TEMPLATE_TOOLS }).profile.spec;
+  for (const tool of COS_TEMPLATE_TOOLS) {
     assert.ok(spec?.tools?.includes(tool), tool);
     assert.ok(!spec?.notInstalled?.includes(tool), tool);
   }
@@ -446,7 +446,7 @@ test("with an egress proxy, commands reach it through the forwarder and the sess
   assert.match(unrestricted.stderr, /created before the egress proxy was required/);
   process.env.HTTPS_PROXY = proxyUrl;
   t.after(async () => {
-    await sandbox.run(h, "kill $(cat /workspace/.qm-egress/pid)");
+    await sandbox.run(h, "kill $(cat /workspace/.cos-egress/pid)");
     delete process.env.HTTPS_PROXY;
   });
   const r = await sandbox.run(h, "curl -sS -m 10 http://destination.test/path");
@@ -477,7 +477,7 @@ test("the guest refuses a transfer outside the workspace, the way the platform d
 });
 
 const relayLeftovers = async (h: Awaited<ReturnType<Sandbox["provision"]>>): Promise<string> =>
-  (await sandbox.run(h, "ls -a /workspace | grep -c '^.qm-transfer' || true")).stdout.trim();
+  (await sandbox.run(h, "ls -a /workspace | grep -c '^.cos-transfer' || true")).stdout.trim();
 
 test("per-command credential files outside the workspace stage through the transfer relay", async () => {
   const h = await sandbox.provision(scope);
@@ -491,7 +491,7 @@ test("per-command credential files outside the workspace stage through the trans
 
 test("an upload through the relay clears relay files a crash left behind", async () => {
   const h = await sandbox.provision(scope);
-  await sandbox.run(h, "touch -d '3 hours ago' /workspace/.qm-transfer.stale");
+  await sandbox.run(h, "touch -d '3 hours ago' /workspace/.cos-transfer.stale");
   const prepared = await prepareExecutionFiles(sandbox, h, [awsCredential("key=sweep")]);
   await prepared.finish();
   assert.equal(await relayLeftovers(h), "0");
