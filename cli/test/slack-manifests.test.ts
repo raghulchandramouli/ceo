@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { usesSlackOidc } from "../src/slack-manifests.ts";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 
-function configWithCoreEnv(env: Record<string, string>): QmConfig {
-  return { env: { core: env } } as unknown as QmConfig;
+function configWithCoreEnv(env: Record<string, string>): CosConfig {
+  return { env: { core: env } } as unknown as CosConfig;
 }
 
 test("usesSlackOidc matches by hostname, not substring", () => {
