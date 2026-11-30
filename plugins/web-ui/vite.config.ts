@@ -37,7 +37,7 @@ function precompressDirectory(dir: string): { files: number; raw: number; packed
 export function precompressStaticAssets(): Plugin {
   let outDir = "";
   return {
-    name: "qm-precompress-static-assets",
+    name: "cos-precompress-static-assets",
     apply: "build",
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
@@ -52,7 +52,7 @@ export function precompressStaticAssets(): Plugin {
 
 function emojiTablePlugin(): Plugin {
   return {
-    name: "qm-emoji-table",
+    name: "cos-emoji-table",
     enforce: "pre",
     load(id) {
       if (id === here("src/emoji-table.ts")) return emojiTableModule(emojiSource);
