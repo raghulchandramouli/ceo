@@ -8,7 +8,7 @@ import { loadSigningKey } from "../src/keys.ts";
 import { TokenSigner } from "../src/tokens.ts";
 import { createAuthHandler } from "../src/server.ts";
 
-export const CLIENT_ID = "qm-portal";
+export const CLIENT_ID = "cos-portal";
 export const CLIENT_SECRET = "0123456789abcdef0123456789abcdef";
 export const TOKEN_SECRET = "fedcba9876543210fedcba9876543210";
 export const ISSUER = "https://agent.example.test/idp";
@@ -28,7 +28,7 @@ export function testEnv(overrides: Record<string, string | undefined> = {}): Nod
     AUTH_REDIRECT_URI: REDIRECT_URI,
     AUTH_SIGNING_JWK: signingJwk(),
     AUTH_ALLOWED_EMAILS: "admin@example.com,ops@example.com",
-    AUTH_EMAIL_FROM: "qm <no-reply@example.com>",
+    AUTH_EMAIL_FROM: "cos <no-reply@example.com>",
     AUTH_EMAIL_TRANSPORT: "resend",
     RESEND_API_KEY: "re_test_key",
     ...overrides,
