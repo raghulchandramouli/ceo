@@ -137,7 +137,7 @@ async function withCanvas(
         Array.from(document.querySelectorAll(".dv-groupview"), (g) =>
           Array.from(g.querySelectorAll(".dv-tab")).findIndex((t) => t.classList.contains("dv-active-tab")),
         ),
-      cycleTab: (step) => window.dispatchEvent(new dom.window.CustomEvent("qm:cycle-tab", { detail: step })),
+      cycleTab: (step) => window.dispatchEvent(new dom.window.CustomEvent("cos:cycle-tab", { detail: step })),
       focusTile: (index) => {
         document
           .querySelectorAll(".dv-groupview")
@@ -165,7 +165,7 @@ async function withCanvas(
         contextsState.list.push({ scopeId, kind: "channel", name: "eng" });
         return sessions.startNewChat(scopeId, "eng");
       },
-      newSessionCommand: () => window.dispatchEvent(new dom.window.CustomEvent("qm:new-session")),
+      newSessionCommand: () => window.dispatchEvent(new dom.window.CustomEvent("cos:new-session")),
       currentScope: () => (split.focusedPaneConversation() ?? conversations.mainConversation()).state.scopeId,
       split: async () => {
         split.beginSessionDrag({ id: "second", threadRef: "web:tester:second" });
@@ -347,7 +347,7 @@ test("app edit and hidden chats suppress the general welcome and suggestions", a
     assert.ok(conv?.state.agent);
     const shell = document.querySelector(".app-edit-chat");
     assert.ok(shell);
-    assert.equal(shell.querySelector(".chat-cta, qm-onboarding-welcome, .suggested-activities"), null);
+    assert.equal(shell.querySelector(".chat-cta, cos-onboarding-welcome, .suggested-activities"), null);
     assert.ok(shell.querySelector(".composer-wrap"));
     assert.deepEqual(conv.state.agent.state.messages, []);
     assert.equal(canvas.temporaryChat().state.ephemeral, true);
