@@ -652,7 +652,7 @@ export async function spend(ctx: ApiCtx): Promise<void> {
     "content-type": contentTypeWithUtf8Charset("text/csv"),
     "content-length": String(Buffer.byteLength(body)),
     "content-disposition": contentDispositionAttachment(
-      `qm-spend-${breakdown === "entity" ? "" : `${breakdown}s-`}${report.window.from}-${report.window.to}.csv`,
+      `cos-spend-${breakdown === "entity" ? "" : `${breakdown}s-`}${report.window.from}-${report.window.to}.csv`,
     ),
     "x-content-type-options": "nosniff",
   });
