@@ -19,7 +19,7 @@ import {
 const BASE = { contract: 1, orgId: "acme", publicUrl: "http://localhost:8080", target: "docker", services: ["core"] };
 
 function writeConfig(extra: Record<string, unknown>): { dir: string; path: string } {
-  const dir = mkdtempSync(join(tmpdir(), "qm-cfg-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-cfg-"));
   const path = join(dir, CONFIG_FILENAME);
   const env =
     extra.target === "aws"
@@ -204,14 +204,14 @@ test("model, skills, and the fly keys parse onto the config", () => {
     assert.deepEqual(config.skills, ["./skills/support"]);
   });
   withConfig(
-    { target: "fly", appPrefix: "qm", region: "sjc", flyOrg: "personal", imageFrom: "qm", deployAppPrefix: "qm-d" },
+    { target: "fly", appPrefix: "cos", region: "sjc", flyOrg: "personal", imageFrom: "cos", deployAppPrefix: "cos-d" },
     ({ path }) => {
       const { config } = loadConfigAt(path);
-      assert.equal(config.appPrefix, "qm");
+      assert.equal(config.appPrefix, "cos");
       assert.equal(config.region, "sjc");
       assert.equal(config.flyOrg, "personal");
-      assert.equal(config.imageFrom, "qm");
-      assert.equal(config.deployAppPrefix, "qm-d");
+      assert.equal(config.imageFrom, "cos");
+      assert.equal(config.deployAppPrefix, "cos-d");
     },
   );
 });
@@ -393,7 +393,7 @@ test("AWS workloads accept scoped commercial IAM assume-role targets", () => {
 
 test("AWS config rejects unsafe sign-in settings and real harnesses over HTTP", () => {
   const service = (name: string) => ({
-    ecrRepository: `qm-${name}`,
+    ecrRepository: `cos-${name}`,
     ecsService: `acme-${name}`,
     cpu: name === "core" ? 2048 : 512,
     memory: name === "core" ? 4096 : 1024,
@@ -874,10 +874,10 @@ test("sandbox shape errors: object, app non-empty string, env string-map, secret
 });
 
 test("docker accepts an explicit local sandbox image without Fly coordinates", () => {
-  withConfig({ sandbox: { backend: "local", image: "qm-sandbox-local:latest" } }, ({ path }) => {
+  withConfig({ sandbox: { backend: "local", image: "cos-sandbox-local:latest" } }, ({ path }) => {
     const { config } = loadConfigAt(path);
     assert.deepEqual(sandboxCoreEnv(config), {
-      env: { SANDBOX_BACKEND: "local", LOCAL_SANDBOX_IMAGE: "qm-sandbox-local:latest" },
+      env: { SANDBOX_BACKEND: "local", LOCAL_SANDBOX_IMAGE: "cos-sandbox-local:latest" },
       missingSecrets: [],
     });
   });
@@ -933,7 +933,7 @@ test("superserve backend requires the agent template in env.core", () => {
     assert.throws(() => loadConfigAt(path), /superserve sandbox backend requires env.core.SUPERSERVE_TEMPLATE/);
   });
   withConfig(
-    { sandbox: { backend: "superserve" }, env: { core: { SUPERSERVE_TEMPLATE: "qm-agent-1.0.0" } } },
+    { sandbox: { backend: "superserve" }, env: { core: { SUPERSERVE_TEMPLATE: "cos-agent-1.0.0" } } },
     ({ path }) => {
       const { config } = loadConfigAt(path);
       assert.deepEqual(sandboxCoreEnv(config), { env: { SANDBOX_BACKEND: "superserve" }, missingSecrets: [] });
@@ -966,7 +966,7 @@ test("Superserve selection honors env.core.SANDBOX_BACKEND overrides", () => {
     {
       target: "fly",
       sandbox: { backend: "sprites", app: "acme-sandboxes", secretEnv: ["COMPANY_API_TOKEN"] },
-      env: { core: { SANDBOX_BACKEND: "superserve", SUPERSERVE_TEMPLATE: "qm-agent-1.0.0" } },
+      env: { core: { SANDBOX_BACKEND: "superserve", SUPERSERVE_TEMPLATE: "cos-agent-1.0.0" } },
     },
     ({ path }) => {
       const { config } = loadConfigAt(path);
@@ -980,7 +980,7 @@ test("Superserve selection honors env.core.SANDBOX_BACKEND overrides", () => {
   withConfig(
     {
       sandbox: { backend: "local" },
-      env: { core: { SANDBOX_BACKEND: "superserve", SUPERSERVE_TEMPLATE: "qm-agent-1.0.0" } },
+      env: { core: { SANDBOX_BACKEND: "superserve", SUPERSERVE_TEMPLATE: "cos-agent-1.0.0" } },
     },
     ({ path }) => {
       const { config } = loadConfigAt(path);
@@ -995,7 +995,7 @@ test("Superserve selection honors env.core.SANDBOX_BACKEND overrides", () => {
   withConfig(
     {
       sandbox: { backend: "local" },
-      env: { core: { SANDBOX_BACKEND: "superserve", SUPERSERVE_TEMPLATE: "qm-agent-1.0.0" } },
+      env: { core: { SANDBOX_BACKEND: "superserve", SUPERSERVE_TEMPLATE: "cos-agent-1.0.0" } },
     },
     ({ path }) => {
       assert.equal(
@@ -1028,7 +1028,7 @@ test("Superserve configuration preserves existing backend selection and validati
 test("sandbox.backend alone makes the backend's credential a required secret on every target", () => {
   for (const target of ["docker", "fly"] as const) {
     withConfig(
-      { target, sandbox: { backend: "superserve" }, env: { core: { SUPERSERVE_TEMPLATE: "qm-agent-1.0.0" } } },
+      { target, sandbox: { backend: "superserve" }, env: { core: { SUPERSERVE_TEMPLATE: "cos-agent-1.0.0" } } },
       ({ path }) => {
         const secret = computedSecrets(loadConfigAt(path).config).find((s) => s.name === "SUPERSERVE_API_KEY");
         assert.ok(secret?.required, `${target} requires the key without duplicating SANDBOX_BACKEND under env.core`);
@@ -1094,20 +1094,20 @@ test("aws target makes the sandbox substrate explicit: backend required with a s
   });
 });
 
-test("loadConfigInDir reads qm.config.jsonc from the deployment dir (no walk-up)", () => {
+test("loadConfigInDir reads cos.config.jsonc from the deployment dir (no walk-up)", () => {
   withConfig({}, ({ dir }) => {
     assert.equal(loadConfigInDir(dir).config.orgId, "acme");
   });
-  const empty = mkdtempSync(join(tmpdir(), "qm-empty-"));
+  const empty = mkdtempSync(join(tmpdir(), "cos-empty-"));
   try {
-    assert.throws(() => loadConfigInDir(empty), /no qm.config.jsonc/);
+    assert.throws(() => loadConfigInDir(empty), /no cos.config.jsonc/);
   } finally {
     rmSync(empty, { recursive: true, force: true });
   }
 });
 
 test("config JSONC accepts comments and trailing commas like tsconfig.json", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-jsonc-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-jsonc-"));
   const path = join(dir, CONFIG_FILENAME);
   try {
     writeFileSync(
@@ -1285,7 +1285,7 @@ test("aws.services logGroup and stopTimeout adopt live task-def values and valid
     networking: { cloudMapNamespace: "acme.internal" },
   };
   const services = (core: Record<string, unknown>): Record<string, unknown> => ({
-    core: { ecrRepository: "qm-core", ecsService: "acme-core", cpu: 2048, memory: 4096, ...core },
+    core: { ecrRepository: "cos-core", ecsService: "acme-core", cpu: 2048, memory: 4096, ...core },
   });
   withConfig(
     { target: "aws", aws: { ...aws, services: services({ logGroup: "/ecs/legacy-core", stopTimeout: 120 }) } },
@@ -1424,7 +1424,7 @@ test("AWS built-in architecture defaults match published images and retain expli
     plugins: [{ name: "linear" }],
     imageOverrides: {},
     aws: { services: Object.fromEntries(workloads.map((name) => [name, {}])) },
-  } as unknown as import("../src/config.ts").QmConfig;
+  } as unknown as import("../src/config.ts").CosConfig;
   for (const workload of workloads) {
     assert.equal(awsWorkloadArchitecture(config, workload), workload === "linear" ? "arm64" : "amd64");
     for (const architecture of ["arm64", "amd64"] as const) {
