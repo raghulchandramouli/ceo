@@ -12,7 +12,7 @@ test("Render sandboxes can start without S3 storage configuration", async () => 
       renderSandbox: {
         apiKey: "render-test-key",
         workspaceId: "tea-test",
-        image: `ghcr.io/yc-software/qm/sandbox-base:${"c".repeat(40)}@sha256:${"d".repeat(64)}`,
+        image: `ghcr.io/yc-software/cos/sandbox-base:${"c".repeat(40)}@sha256:${"d".repeat(64)}`,
       },
     }),
   );
