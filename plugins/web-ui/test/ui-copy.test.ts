@@ -3,14 +3,14 @@ import test from "node:test";
 import { JSDOM } from "jsdom";
 import { brandName, copyText } from "../src/ui.ts";
 
-test("brand name defaults to QM", () => {
+test("brand name defaults to COS", () => {
   const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
   Object.defineProperty(globalThis, "document", {
     configurable: true,
     value: new JSDOM("").window.document,
   });
   try {
-    assert.equal(brandName(), "QM");
+    assert.equal(brandName(), "COS");
   } finally {
     if (documentDescriptor) Object.defineProperty(globalThis, "document", documentDescriptor);
     else delete (globalThis as { document?: Document }).document;
@@ -21,10 +21,10 @@ test("brand name follows the server-injected deployment label", () => {
   const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
   Object.defineProperty(globalThis, "document", {
     configurable: true,
-    value: new JSDOM('<meta name="brand-self-label" content="qm">').window.document,
+    value: new JSDOM('<meta name="brand-self-label" content="cos">').window.document,
   });
   try {
-    assert.equal(brandName(), "qm");
+    assert.equal(brandName(), "cos");
   } finally {
     if (documentDescriptor) Object.defineProperty(globalThis, "document", documentDescriptor);
     else delete (globalThis as { document?: Document }).document;
