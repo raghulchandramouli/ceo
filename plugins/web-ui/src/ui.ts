@@ -7,8 +7,8 @@ import { Check, ChevronDown, Download, type IconNode } from "lucide";
 import { icon, iconElement } from "./icons.ts";
 
 export function brandName(): string {
-  if (typeof document === "undefined") return "QM";
-  return document.querySelector<HTMLMetaElement>('meta[name="brand-self-label"]')?.content || "QM";
+  if (typeof document === "undefined") return "COS";
+  return document.querySelector<HTMLMetaElement>('meta[name="brand-self-label"]')?.content || "COS";
 }
 
 export function brandMark(iconUrl?: string): TemplateResult {
