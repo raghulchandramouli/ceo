@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DeployContext } from "./backends/registry.ts";
-import { appPrefixOf, type QmConfig, type RenderConfig } from "./config.ts";
+import { appPrefixOf, type CosConfig, type RenderConfig } from "./config.ts";
 import { CliError } from "./log.ts";
 import { list, RenderApiError, type RenderRequest, type ServiceType } from "./render-api.ts";
 import { withDeploymentLock } from "./state.ts";
@@ -80,7 +80,7 @@ export function resolveRollbackTarget(state: State, to: string | undefined): Rol
   }
   throw new CliError(`Rollback target ${JSON.stringify(to)} is not a release label, commit, or deploy ID. ${retained}`);
 }
-export function coordinates(config: QmConfig): RenderConfig {
+export function coordinates(config: CosConfig): RenderConfig {
   if (!config.render || config.render.workspaceId === "tea-replaceme")
     throw new CliError("Set render.workspaceId to your Render workspace ID before deployment");
   return config.render;
@@ -91,7 +91,7 @@ export function statePath(ctx: DeployContext): string {
 export function readState(ctx: DeployContext, optional = false): State {
   const render = coordinates(ctx.config);
   if (!existsSync(statePath(ctx))) {
-    if (!optional) throw new CliError("No Render resource record exists; run qm up");
+    if (!optional) throw new CliError("No Render resource record exists; run cos up");
     return {
       version: 1,
       orgId: ctx.config.orgId,
