@@ -16,7 +16,7 @@ test("Slack authorization returns to the page where the account card was clicked
   try {
     h.releaseSessions();
     await h.boot();
-    const card = document.querySelector("qm-slack-account")!;
+    const card = document.querySelector("cos-slack-account")!;
     for (const path of ["/settings", "/s/sess-deep?layout=single"]) {
       history.replaceState(null, "", path);
       (card.querySelector("button") as HTMLButtonElement).click();
