@@ -164,7 +164,7 @@ test("the documented gbrain recipe keeps the notebook first everywhere and sends
   );
 });
 
-test("QM's gbrain requests satisfy the vendored contract's tools and actor rules", async (t) => {
+test("COS's gbrain requests satisfy the vendored contract's tools and actor rules", async (t) => {
   const { server, calls, memory } = await gbrain(t, (name) =>
     name === "memory_recall"
       ? { content: [{ type: "text", text: "" }], structuredContent: { facts: [], truncated: false } }
@@ -218,7 +218,7 @@ test("QM's gbrain requests satisfy the vendored contract's tools and actor rules
     );
     for (const { provenance } of facts) {
       assert.ok(provenance.length >= 1 && provenance.length <= limits.provenance_chars);
-      assert.doesNotMatch(provenance, /[\u0000-\u001f\u007f-\u009f\u2028\u2029]|^qm:/i);
+      assert.doesNotMatch(provenance, /[\u0000-\u001f\u007f-\u009f\u2028\u2029]|^cos:/i);
     }
   }
 });
