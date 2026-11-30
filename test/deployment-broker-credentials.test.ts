@@ -85,7 +85,7 @@ test("BROKER_CREDENTIALS fails fast on any malformed entry without echoing secre
     [[{ ...entry, allowedPathPrefixes: ["search"] }], /allowedPathPrefixes is invalid/],
     [[{ ...entry, maxRequestsPerDay: 0 }], /maxRequestsPerDay/],
     [[{ ...entry, maxRequestsPerDay: 1.5 }], /maxRequestsPerDay/],
-    [[{ ...entry, injection: { header: "x-qm-actor" } }], /reserved/],
+    [[{ ...entry, injection: { header: "x-cos-actor" } }], /reserved/],
     [
       [{ ...entry, injection: { ...entry.injection, headers: ["x-api-version"] } }],
       /injection.headers must be an object/,
