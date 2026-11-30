@@ -10,7 +10,7 @@ Source updates invalidate old held drafts before processing the new conversation
 
 The durable `inbox_loops` feature flag defaults off. Enable it only for the intended `personal:<principal>` scopes in Admin → Feature flags. It is the only gate for Inbox and Loops in the web UI: both the UI permissions and server routes enforce it. Event receipt and background processing also check the source owner's flag. Revocation retains queued work without accepting or processing more events.
 
-Slack receipt recovery covers events already persisted by QM. There is no Slack history reconciliation yet. Enable Slack's Delayed Events option for extended delivery retries; Gmail has history reconciliation as described below.
+Slack receipt recovery covers events already persisted by COS. There is no Slack history reconciliation yet. Enable Slack's Delayed Events option for extended delivery retries; Gmail has history reconciliation as described below.
 
 ## Signed webhooks
 
@@ -34,12 +34,12 @@ An administrator must configure:
 
 ```text
 GMAIL_PUBSUB_TOPIC=projects/PROJECT_ID/topics/TOPIC_ID
-GMAIL_PUBSUB_AUDIENCE=https://QM_HOST/v1/loop-ingress/gmail
+GMAIL_PUBSUB_AUDIENCE=https://COS_HOST/v1/loop-ingress/gmail
 GMAIL_PUBSUB_SERVICE_ACCOUNT=pubsub-push@PROJECT_ID.iam.gserviceaccount.com
 ```
 
 1. Create a Pub/Sub topic in the Google Cloud project associated with the Gmail OAuth application. Grant `gmail-api-push@system.gserviceaccount.com` publisher access to that topic.
-2. Create an authenticated push subscription pointing to `https://QM_HOST/v1/loop-ingress/gmail`. Set its OIDC audience and push service account to match the settings above. Follow Google's service-agent/token-creator requirements for authenticated push subscriptions. Use the normal wrapped Pub/Sub message format.
+2. Create an authenticated push subscription pointing to `https://COS_HOST/v1/loop-ingress/gmail`. Set its OIDC audience and push service account to match the settings above. Follow Google's service-agent/token-creator requirements for authenticated push subscriptions. Use the normal wrapped Pub/Sub message format.
 3. Restart core with those settings. Set `PUBLIC_WEB_URL` to the externally reachable HTTPS origin so the UI displays the correct endpoint. The portal forwards push requests without a portal login; core verifies Google's signature, issuer, audience, and verified service-account email.
 4. Connect the Loop owner's personal Gmail account, then enable **Gmail Pub/Sub** on a personal Loop. Gmail watch/history access needs an appropriate Gmail OAuth scope. Company credentials and shared-scope Loops are not used for personal mailbox ingestion.
 
@@ -68,7 +68,7 @@ for `needs_reply`, a draft in the owner's voice). The verdict is the only writer
 of an item's needs-reply state; sending or dismissing in the Inbox are the only
 human-set states.
 
-- **Realtime nudges.** QM's Slack bot and Gmail history (INBOX and SENT) bump a
+- **Realtime nudges.** COS's Slack bot and Gmail history (INBOX and SENT) bump a
   tracked conversation's `sourceAt` through the per-Loop internal `conversation`
   ingress source, which fires the pass early. Nudges never create items and carry
   no message content; the pass re-reads the conversation itself.
