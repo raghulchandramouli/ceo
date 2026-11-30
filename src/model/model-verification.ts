@@ -62,7 +62,7 @@ export function createModelVerifier(input: {
   probe?: typeof probeModel;
   fetchImpl?: typeof fetch;
 }): ModelVerifier {
-  const salt = createHmac("sha256", input.keyMaterial).update("qm:model-verification:credential:v2").digest();
+  const salt = createHmac("sha256", input.keyMaterial).update("cos:model-verification:credential:v2").digest();
   const credentialKeys = new Map<
     RegisteredModel["provider"] | "gateway",
     { material: string; derived: Promise<Buffer> }
