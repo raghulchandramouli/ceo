@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const plugin = resolve(root, "plugins/web-ui");
 const require = createRequire(import.meta.url);
 const { build, transform } = require("esbuild");
-const output = resolve(process.argv[2] ?? "/tmp/qm-resource-search-demo");
+const output = resolve(process.argv[2] ?? "/tmp/cos-resource-search-demo");
 mkdirSync(output, { recursive: true });
 const sourceDir = `${root}/plugins/web-ui/src`;
 const resources = [
@@ -37,7 +37,7 @@ const chat = {
 };
 const stubs = {
   "./core-bridge": `export const userSendMessage=x=>x; export async function api(path) { const q=new URL(path,'http://demo').searchParams.get('q').toLowerCase(); const rows=path.includes('/resources/')?DEMO_RESOURCES:[DEMO_CHAT]; return {hits:rows.filter(r=>(r.title+' '+r.snippet).toLowerCase().includes(q)),failed:[],limited:[]}; }`,
-  "./sessions": `export const sessionsState={list:[{id:'demo-chat',title:'Release readiness review'}]}; export const sessionTitle=s=>s.title; export async function refreshSessions(){} export async function openSession(){document.querySelector('#demo-status').textContent='Demo: opened Release readiness review';} export function startNewChat(){return {state:{agent:{prompt(){document.querySelector('#demo-status').textContent='Demo: QM would receive your search request';}}}}}`,
+  "./sessions": `export const sessionsState={list:[{id:'demo-chat',title:'Release readiness review'}]}; export const sessionTitle=s=>s.title; export async function refreshSessions(){} export async function openSession(){document.querySelector('#demo-status').textContent='Demo: opened Release readiness review';} export function startNewChat(){return {state:{agent:{prompt(){document.querySelector('#demo-status').textContent='Demo: COS would receive your search request';}}}}}`,
   "./session-list": `export const recencyGroup=()=> 'This week';`,
   "./browse": `export const destinations=()=>[{label:'Skills',blurb:'Browse reusable skills',href:'#skills'},{label:'Crons',blurb:'Browse scheduled work',href:'#crons'},{label:'Apps',blurb:'Browse deployed apps',href:'#apps'},{label:'Projects',blurb:'Browse shared projects',href:'#projects'}];`,
   "./ui": `import {createElement} from 'lucide'; export const icon=(node,size=18)=>createElement(node,{class:'icon',width:size,height:size,'aria-hidden':'true',focusable:'false','stroke-width':1.9});`,
