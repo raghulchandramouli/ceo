@@ -4,9 +4,9 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runSandboxBuild, type SandboxBuildOpts } from "../src/commands/sandbox.ts";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 
-const CONFIG: QmConfig = {
+const CONFIG: CosConfig = {
   contract: 1,
   orgId: "acme",
   publicUrl: "http://localhost:8080",
@@ -19,7 +19,7 @@ const CONFIG: QmConfig = {
 };
 
 function sandboxDir(setup: (sb: string) => void): string {
-  const dir = mkdtempSync(join(tmpdir(), "qm-sbx-build-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-sbx-build-"));
   const sb = join(dir, "sandbox");
   mkdirSync(sb, { recursive: true });
   setup(sb);
@@ -36,7 +36,7 @@ function tool(sb: string, id: string, descriptor: object, withExe = true): void 
   }
 }
 
-function dryRun(opts: Omit<SandboxBuildOpts, "dryRun" | "config"> & { config?: QmConfig }): string {
+function dryRun(opts: Omit<SandboxBuildOpts, "dryRun" | "config"> & { config?: CosConfig }): string {
   const lines: string[] = [];
   const log = console.log,
     warn = console.warn;
@@ -55,7 +55,7 @@ test("generates a Dockerfile that COPYs each tool executable onto PATH + bakes t
   const sb = sandboxDir((s) => tool(s, "example-tool", { id: "example-tool", install: { binary: "example-tool" } }));
   try {
     const out = dryRun({ sandboxDir: sb });
-    assert.match(out, /FROM registry\.invalid\/qm\/qm-sandbox-base@sha256:a{64}/);
+    assert.match(out, /FROM registry\.invalid\/cos\/cos-sandbox-base@sha256:a{64}/);
     assert.match(out, /COPY tools\/example-tool\/example-tool \/usr\/local\/bin\/example-tool/);
     assert.match(out, /command -v "\$b"/);
     assert.match(out, /'example-tool'/);
