@@ -55,7 +55,7 @@ export function createPostgresDirectoryStore(connectionString: string): Director
   const pg = createPgPool(connectionString);
   const { q, pool } = pg;
 
-  async function tenantFrom(lookup: "qm_tenant_for_app_handle" | "qm_tenant_for_app_host", key: string) {
+  async function tenantFrom(lookup: "cos_tenant_for_app_handle" | "cos_tenant_for_app_host", key: string) {
     const rows = await q(`SELECT ${lookup}($1)::text AS id`, [key]);
     return typeof rows[0]?.id === "string" ? rows[0].id : undefined;
   }
@@ -197,8 +197,8 @@ export function createPostgresDirectoryStore(connectionString: string): Director
       rows.map(({ id }) =>
         withTenant(String(id), async () => {
           const [tenant] = await q(
-            `SELECT settings->>'brandName' AS brand, qm_tenant_handle(settings) AS handle,
-                    id IN (SELECT qm_serving_tenants()) AS serving
+            `SELECT settings->>'brandName' AS brand, cos_tenant_handle(settings) AS handle,
+                    id IN (SELECT cos_serving_tenants()) AS serving
                FROM tenants WHERE id = $1`,
             [id],
           );
@@ -227,22 +227,22 @@ export function createPostgresDirectoryStore(connectionString: string): Director
     },
 
     async tenantsForEmail(email) {
-      const rows = await q("SELECT tenant_id::text AS id FROM qm_tenants_for_email($1) ORDER BY tenant_id", [email]);
+      const rows = await q("SELECT tenant_id::text AS id FROM cos_tenants_for_email($1) ORDER BY tenant_id", [email]);
       return branded(rows);
     },
 
     async tenantsForPrincipal(principal) {
-      const rows = await q("SELECT tenant::text AS id FROM qm_tenants_for_principal($1) tenant ORDER BY tenant", [
+      const rows = await q("SELECT tenant::text AS id FROM cos_tenants_for_principal($1) tenant ORDER BY tenant", [
         principal,
       ]);
       return branded(rows);
     },
 
-    tenantForAppHost: (label) => tenantFrom("qm_tenant_for_app_host", label),
+    tenantForAppHost: (label) => tenantFrom("cos_tenant_for_app_host", label),
 
     async setAppHandle(handle) {
       try {
-        await q("SELECT qm_set_tenant_handle($1)", [handle]);
+        await q("SELECT cos_set_tenant_handle($1)", [handle]);
         return "ok";
       } catch (error) {
         const { code, constraint } = error as { code?: string; constraint?: string };
