@@ -72,7 +72,7 @@ function fixture() {
           head = {
             ContentLength: row.sizeBytes,
             ChecksumSHA256: multipartChecksum(row.checksums),
-            Metadata: { "qm-upload": row.id },
+            Metadata: { "cos-upload": row.id },
           };
           if (loseCompleteResponse) throw new Error("connection lost");
           return {};
@@ -219,7 +219,7 @@ test("wrong completed-object integrity cannot produce a file", async () => {
   const f = fixture();
   const row = await f.service.begin(f.input);
   await f.store.transition(row.id, ["pending"], "completing");
-  f.setHead({ ContentLength: 3, ChecksumSHA256: checksum("abc"), Metadata: { "qm-upload": row.id } });
+  f.setHead({ ContentLength: 3, ChecksumSHA256: checksum("abc"), Metadata: { "cos-upload": row.id } });
   await assert.rejects(f.service.complete(row.id), /integrity/);
   assert.equal(await f.files.get(row.id), null);
 });
