@@ -68,7 +68,7 @@ test("project speaker photos follow authenticated identity, not duplicate or rea
       assert.equal(label.querySelector(":scope > span:not(.inbox-avatar)")?.textContent, speakers[index]!.label);
       assert.equal(label.querySelector(":scope > span[title]")?.getAttribute("title"), speakers[index]!.name.trim());
       assert.equal(
-        row.querySelector<HTMLElement & { content: string }>(":scope > .user-bubble > .pin-content > qm-markdown")
+        row.querySelector<HTMLElement & { content: string }>(":scope > .user-bubble > .pin-content > cos-markdown")
           ?.content,
         `Message ${index}`,
       );
@@ -92,7 +92,7 @@ test("project speaker photos follow authenticated identity, not duplicate or rea
     assert.match(labels[3]!.textContent!, /AL\s+alex/);
     assert.match(labels[4]!.textContent!, /ON\s+old/);
     const assistantLabel = () => document.querySelector(".named-assistant-row > .speaker-label");
-    assert.equal(assistantLabel()?.textContent?.trim(), "QM");
+    assert.equal(assistantLabel()?.textContent?.trim(), "COS");
     assert.ok(assistantLabel()?.querySelector(".brand-mark"));
     const conversation = h.visibleConversation();
     for (const message of conversation.state.agent!.state.messages) {
@@ -103,14 +103,15 @@ test("project speaker photos follow authenticated identity, not duplicate or rea
     assert.equal(document.querySelector(".speaker-label"), null);
     assert.equal(document.querySelector(".named-assistant-row"), null);
     assert.equal(
-      document.querySelector<HTMLElement & { content: string }>(".user-row > .user-bubble > .pin-content > qm-markdown")
-        ?.content,
+      document.querySelector<HTMLElement & { content: string }>(
+        ".user-row > .user-bubble > .pin-content > cos-markdown",
+      )?.content,
       "Message 0",
     );
     (conversation.state.agent!.state.messages[0] as { speaker?: string }).speaker = "Alex";
     (conversation.state.agent!.state.messages[1] as { speaker?: string }).speaker = "Blair";
     conversation.drawActiveChat();
-    assert.equal(assistantLabel()?.textContent?.trim(), "QM");
+    assert.equal(assistantLabel()?.textContent?.trim(), "COS");
   } finally {
     await h.close();
   }
