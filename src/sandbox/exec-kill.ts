@@ -13,7 +13,7 @@ rm -f ${marker} 2>/dev/null
 exit $__pi_exec_rc`;
   if (Buffer.byteLength(inner, "utf8") <= 64 * 1024) return `exec setsid sh -c ${shq(inner)}`;
   const script = shq(`/tmp/.exec-${uid}.sh`);
-  const delimiter = `QM_EXEC_${randomUUID().replaceAll("-", "")}`;
+  const delimiter = `COS_EXEC_${randomUUID().replaceAll("-", "")}`;
   return `(umask 077; cat > ${script} <<'${delimiter}'
 rm -f ${script}
 ${inner}
