@@ -44,7 +44,7 @@ export interface FakeE2b {
   cleanup(): void;
 }
 
-const OWNER_ENV = "QM_FAKE_E2B_OWNER";
+const OWNER_ENV = "COS_FAKE_E2B_OWNER";
 
 function ownedPids(owner: string): number[] {
   const tag = `${OWNER_ENV}=${owner}`;
