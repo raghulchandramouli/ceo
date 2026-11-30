@@ -67,8 +67,8 @@ describe("unified slackInstallationStore provisioning", () => {
     const manifest = buildSlackAppManifest({
       name: "Bosun",
       description: "Fleet ops",
-      eventsUrl: "https://qm.example.com/slack/events/app/p-1",
-      redirectUrl: "https://qm.example.com/v1/slack/oauth/callback",
+      eventsUrl: "https://cos.example.com/slack/events/app/p-1",
+      redirectUrl: "https://cos.example.com/v1/slack/oauth/callback",
       orgDeploy: true,
     }) as {
       display_information: { name: string; description: string };
@@ -83,8 +83,8 @@ describe("unified slackInstallationStore provisioning", () => {
     assert.equal(manifest.display_information.description, "Fleet ops");
     assert.equal(manifest.settings.socket_mode_enabled, false);
     assert.equal(manifest.settings.org_deploy_enabled, true);
-    assert.equal(manifest.settings.event_subscriptions.request_url, "https://qm.example.com/slack/events/app/p-1");
-    assert.deepEqual(manifest.oauth_config.redirect_urls, ["https://qm.example.com/v1/slack/oauth/callback"]);
+    assert.equal(manifest.settings.event_subscriptions.request_url, "https://cos.example.com/slack/events/app/p-1");
+    assert.deepEqual(manifest.oauth_config.redirect_urls, ["https://cos.example.com/v1/slack/oauth/callback"]);
   });
 
   it("provisions both base org app and persona app through one config token, OAuth callback, and HTTP Events receiver", () =>
@@ -150,7 +150,7 @@ describe("unified slackInstallationStore provisioning", () => {
       };
 
       const store = createSlackInstallationStore("org-1", map, "test-key", {
-        publicUrl: "https://qm.example.com",
+        publicUrl: "https://cos.example.com",
         fetchImpl,
       });
 
@@ -158,7 +158,7 @@ describe("unified slackInstallationStore provisioning", () => {
       assert.equal(cfg.configured, true);
       assert.equal(cfg.hasRefreshToken, true);
 
-      const baseCreated = await store.createApp({ name: "QM", updatedBy: "admin-1" });
+      const baseCreated = await store.createApp({ name: "COS", updatedBy: "admin-1" });
       assert.equal(baseCreated.appId, "A0APP1");
       assert.equal(baseCreated.status.status, "pending_install");
       assert.equal(await store.get(), null);
@@ -246,7 +246,7 @@ describe("unified slackInstallationStore provisioning", () => {
   it("supports manual BYO HTTP Events attachment via auth.test", () =>
     withTenant("00000000-0000-0000-0000-000000000001", async () => {
       const store = createSlackInstallationStore("org-1", tenantMap<StoredSlackInstallation>(), "test-key", {
-        publicUrl: "https://qm.example.com",
+        publicUrl: "https://cos.example.com",
         fetchImpl: async () => Response.json({ ok: true, team_id: "T0BYO", team: "BYO Corp", app_id: "A0BYO" }),
       });
       const status = await store.attachHttpApp({
