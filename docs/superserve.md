@@ -1,10 +1,10 @@
 # Superserve agent sandboxes
 
-The `superserve` backend runs each QM scope in a sandbox with a persistent workspace,
+The `superserve` backend runs each COS scope in a sandbox with a persistent workspace,
 file transfers, and background process sessions. Paused sandboxes resume on use.
 
-Superserve also has its own guide to running QM:
-[docs.superserve.ai/integrations/agent-platforms/qm](https://docs.superserve.ai/integrations/agent-platforms/qm).
+Superserve also has its own guide to running COS:
+[docs.superserve.ai/integrations/agent-platforms/cos](https://docs.superserve.ai/integrations/agent-platforms/cos).
 
 ## Configure
 
@@ -13,8 +13,8 @@ Build and verify an [agent template](../superserve/templates/README.md), then se
 ```sh
 SANDBOX_BACKEND=superserve
 SUPERSERVE_API_KEY=your-superserve-api-key
-SUPERSERVE_TEMPLATE=qm-agent-0.1.0
-SUPERSERVE_NAME_PREFIX=my-qm
+SUPERSERVE_TEMPLATE=cos-agent-0.1.0
+SUPERSERVE_NAME_PREFIX=my-cos
 ```
 
 Store the API key as a core service secret. Production requires `DATABASE_URL` for
@@ -30,8 +30,8 @@ key through the CLI's secret configuration:
   "sandbox": { "backend": "superserve" },
   "env": {
     "core": {
-      "SUPERSERVE_TEMPLATE": "qm-agent-0.1.0",
-      "SUPERSERVE_NAME_PREFIX": "my-qm"
+      "SUPERSERVE_TEMPLATE": "cos-agent-0.1.0",
+      "SUPERSERVE_NAME_PREFIX": "my-cos"
     }
   }
 }
@@ -49,7 +49,7 @@ Sandboxes inherit CPU, memory, and disk capacity from their template. The agent
 template builder defaults to 8 vCPUs, 16384 MiB (16 GiB) memory, and 32768 MiB
 (32 GiB) disk. Override these with `--vcpu`, `--memory-mib`, and `--disk-mib` at
 build time; there are no runtime resource-size settings. Existing sandboxes are
-not resized by updating QM or rebuilding a template. Follow the [capacity rollout steps](../superserve/templates/README.md#increase-sandbox-capacity)
+not resized by updating COS or rebuilding a template. Follow the [capacity rollout steps](../superserve/templates/README.md#increase-sandbox-capacity)
 to build and verify a new template, preserve resident work, and replace sandboxes.
 
 ## Settings
@@ -59,7 +59,7 @@ to build and verify a new template, preserve resident work, and replace sandboxe
 | `SUPERSERVE_API_KEY`           | Required    | Team API key, held by core.                                                        |
 | `SUPERSERVE_TEMPLATE`          | Required    | Ready template name.                                                               |
 | `SUPERSERVE_BASE_URL`          | SDK default | API endpoint override.                                                             |
-| `SUPERSERVE_NAME_PREFIX`       | `qm`        | Namespace for scope discovery.                                                     |
+| `SUPERSERVE_NAME_PREFIX`       | `cos`       | Namespace for scope discovery.                                                     |
 | `SUPERSERVE_HOME_DIR`          | `/root`     | Guest home; workspace is `<home>/workspace`.                                       |
 | `SUPERSERVE_IDLE_PAUSE_SEC`    | `900`       | Active-time limit before pause, not an inactivity timer.                           |
 | `SUPERSERVE_RETENTION_SEC`     | `2592000`   | Delete the sandbox after this many continuous seconds paused (30 days by default). |
@@ -69,7 +69,7 @@ to build and verify a new template, preserve resident work, and replace sandboxe
 | `SANDBOX_TIMEOUT_SEC`          | `600`       | Default command deadline in seconds.                                               |
 
 Ending a turn leaves its sandbox running until the active-time limit, so other
-turns sharing it can continue. Background work can extend that limit to QM's
+turns sharing it can continue. Background work can extend that limit to COS's
 configured maximum background job lifetime. Scratch sandboxes are deleted when
 their last local handle closes, with time limits as a cleanup fallback.
 
@@ -78,7 +78,7 @@ Guest restart and the optional browser engine are not supported.
 
 ## Updates and retention
 
-QM rediscovers sandboxes by scope metadata after a restart and checks their actual
+COS rediscovers sandboxes by scope metadata after a restart and checks their actual
 egress policy before reuse. Changing the template replaces existing scope
 sandboxes and deletes their resident files. An egress change can also require
 replacement when a paused sandbox cannot accept the update. Export needed files
