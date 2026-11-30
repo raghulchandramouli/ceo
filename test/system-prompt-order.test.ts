@@ -920,11 +920,11 @@ test("carried skill and steer screens tell the model gateway which session they 
   });
   assert.match(result.reply ?? "", /Do work/);
   const turnContext = {
-    "x-qm-session-id": result.sessionId!,
-    "x-qm-actor": gatewayActorId(actor.id, "test-actor-key"),
-    "x-qm-scope": "channel:C1",
-    "x-qm-origin": "conversation",
-    "x-qm-purpose": "security_screen",
+    "x-cos-session-id": result.sessionId!,
+    "x-cos-actor": gatewayActorId(actor.id, "test-actor-key"),
+    "x-cos-scope": "channel:C1",
+    "x-cos-origin": "conversation",
+    "x-cos-purpose": "security_screen",
   };
   assert.deepEqual(
     contextHeaders(requests.find((request) => request.body.includes("carried-method"))!.headers),
@@ -938,10 +938,10 @@ test("carried skill and steer screens tell the model gateway which session they 
   const cron = await sessions.getOrCreateByThread("agent:main:cron:nightly", "channel", scopeId("channel", "C1"));
   await sessions.setParentSession(result.sessionId!, cron.id);
   assert.equal(await steer(), "allow");
-  assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { ...turnContext, "x-qm-origin": "cron" });
+  assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { ...turnContext, "x-cos-origin": "cron" });
   sessions.inheritedOrigin = () => Promise.reject(new Error("session store unavailable"));
   assert.equal(await steer(), "allow");
-  const { "x-qm-origin": _unresolved, ...unresolvedOrigin } = turnContext;
+  const { "x-cos-origin": _unresolved, ...unresolvedOrigin } = turnContext;
   assert.deepEqual(contextHeaders(requests.at(-1)!.headers), unresolvedOrigin);
 });
 
@@ -958,11 +958,11 @@ test("a steer delivered by notification is screened in the context of the turn i
   });
   globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
     const headers = new Headers(init?.headers);
-    if (headers.get("x-qm-purpose") === "turn") {
+    if (headers.get("x-cos-purpose") === "turn") {
       turnStarted();
       await turnHeld;
     }
-    if (headers.get("x-qm-purpose") === "security_screen" && String(init?.body).includes("UPDATED_INBOX_SNAPSHOT"))
+    if (headers.get("x-cos-purpose") === "security_screen" && String(init?.body).includes("UPDATED_INBOX_SNAPSHOT"))
       screens.push(contextHeaders(headers));
     return new Response(anthropicStream('{"decision":"auto"}'), { headers: { "content-type": "text/event-stream" } });
   }) as typeof fetch;
@@ -1007,11 +1007,11 @@ test("a steer delivered by notification is screened in the context of the turn i
   const result = await turn;
   assert.equal(result.status, "ok", result.reason);
   const turnContext = {
-    "x-qm-session-id": result.sessionId!,
-    "x-qm-actor": gatewayActorId(actor.id, "test-actor-key"),
-    "x-qm-scope": `personal:${gatewayActorId(actor.id, "test-actor-key")}`,
-    "x-qm-origin": "conversation",
-    "x-qm-purpose": "security_screen",
+    "x-cos-session-id": result.sessionId!,
+    "x-cos-actor": gatewayActorId(actor.id, "test-actor-key"),
+    "x-cos-scope": `personal:${gatewayActorId(actor.id, "test-actor-key")}`,
+    "x-cos-origin": "conversation",
+    "x-cos-purpose": "security_screen",
   };
   assert.deepEqual(screens, [turnContext, turnContext]);
 });
@@ -1771,13 +1771,13 @@ test("a message sent from a different app than the session's first one says wher
     return { system, environment: reply.slice(system.length) };
   };
   const desktop = await turn("desktop");
-  assert.match(desktop.system, /^Sent from the QM desktop app\.$/m);
+  assert.match(desktop.system, /^Sent from the COS desktop app\.$/m);
   assert.doesNotMatch(desktop.environment, /Changed since the system prompt/);
   const browser = await turn("browser");
   assert.equal(browser.system, desktop.system);
   assert.match(
     browser.environment,
-    /Removed from "Where you are":\nSent from the QM desktop app\.\nAdded to "Where you are":\nSent from a web browser\./,
+    /Removed from "Where you are":\nSent from the COS desktop app\.\nAdded to "Where you are":\nSent from a web browser\./,
   );
 });
 
@@ -1791,7 +1791,7 @@ test("every turn declares the desktop tool, whichever app or trigger sent it", a
   const { orchestrator } = buildOrchestrator({ agent: createAgent({ routes }) });
   const tools = async (input: OrchestratorInput) => {
     await orchestrator.handleTurn(input);
-    const body = JSON.parse(requests.findLast((request) => request.headers.get("x-qm-purpose") === "turn")!.body);
+    const body = JSON.parse(requests.findLast((request) => request.headers.get("x-cos-purpose") === "turn")!.body);
     return body.tools.map((tool: { name: string }) => tool.name);
   };
   for (const input of [
@@ -1824,14 +1824,14 @@ test("a live turn in an app edit chat gets a small prompt of its own and six too
         conversationHeader: note,
         surfaceBriefing: { name: "Drawer", state: "CLICKED_ELEMENT" },
       },
-      url: new URL("https://qm.test/turn"),
+      url: new URL("https://cos.test/turn"),
       res: { getHeader() {}, writeHead() {}, end() {} },
       app: {
         turn: (request: TurnRequest) =>
           orchestrator.handleTurn({ ...turn, conversationHeader: request.conversationHeader }),
       },
     } as unknown as ApiCtx);
-    const body = JSON.parse(requests.findLast((request) => request.headers.get("x-qm-purpose") === "turn")!.body);
+    const body = JSON.parse(requests.findLast((request) => request.headers.get("x-cos-purpose") === "turn")!.body);
     return {
       system: JSON.stringify(body.system),
       message: JSON.stringify(body.messages.at(-1)),
