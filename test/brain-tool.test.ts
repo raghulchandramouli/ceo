@@ -66,7 +66,7 @@ async function gbrain(t: { after(fn: () => Promise<void>): void }) {
       inputSchema: input_schema,
       annotations: { readOnlyHint: !mutating },
     })),
-    clients: { qm: "brain-secret" },
+    clients: { cos: "brain-secret" },
     call: async (tool, args, _authorization, actor) => {
       calls.push({ tool, args, ...(actor ? { actor } : {}) });
       if (tool === "memory_recall") return { content: [] };
@@ -135,7 +135,7 @@ async function brainApp(t: { after(fn: () => Promise<void>): void }, config = te
     await admin("PUT", `/v1/admin/memory-registry/brains/${id}`, {
       preset: "gbrain-v1",
       url: `https://brain.${id}.example/mcp`,
-      clientId: "qm",
+      clientId: "cos",
       clientSecret: "brain-secret",
       label,
       timeoutMs: 1_000,
@@ -313,7 +313,7 @@ test("a lookup outlasts recall's timeout, and a refusal or failure answers with 
   assert.match(texts[0]!, /"query":"slow"/);
   assert.match(
     texts[1]!,
-    /^\[error\] \[memory_provider_denied\] .*Link this member's QM principal id[\s\S]*refused with actor_unlinked/,
+    /^\[error\] \[memory_provider_denied\] .*Link this member's COS principal id[\s\S]*refused with actor_unlinked/,
   );
   assert.match(
     texts[2]!,
