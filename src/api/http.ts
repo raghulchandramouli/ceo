@@ -20,7 +20,7 @@ export function sendProblem(res: ServerResponse, status: number, problem: Record
   sendBuffered(res, status, { "content-type": "application/problem+json" }, JSON.stringify({ status, ...problem }));
 }
 
-const BODY_DEADLINE = Symbol.for("qm.bodyDeadline");
+const BODY_DEADLINE = Symbol.for("cos.bodyDeadline");
 type DeadlineCarrier = IncomingMessage & { [BODY_DEADLINE]?: { rearm: (ms: number) => void } };
 
 export function armBodyDeadline(req: IncomingMessage, ms: number): void {
