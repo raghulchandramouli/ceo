@@ -1,23 +1,23 @@
-# Deploy QM
+# Deploy COS
 
-This repository defines one QM deployment. The `@yc-software/qm` dependency supplies
+This repository defines one COS deployment. The `@yc-software/cos` dependency supplies
 the deployment engine; this repository owns the organization-specific config,
 sandbox layer, provider coordinates, and generated Slack manifests.
 
-The automated release gate is `qm check --live`, including its private live
+The automated release gate is `cos check --live`, including its private live
 session canary. The task is complete only after that gate passes, the
 administrator can sign in and receive a real web response, and, when Slack is
 requested, the bot replies in a test channel.
 
 ## 1. Collect choices and authorization
 
-Before cloud mutation, read `qm.config.jsonc` when it exists. Its `target` is
+Before cloud mutation, read `cos.config.jsonc` when it exists. Its `target` is
 the selected provider; confirm it with the operator and do not offer to change
 it in place. If the repository has not been initialized, collect:
 
 - hosting target: a cloud provider — AWS, Render, Fly.io, or Porter. Ask which
   one the operator uses; do not recommend one by default. Porter deploys onto a Kubernetes
-  cluster in the operator's own cloud account and has no `qm` CLI target:
+  cluster in the operator's own cloud account and has no `cos` CLI target:
   choosing it switches this workflow to `references/porter.md`, which drives
   the Porter CLI and dashboard directly. The docker target runs everything on
   the local machine, is for a quick local test drive only, and is outside this
@@ -31,7 +31,7 @@ it in place. If the repository has not been initialized, collect:
   otherwise;
 - model provider: Anthropic, OpenAI, or OpenRouter (one key that routes to
   many models). This is a deployment choice, not a post-deploy one: it becomes
-  `modelProvider` in `qm.config.jsonc`, which makes that provider's API key a
+  `modelProvider` in `cos.config.jsonc`, which makes that provider's API key a
   required secret. Collect the key in the same pass as the other credentials —
   a deployment that cannot answer one message is not finished. An operator who
   genuinely wants to defer omits `modelProvider` and adds the key from the
@@ -60,16 +60,16 @@ contracts are scaffolded as one unit.
 
 Require Node 24+, npm, Git, Docker with Buildx (Fly and AWS only), and `openssl`.
 
-For a repository without `qm.config.jsonc`, first confirm the hosting target
+For a repository without `cos.config.jsonc`, first confirm the hosting target
 and the derived slug, then initialize its root with the current CLI:
 
 ```bash
-npm exec --yes --package=@yc-software/qm@latest -- \
-  qm init . --org <slug> --target <fly-aws-or-render> --model-provider <provider>
+npm exec --yes --package=@yc-software/cos@latest -- \
+  cos init . --org <slug> --target <fly-aws-or-render> --model-provider <provider>
 npm install
 ```
 
-`qm init` writes the version it resolved to as an exact dependency, so the pin
+`cos init` writes the version it resolved to as an exact dependency, so the pin
 lands in the deployment repository and its lockfile rather than in the command
 that bootstraps it.
 
@@ -82,7 +82,7 @@ For an already-initialized clone, install reproducibly. Use `npm ci` when
 
 ```bash
 test -f package-lock.json && npm ci || npm install
-npm exec qm -- version
+npm exec cos -- version
 ```
 
 Confirm `.env` is private and ignored before adding credentials:
@@ -111,10 +111,10 @@ register: the CLI generates the broker's signing key and the portal's client
 credentials and derives every `OIDC_*` value from `publicUrl`. Setting any of
 them by hand is refused.
 
-Email setup can be deferred: after deployment, `qm admin-login` prints a
+Email setup can be deferred: after deployment, `cos admin-login` prints a
 single-use link for the configured administrator, valid for five minutes.
 It needs the deployment's local signing secret and creates no account or role
-grant. Keep the link private. `qm setup` asks whether to configure email now;
+grant. Keep the link private. `cos setup` asks whether to configure email now;
 skip that step for an initial administrator-only deployment.
 
 For ordinary user sign-in, the operator supplies a way to send emails. Do not ask them to
@@ -124,7 +124,7 @@ recommend it, since it needs no DNS work — and only an operator who prefers
 Resend and controls DNS for a sending domain should pick `resend`. Set
 `env.auth.AUTH_EMAIL_TRANSPORT` accordingly, optionally set
 `env.auth.AUTH_ALLOWED_EMAIL_DOMAIN` to admit a whole domain, then read
-`.codex/skills/deploy-qm/references/email.md` before collecting secrets — the
+`.codex/skills/deploy-cos/references/email.md` before collecting secrets — the
 Resend path needs DNS control you will not have, so raise it with the operator
 early. Configure services, model, and the final public origin in the same pass.
 
@@ -132,7 +132,7 @@ early. Configure services, model, and the final public origin in the same pass.
 
 A workspace that already runs on Slack can sign in with it and skip email
 altogether. Drop `"auth"` from `services` and follow
-`.codex/skills/deploy-qm/references/slack.md`, which covers the SSO app, the
+`.codex/skills/deploy-cos/references/slack.md`, which covers the SSO app, the
 `env.core` endpoints, the workspace trust boundary, and the client
 credentials. The bot app in that same reference is a separate decision — Slack
 sign-in does not require the agent in the workspace, and the agent does not
@@ -160,42 +160,42 @@ endpoints and the email gate in `env.core`. For Google Workspace:
 ### The base model
 
 Whichever sign-in route the deployment takes, the base model needs a key in the
-same pass. `modelProvider` decides which one `qm setup` asks for —
+same pass. `modelProvider` decides which one `cos setup` asks for —
 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `OPENROUTER_API_KEY` — and the wizard
 prints where to mint it. The operator owns the billing relationship, so they
-create the key; you only place it. It is a required secret, so `qm doctor` calls
-the provider to prove the key is accepted and `qm up` refuses a deployment that
+create the key; you only place it. It is a required secret, so `cos doctor` calls
+the provider to prove the key is accepted and `cos up` refuses a deployment that
 has none. Treat a rejected key exactly like a rejected sign-in credential: stop
 and get a working one rather than deploying a stack that greets the
 administrator and then fails their first message.
 
 `modelProvider` also picks the model itself, so no model id has to be chosen at
 deploy time: Anthropic serves `claude-opus-5`, OpenAI `gpt-6.1-sol`, OpenRouter
-`openrouter/auto`. Set `model` in `qm.config.jsonc` only to override that, and
+`openrouter/auto`. Set `model` in `cos.config.jsonc` only to override that, and
 only with a model the chosen provider can bill — a mismatch is refused at
 startup rather than at the first message.
 
 An operator may still prefer to hold the key centrally and rotate it from the
 Admin page. That is a deliberate choice, not the default: drop `modelProvider`
-from `qm.config.jsonc`, note in the handoff that the deployment has no base model
+from `cos.config.jsonc`, note in the handoff that the deployment has no base model
 yet, and finish by walking them through Model provider on the Admin page. Never
 leave a deployment modelless without saying so.
 
 Read exactly one provider reference now and follow its provider-specific
 preflight and setup order:
 
-- Fly.io: `.codex/skills/deploy-qm/references/fly.md`
-- AWS: `.codex/skills/deploy-qm/references/aws.md`
-- Render: `.codex/skills/deploy-qm/references/render.md`
+- Fly.io: `.codex/skills/deploy-cos/references/fly.md`
+- AWS: `.codex/skills/deploy-cos/references/aws.md`
+- Render: `.codex/skills/deploy-cos/references/render.md`
 
 ## 4. Deploy and prove the web surface
 
 Follow the selected provider reference, then run:
 
 ```bash
-npm exec qm -- check --live
-npm exec qm -- conformance
-npm exec qm -- outputs --json
+npm exec cos -- check --live
+npm exec cos -- conformance
+npm exec cos -- outputs --json
 ```
 
 `check --live` verifies provider infrastructure, private storage, public
@@ -218,7 +218,7 @@ deployment key. On the deferred route, set Base model on that same page after
 the key: a key alone leaves the deployment on a model it cannot bill.
 
 Never paste any provider key into chat or terminal output. `.env` is the one
-place a deployment key belongs, and `qm secrets push` moves it without printing
+place a deployment key belongs, and `cos secrets push` moves it without printing
 it.
 
 Open `webUiUrl`, sign in as the seeded administrator, send a message, and
@@ -226,7 +226,7 @@ receive a real model response. Use a specific request rather than a greeting,
 then confirm its generated sidebar title replaces the `Web chat` fallback. A
 missing title is one failed runtime assertion; inspect the core error log and
 rerun `check --live` before continuing. Ask the agent to create a fresh UUID in
-`/root/workspace/qm-computer-proof.txt`, then use the provider reference's
+`/root/workspace/cos-computer-proof.txt`, then use the provider reference's
 independent proof to verify that UUID outside the model transcript.
 
 ## 5. Configure connectors
@@ -244,11 +244,11 @@ Verify configured connectors appear and unconfigured connectors remain hidden.
 
 This is the agent in the workspace, not sign-in; a deployment using Slack
 sign-in already created its SSO app in step 3. Skip this when the bot was
-deferred. Otherwise read `.codex/skills/deploy-qm/references/slack.md`, then run:
+deferred. Otherwise read `.codex/skills/deploy-cos/references/slack.md`, then run:
 
 ```bash
-npm exec qm -- slack render
-npm exec qm -- outputs
+npm exec cos -- slack render
+npm exec cos -- outputs
 ```
 
 Create the app from the exact bot manifest URL. Enter its bot and app tokens in
@@ -268,7 +268,7 @@ Return:
 - pass/fail for health, the private live session canary, sign-in, manual web
   chat and generated title, agent-computer proof, connector visibility, user
   OAuth, Slack reply, conformance, and an idempotent deployment rerun;
-- `npm exec qm -- status`, logs, rollback, and teardown commands;
+- `npm exec cos -- status`, logs, rollback, and teardown commands;
 - recurring cost or manual work still owned by the operator, including model
   usage billed directly by the provider.
 
