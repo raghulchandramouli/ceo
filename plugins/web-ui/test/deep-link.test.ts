@@ -148,7 +148,7 @@ test("sent and pending email URLs use the same id route shape", () => {
 });
 
 test("in-app session links resolve to the session and optional message seq", () => {
-  const origin = "https://qm.example.com";
+  const origin = "https://cos.example.com";
   assert.deepEqual(sessionLinkTarget(`${origin}/s/abc`, origin, ""), { session: "abc", seq: null });
   assert.deepEqual(sessionLinkTarget(`${origin}/s/abc?seq=12`, origin, ""), { session: "abc", seq: 12 });
   assert.deepEqual(sessionLinkTarget("/ui/s/abc", origin, "/ui"), { session: "abc", seq: null });
@@ -157,7 +157,7 @@ test("in-app session links resolve to the session and optional message seq", () 
 });
 
 test("other links are not treated as session links", () => {
-  const origin = "https://qm.example.com";
+  const origin = "https://cos.example.com";
   assert.equal(sessionLinkTarget("https://elsewhere.example.com/s/abc", origin, ""), null);
   assert.equal(sessionLinkTarget(`${origin}/d/my-app/`, origin, ""), null);
   assert.equal(sessionLinkTarget(`${origin}/apps`, origin, ""), null);
@@ -166,7 +166,7 @@ test("other links are not treated as session links", () => {
 });
 
 test("in-app file links resolve to the file id", () => {
-  const origin = "https://qm.example.com";
+  const origin = "https://cos.example.com";
   assert.equal(fileLinkTarget(`${origin}/files?file=doc1`, origin, ""), "doc1");
   assert.equal(fileLinkTarget("/ui/files?file=doc1", origin, "/ui"), "doc1");
   assert.equal(fileLinkTarget(`${origin}/files`, origin, ""), null);
