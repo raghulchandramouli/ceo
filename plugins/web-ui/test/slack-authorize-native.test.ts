@@ -20,7 +20,7 @@ test("Slack account linking selects native OAuth and preserves the conversation 
   try {
     h.releaseSessions();
     await h.boot();
-    const card = document.querySelector("qm-slack-account")!;
+    const card = document.querySelector("cos-slack-account")!;
     history.replaceState(null, "", "/s/sess-deep?layout=single");
     (card.querySelector("button") as HTMLButtonElement).click();
     for (let i = 0; i < 100 && !card.textContent?.includes("Could not verify"); i++)
