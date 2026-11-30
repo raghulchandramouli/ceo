@@ -13,24 +13,24 @@ test("recalled personal Slack widget renders independently and respects installa
   try {
     h.releaseSessions();
     await h.boot();
-    const widget = Object.assign(document.createElement("qm-onboarding-welcome"), {
+    const widget = Object.assign(document.createElement("cos-onboarding-welcome"), {
       me: { org: "test", user: "tester", permissions: ["admin"] },
       widget: "slack-account",
       setupOnly: true,
       animateWelcome: false,
     });
     document.body.append(widget);
-    for (let i = 0; i < 100 && !widget.querySelector("qm-slack-account"); i++)
+    for (let i = 0; i < 100 && !widget.querySelector("cos-slack-account"); i++)
       await new Promise((resolve) => setTimeout(resolve, 10));
-    assert.ok(widget.querySelector("qm-slack-account"));
-    assert.equal(widget.querySelector("qm-onboarding-slack"), null);
+    assert.ok(widget.querySelector("cos-slack-account"));
+    assert.equal(widget.querySelector("cos-onboarding-slack"), null);
     assert.equal(widget.querySelector(".welcome-picker"), null);
     installed = false;
     window.dispatchEvent(new window.Event("focus"));
-    for (let i = 0; i < 100 && widget.querySelector("qm-slack-account"); i++)
+    for (let i = 0; i < 100 && widget.querySelector("cos-slack-account"); i++)
       await new Promise((resolve) => setTimeout(resolve, 10));
     assert.match(widget.textContent ?? "", /needs to be added/);
-    assert.equal(widget.querySelector("qm-slack-account"), null);
+    assert.equal(widget.querySelector("cos-slack-account"), null);
   } finally {
     globalThis.fetch = previousFetch;
     await h.close();
