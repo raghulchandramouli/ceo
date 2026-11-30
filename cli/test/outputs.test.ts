@@ -3,13 +3,13 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 import { deploymentOutputs, renderSlackFiles } from "../src/commands/outputs.ts";
 
-const config: QmConfig = {
+const config: CosConfig = {
   contract: 1,
   orgId: "acme",
-  publicUrl: "https://qm.acme.example/",
+  publicUrl: "https://cos.acme.example/",
   target: "fly",
   region: "sjc",
   flyOrg: "personal",
@@ -20,24 +20,24 @@ const config: QmConfig = {
   imageOverrides: {},
 };
 
-const slackOidcConfig: QmConfig = {
+const slackOidcConfig: CosConfig = {
   ...config,
   env: { core: { OIDC_AUTH_ENDPOINT: "https://slack.com/openid/connect/authorize" } },
 };
 
 test("email-first outputs return the bot, web, and settings URLs without advertising Slack SSO", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-outputs-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-outputs-"));
   try {
     renderSlackFiles(config, dir);
     const output = deploymentOutputs(config, dir);
     assert.equal(output.provider, "fly");
     assert.equal(output.providerAccountOrOrganization, "personal");
     assert.equal(output.region, "sjc");
-    assert.equal(output.webUiUrl, "https://qm.acme.example");
-    assert.equal(output.adminOnboardingUrl, "https://qm.acme.example/settings/onboarding");
-    assert.equal(output.adminConnectorsUrl, "https://qm.acme.example/settings/connectors");
-    assert.equal(output.userConnectionsUrl, "https://qm.acme.example/keychain");
-    assert.equal(output.healthUrl, "https://qm.acme.example/healthz");
+    assert.equal(output.webUiUrl, "https://cos.acme.example");
+    assert.equal(output.adminOnboardingUrl, "https://cos.acme.example/settings/onboarding");
+    assert.equal(output.adminConnectorsUrl, "https://cos.acme.example/settings/connectors");
+    assert.equal(output.userConnectionsUrl, "https://cos.acme.example/keychain");
+    assert.equal(output.healthUrl, "https://cos.acme.example/healthz");
     assert.equal(output.slack.bot.manifest, join(dir, "slack-app-manifest.yml"));
     assert.equal(output.slack.sso, undefined);
     assert.equal(existsSync(join(dir, "slack-sso-manifest.yml")), false);
@@ -45,30 +45,30 @@ test("email-first outputs return the bot, web, and settings URLs without adverti
     const bot = new URL(output.slack.bot.createUrl);
     assert.equal(bot.origin + bot.pathname, "https://api.slack.com/apps");
     assert.equal(bot.searchParams.get("new_app"), "1");
-    assert.match(bot.searchParams.get("manifest_yaml") ?? "", /name: qm/);
+    assert.match(bot.searchParams.get("manifest_yaml") ?? "", /name: cos/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("Slack OIDC outputs include the separate SSO app manifest", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-outputs-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-outputs-"));
   try {
     renderSlackFiles(slackOidcConfig, dir);
     const output = deploymentOutputs(slackOidcConfig, dir);
-    assert.equal(output.slack.sso?.signInUrl, "https://qm.acme.example/auth/login");
-    assert.equal(output.slack.sso?.redirectUrl, "https://qm.acme.example/auth/callback");
+    assert.equal(output.slack.sso?.signInUrl, "https://cos.acme.example/auth/login");
+    assert.equal(output.slack.sso?.redirectUrl, "https://cos.acme.example/auth/callback");
     assert.equal(output.slack.sso?.manifest, join(dir, "slack-sso-manifest.yml"));
     const sso = new URL(output.slack.sso!.createUrl);
-    assert.match(sso.searchParams.get("manifest_yaml") ?? "", /name: qm SSO/);
-    assert.match(sso.searchParams.get("manifest_yaml") ?? "", /qm\.acme\.example\/auth\/callback/);
+    assert.match(sso.searchParams.get("manifest_yaml") ?? "", /name: cos SSO/);
+    assert.match(sso.searchParams.get("manifest_yaml") ?? "", /cos\.acme\.example\/auth\/callback/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("outputs rejects stale manifests and slack render repairs them", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-outputs-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-outputs-"));
   try {
     renderSlackFiles(slackOidcConfig, dir);
     writeFileSync(join(dir, "slack-app-manifest.yml"), "display_information:\n  name: stale-agent\n");
@@ -77,12 +77,12 @@ test("outputs rejects stale manifests and slack render repairs them", () => {
     renderSlackFiles(slackOidcConfig, dir);
     writeFileSync(
       join(dir, "slack-sso-manifest.yml"),
-      "redirect_urls:\n  - https://wrong.example/?next=https://qm.acme.example/auth/callback\n",
+      "redirect_urls:\n  - https://wrong.example/?next=https://cos.acme.example/auth/callback\n",
     );
     assert.throws(() => deploymentOutputs(slackOidcConfig, dir), /do not match the current configuration/);
 
     renderSlackFiles(slackOidcConfig, dir);
-    assert.match(readFileSync(join(dir, "slack-sso-manifest.yml"), "utf8"), /qm\.acme\.example\/auth\/callback/);
+    assert.match(readFileSync(join(dir, "slack-sso-manifest.yml"), "utf8"), /cos\.acme\.example\/auth\/callback/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
