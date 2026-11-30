@@ -134,8 +134,8 @@ test("wrong owner, revoked membership, and expired requests never grant access",
 test("the card links the conversation inline and omits command-policy fields", async () => {
   const f = await fixture();
   const view = (await f.approvals.get(f.ask.id, "alice@example.com"))!;
-  const origin = await keychainApprovalOrigin(view, {}, "https://qm.example/web-ui");
-  assert.equal(origin, `https://qm.example/web-ui/s/${f.session.id}?seq=120`);
+  const origin = await keychainApprovalOrigin(view, {}, "https://cos.example/web-ui");
+  assert.equal(origin, `https://cos.example/web-ui/s/${f.session.id}?seq=120`);
   const card = keychainApprovalMessage(view, origin);
   const wire = JSON.stringify(card);
   assert.match(wire, /\|in the Reports conversation>/);
@@ -281,7 +281,7 @@ test("approval labels use the owner's session title without exposing inaccessibl
   await f.sessions.updateParticipantView(f.session.id, "alice@example.com", { title: "My nightly report" });
   const view = (await f.approvals.get(f.ask.id, "alice@example.com"))!;
   assert.equal(view.conversation, "My nightly report");
-  assert.match(JSON.stringify(keychainApprovalMessage(view, "https://qm.example/s/test")), /\|in My nightly report>/);
+  assert.match(JSON.stringify(keychainApprovalMessage(view, "https://cos.example/s/test")), /\|in My nightly report>/);
   f.sessions.getForParticipant = async () => null;
   const hidden = (await f.approvals.get(f.ask.id, "alice@example.com"))!;
   assert.equal(hidden.conversation, "the Reports conversation");
@@ -341,7 +341,7 @@ test("a sub-agent request shows in both sessions, and deciding anywhere syncs th
         messages: [
           {
             ts: "5.5",
-            metadata: { event_type: "qm_delivery", event_payload: { idempotency_key: `ask:${ask.id}:notice` } },
+            metadata: { event_type: "cos_delivery", event_payload: { idempotency_key: `ask:${ask.id}:notice` } },
           },
         ],
       }),
