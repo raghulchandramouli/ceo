@@ -594,7 +594,7 @@ test("retired credential import routes are not public", async () => {
 
 test("external-agent routes are not public and packages are not publicly downloadable", async () => {
   const retiredRoot = ["/v1", "/external", "-agents"].join("");
-  assert.equal((await fetch(`${base}/${["qm", "link.tgz"].join("-")}`)).status, 401);
+  assert.equal((await fetch(`${base}/${["cos", "link.tgz"].join("-")}`)).status, 401);
   for (const path of [
     `${retiredRoot}/link/register`,
     `${retiredRoot}/link/jobs/next`,
