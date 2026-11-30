@@ -227,15 +227,15 @@ test("client idempotency keys reach the agent namespaced to the signed-in person
 
 const SAFARI_IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
-const QM_IOS = "QM/42 CFNetwork/3826.500.62 Darwin/25.0.0";
+const COS_IOS = "COS/42 CFNetwork/3826.500.62 Darwin/25.0.0";
 
 test("each web turn and steer records the client surface it was sent from", async () => {
   for (const [headers, surface] of [
-    [{ "x-qm-client": "ios", "user-agent": SAFARI_IPHONE }, "ios"],
-    [{ "x-qm-client": "desktop", "user-agent": SAFARI_IPHONE }, "desktop"],
-    [{ "x-qm-client": "browser", "user-agent": QM_IOS }, "browser"],
-    [{ "user-agent": QM_IOS }, "ios"],
-    [{ "x-qm-client": "watch", "user-agent": QM_IOS }, "ios"],
+    [{ "x-cos-client": "ios", "user-agent": SAFARI_IPHONE }, "ios"],
+    [{ "x-cos-client": "desktop", "user-agent": SAFARI_IPHONE }, "desktop"],
+    [{ "x-cos-client": "browser", "user-agent": COS_IOS }, "browser"],
+    [{ "user-agent": COS_IOS }, "ios"],
+    [{ "x-cos-client": "watch", "user-agent": COS_IOS }, "ios"],
     [{ "user-agent": SAFARI_IPHONE }, "browser"],
   ] as const) {
     assert.equal((await post("/api/turn", { text: "hello" }, { headers })).status, 202);
@@ -244,7 +244,7 @@ test("each web turn and steer records the client surface it was sent from", asyn
   const steer = await post(
     "/api/runs/run-1/signal",
     { kind: "steer", text: "left", threadRef: "web:alice:default" },
-    { headers: { "x-qm-client": "ios" } },
+    { headers: { "x-cos-client": "ios" } },
   );
   assert.equal(steer.status, 200);
   assert.equal(signals.at(-1)!.signal.request?.clientSurface, "ios");
@@ -321,7 +321,7 @@ test("an approval replays the stored request with the decision, the approver's c
   const response = await post(
     "/api/approvals/a-1",
     { approved: true, scope: "session", idempotencyKey: "gesture-1" },
-    { headers: { "x-qm-client": "ios" } },
+    { headers: { "x-cos-client": "ios" } },
   );
   assert.equal(response.status, 202);
   assert.equal(((await response.json()) as { runId?: string }).runId, `run-${turns.length}`);
