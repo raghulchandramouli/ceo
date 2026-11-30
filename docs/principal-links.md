@@ -1,9 +1,9 @@
 # Principal links
 
-A person can reach qm through several sign-ins: a Slack account, an email
+A person can reach cos through several sign-ins: a Slack account, an email
 magic link, or a trusted OIDC provider. Each produces its own principal id
 (`jordan@acme.test`, `U0JORDAN`, `oidc:<issuer-hash>:<subject>`). Without a
-link, qm treats them as different people: a credential dropped from Slack is
+link, cos treats them as different people: a credential dropped from Slack is
 owned by the email principal, and the same founder signed in through OIDC is
 told the link is for someone else.
 
@@ -26,7 +26,7 @@ before proxying, and the keychain stores credentials under the canonical owner.
   can only be linked to a canonical principal that is already an admin.
 - **Links are flat.** A canonical principal is never itself linked onward, and
   a linked sign-in cannot become canonical for others.
-- **Only people are linked.** A QM system actor (`system:…`) is QM itself, and a
+- **Only people are linked.** A COS system actor (`system:…`) is COS itself, and a
   Slack bot or app is software, so a link with either one on either side is
   refused. The admin API answers 400, and the Slack connect flow answers 409
   with "These accounts need an administrator's help to connect. Your existing
@@ -34,11 +34,11 @@ before proxying, and the keychain stores credentials under the canonical owner.
 - **The directory says who is a bot.** Each directory sync copies Slack's
   `is_bot` for every member into `directory_members.is_bot`, as true or false.
   It stays empty (NULL) until a sync has written it, and a sign-in Slack doesn't
-  list, such as an OIDC sign-in, has no row at all. QM never reads an empty flag
+  list, such as an OIDC sign-in, has no row at all. COS never reads an empty flag
   as "a person":
   - **Linking.** A sign-in whose row says it is a bot counts as a bot on either
     side of a link. When the flag is empty, the link check falls back to the
-    sign-in's QM user, which is marked as an app once the bot has spoken to QM or
+    sign-in's COS user, which is marked as an app once the bot has spoken to COS or
     a sync has listed it as a bot.
   - **Repair at each sync.** A sign-in whose row says it is a bot, but that is
     linked onto someone else's user, moves to a new app user of its own. The same
@@ -67,11 +67,11 @@ before proxying, and the keychain stores credentials under the canonical owner.
   offboarding, and the person's kind) and deletes it. When the user it joins
   is an app, the work the sign-in already made becomes bot work in the same
   transaction: its loops are marked as a bot's and their automatic ship gates
-  are held, the same as when QM first marks a user as an app.
+  are held, the same as when COS first marks a user as an app.
 - **Links are reversible.** Deleting a link restores two separate principals.
   Records written while the link existed stay under the canonical id,
   including the merged user: the sign-in gets a new user of its own only
-  when it next writes to QM. A wrong link is an incident to reconcile, not
+  when it next writes to COS. A wrong link is an incident to reconcile, not
   just a row to delete.
 - **Deactivation follows the person.** Deactivating either id deactivates both.
 
@@ -98,20 +98,20 @@ link therefore stays effective for at most a minute of cached sessions.
 Each user has a generated UUID (`users.id`). Every sign-in, including the
 person's main one, is a row in `user_links` (`alias_id` → `user_id`), so a
 link is one more alias on an existing user. `users.primary_alias` names the
-main sign-in, which is the canonical id QM resolves to; a constraint keeps it
+main sign-in, which is the canonical id COS resolves to; a constraint keeps it
 one of the user's own aliases. `linked_by` (and `users.offboarded_by`) point at
-the acting admin's user. An actor QM has not met yet gets a user row with no
+the acting admin's user. An actor COS has not met yet gets a user row with no
 first-seen time, so they are referenced without being listed. Directory-derived
 links have no `linked_by`. Sign-ins are stored folded: emails lower-cased.
 
 ## Attested actors
 
 Memory providers with `attestActor` and attested MCP connectors receive the
-canonical id in the `x-qm-actor` header, so every linked sign-in reaches them
+canonical id in the `x-cos-actor` header, so every linked sign-in reaches them
 as one person. Actor-attested MCP and broker requests also carry
-`x-qm-actor-aliases`: a JSON array of the person's other linked sign-ins (visible
+`x-cos-actor-aliases`: a JSON array of the person's other linked sign-ins (visible
 ASCII, excluding the actor itself). For example, an invented actor
-`old@example.test` can carry `["provider:stable-7"]`. Only QM supplies these
+`old@example.test` can carry `["provider:stable-7"]`. Only COS supplies these
 headers. Consumers can resolve a provider identity without treating the canonical
 email as the provider's account id. Audience checks are unchanged; aliases are
 sent only to the same destination already trusted to receive the attested actor.
@@ -126,22 +126,22 @@ Unattested requests and per-user MCP authentication send neither attestation
 header. The MCP admin route, memory provider parser/brain registry and credential
 injection validator remain the configuration owners; there is no separate alias
 mode. Enabling actor attestation now trusts that destination with the linked
-identities as well as the canonical one. QM attests only ids of 1 to 256 visible ASCII characters (`!`
+identities as well as the canonical one. COS attests only ids of 1 to 256 visible ASCII characters (`!`
 through `~`), the rule the credential broker also applies to its actor; the
 broker checks the turn's own principal id and sends it unchanged. Slack
 ids and OIDC principals (`oidc:<issuer hash>:<subject>`) are ASCII; an email
 principal with non-ASCII characters, or any id over 256 characters, is not
-attested. QM makes no call for such a member and reports `invalid_actor`;
+attested. COS makes no call for such a member and reports `invalid_actor`;
 link them to a conforming canonical id.
 
 An attested call reads as that person, so its answer can hold what only they may
-see. QM therefore attests a person only to that person, in their own personal
+see. COS therefore attests a person only to that person, in their own personal
 scope: never where others read the answer, never in someone else's personal
-scope, and never for a QM system actor (`system:…`) or for a Slack bot's work
+scope, and never for a COS system actor (`system:…`) or for a Slack bot's work
 that runs in the person's name. A memory route to an
 `attestActor` provider may list only `personal` or `personal:<id>` selectors, and
-QM refuses any other at startup. Attested MCP connectors are offered and called
-only in the person's direct conversation with QM, not in channels, group
+COS refuses any other at startup. Attested MCP connectors are offered and called
+only in the person's direct conversation with COS, not in channels, group
 conversations or projects, unless an administrator sets the connector's
 `attestAudience` to `any` ([mcp-connectors.md](./mcp-connectors.md)): the answer
 then reaches everyone in the conversation, so set it only for a connector whose
@@ -152,7 +152,7 @@ attests nobody. The credential broker refuses an actor-attested credential anywh
 else with `private_only`, unless the credential's `injection.audience` is `any`
 (which requires `injection.actor`). It then follows the same rule as such a
 connector: in every conversation, the internal person the turn acts for, never a
-QM system actor, guest or bot. A published
+COS system actor, guest or bot. A published
 app's token belongs to its publisher's personal scope, so apps attest their
 publisher.
 
