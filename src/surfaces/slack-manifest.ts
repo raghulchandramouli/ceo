@@ -30,7 +30,7 @@ export function buildSlackAppManifest(opts: {
   orgDeploy?: boolean;
 }): Record<string, unknown> {
   const manifest = loadTemplate();
-  const label = [...(opts.name?.trim() || "qm")].slice(0, 35).join("");
+  const label = [...(opts.name?.trim() || "cos")].slice(0, 35).join("");
   const desc = [...(opts.description?.trim() || `${label} workspace agent`)].slice(0, 140).join("");
   manifest.display_information.name = label;
   manifest.display_information.description = desc;
