@@ -13,7 +13,7 @@ const assets = new Map(
   ]),
 );
 
-const owner = (process.env.QM_APP_OWNER ?? "").toLowerCase();
+const owner = (process.env.COS_APP_OWNER ?? "").toLowerCase();
 const google = brokerClient({
   apiUrl: process.env.AGENT_API_URL ?? "",
   token: process.env.AGENT_CREDENTIAL_TOKEN ?? "",
