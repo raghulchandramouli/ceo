@@ -5,10 +5,10 @@ import { JSDOM } from "jsdom";
 test("injectBranding rewrites the tab title with the escaped label when a suffix is given", async () => {
   const { injectBranding } = await import("../../chassis/src/branding.ts");
   const shell =
-    '<!doctype html><html><head><title>QM · Web</title><meta name="brand-self-label" content="Agent" /></head><body></body></html>';
+    '<!doctype html><html><head><title>COS · Web</title><meta name="brand-self-label" content="Agent" /></head><body></body></html>';
   const branded = injectBranding(shell, { selfLabel: "straylight" }, { titleSuffix: "· Web" });
   assert.match(branded, /<title>straylight · Web<\/title>/);
-  assert.match(injectBranding(shell, {}, { titleSuffix: "· Web" }), /<title>QM · Web<\/title>/);
+  assert.match(injectBranding(shell, {}, { titleSuffix: "· Web" }), /<title>COS · Web<\/title>/);
   const hostile = injectBranding(shell, { selfLabel: "x</title><script>alert(1)</script>" }, { titleSuffix: "· Web" });
   assert.doesNotMatch(hostile, /<script>/i);
   assert.match(hostile, /<title>x&lt;\/title&gt;/);
@@ -51,16 +51,16 @@ test("brandName() reads the injected self-label and falls back to the product na
   } finally {
     delete (globalThis as { document?: Document }).document;
   }
-  assert.equal(brandName!(), "QM");
+  assert.equal(brandName!(), "COS");
 });
 
 test("the installable-app metadata follows the brand: manifest link, touch icon, home-screen title", async () => {
   const { injectBranding } = await import("../../chassis/src/branding.ts");
   const shell =
-    '<html><head><meta name="brand-self-label" content="QM" /><meta name="apple-mobile-web-app-title" content="QM" /></head></html>';
+    '<html><head><meta name="brand-self-label" content="COS" /><meta name="apple-mobile-web-app-title" content="COS" /></head></html>';
   const branded = injectBranding(shell, { selfLabel: 'Ship "Q"' });
   assert.match(branded, /<meta name="apple-mobile-web-app-title" content="Ship &quot;Q&quot;" \/>/);
-  assert.match(injectBranding(shell, {}), /<meta name="apple-mobile-web-app-title" content="QM" \/>/);
+  assert.match(injectBranding(shell, {}), /<meta name="apple-mobile-web-app-title" content="COS" \/>/);
 });
 
 test("injectBranding flags the page only when an org configured a mark, so the UI has no default mark", async () => {
