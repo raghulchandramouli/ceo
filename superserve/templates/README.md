@@ -1,6 +1,6 @@
 # Agent template
 
-`qm-agent.ts` builds the `qm-agent-<release>` template used by the Superserve
+`cos-agent.ts` builds the `cos-agent-<release>` template used by the Superserve
 sandbox backend.
 
 ## Contents
@@ -13,7 +13,7 @@ The template uses `ubuntu:24.04` on linux/amd64 and includes:
 
 Tool versions are pinned in the build script. Downloaded Node and CLI archives
 are checksum-verified. Python and pip wrappers select the virtual environment
-regardless of the exec environment's `PATH`. Commands run as root; QM sets `HOME`
+regardless of the exec environment's `PATH`. Commands run as root; COS sets `HOME`
 to `SUPERSERVE_HOME_DIR` (default `/root`) and uses `<home>/workspace`.
 
 Deployment tools and skills are installed during provisioning. The optional
@@ -29,7 +29,7 @@ on the template, not at sandbox creation.
 
 ```sh
 export SUPERSERVE_API_KEY=your-superserve-api-key
-node superserve/templates/qm-agent.ts --release 0.1.0 --wait
+node superserve/templates/cos-agent.ts --release 0.1.0 --wait
 ```
 
 `--release` names the template; use the release tag your deployment runs.
@@ -40,7 +40,7 @@ API endpoint.
 A ready template with the same name is reused. Failed builds are replaced;
 `--force` also replaces a ready template. Names are unique within a team.
 
-Set `SUPERSERVE_TEMPLATE=qm-agent-<release>` on core after the build succeeds.
+Set `SUPERSERVE_TEMPLATE=cos-agent-<release>` on core after the build succeeds.
 The backend requires a ready template with this toolchain.
 
 Rebuilding under the same name does not update existing sandboxes. Changing
@@ -58,10 +58,10 @@ To roll out larger sandboxes:
 1. Pause ongoing jobs, commit and push source changes to Git, and export other
    needed resident files before replacing sandboxes.
 2. Build under a new template name, for example:
-   `node superserve/templates/qm-agent.ts --release 0.1.0-8cpu-16ram-32disk --vcpu 8 --memory-mib 16384 --disk-mib 32768 --wait`.
+   `node superserve/templates/cos-agent.ts --release 0.1.0-8cpu-16ram-32disk --vcpu 8 --memory-mib 16384 --disk-mib 32768 --wait`.
 3. Verify it with
-   `node superserve/templates/verify-qm-agent.ts --template qm-agent-0.1.0-8cpu-16ram-32disk`.
-4. Set `SUPERSERVE_TEMPLATE=qm-agent-0.1.0-8cpu-16ram-32disk` on core and deploy. This replaces
+   `node superserve/templates/verify-cos-agent.ts --template cos-agent-0.1.0-8cpu-16ram-32disk`.
+4. Set `SUPERSERVE_TEMPLATE=cos-agent-0.1.0-8cpu-16ram-32disk` on core and deploy. This replaces
    existing scope sandboxes on use and deletes their old resident files; it does
    not resize them in place. Restore exported work into the new sandboxes.
 5. Check `nproc`, `free -h`, and `df -h /root/workspace` in a new sandbox, then
@@ -76,7 +76,7 @@ rollout.
 ## Verify
 
 ```sh
-node superserve/templates/verify-qm-agent.ts --release 0.1.0
+node superserve/templates/verify-cos-agent.ts --release 0.1.0
 ```
 
 The verifier creates a sandbox, checks its tools, workspace, Python environment,
