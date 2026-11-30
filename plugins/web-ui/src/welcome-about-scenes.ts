@@ -95,7 +95,7 @@ export function castAs(names: { company?: string | null; you?: string | null; te
 
 const appHost = () => `claims.${cast.company.toLowerCase().replaceAll(" ", "")}.apps`;
 
-type Who = keyof typeof DEMO.people | "qm";
+type Who = keyof typeof DEMO.people | "cos";
 interface Cue {
   at?: number;
   out?: number;
@@ -110,18 +110,18 @@ const timing = ({ at, out, mark }: Cue) =>
     out === undefined ? "" : `--out:${out};`,
     mark === undefined ? "" : `--mark:${mark};`,
   ].join("");
-const nameOf = (who: Who) => (who === "qm" ? "QM" : cast[who]);
+const nameOf = (who: Who) => (who === "cos" ? "COS" : cast[who]);
 
 function avatar(who: Who, size: number, round = false): TemplateResult {
   const shape = round ? " round" : "";
-  if (who === "qm")
-    return html`<span class="ava qm${shape}" style="--s:${size}px">${nameOf("qm")}${brandMark()}</span>`;
+  if (who === "cos")
+    return html`<span class="ava cos${shape}" style="--s:${size}px">${nameOf("cos")}${brandMark()}</span>`;
   return html`<span class="ava pale${shape}" style="--s:${size}px;background:${DEMO.people[who].tint}"
     >${nameOf(who)[0]}</span
   >`;
 }
 
-const mention = html`<span class="mention">@qm</span>`;
+const mention = html`<span class="mention">@cos</span>`;
 const dots = html`<span class="dots"><i></i><i></i><i></i></span>`;
 
 function swap(before: TemplateResult | string, after: TemplateResult | string, at: number): TemplateResult {
@@ -136,7 +136,7 @@ function slackMessage(who: Who, time: string, body: TemplateResult, at?: number)
     ${avatar(who, 30)}
     <div class="sl-b">
       <div class="sl-h">
-        <b>${nameOf(who)}</b>${who === "qm" ? html`<i class="sl-app">APP</i>` : nothing}<time>${time}</time>
+        <b>${nameOf(who)}</b>${who === "cos" ? html`<i class="sl-app">APP</i>` : nothing}<time>${time}</time>
       </div>
       ${body}
     </div>
@@ -157,7 +157,7 @@ export function slackScene(step: 0 | 1): TemplateResult {
     <div class="sl-msgs">
       ${slackMessage("maya", "9:41 AM", html`<div class="sl-t">${mention} ${tool.ask}</div>`, live(500))}
       ${slackMessage(
-        "qm",
+        "cos",
         "9:41 AM",
         html`<div class="sl-t">${tool.reply}</div>
           ${slackCard(tool.card, live(3100), true)}`,
@@ -167,7 +167,7 @@ export function slackScene(step: 0 | 1): TemplateResult {
         step
           ? html`${slackMessage("dev", "9:42 AM", html`<div class="sl-t">${mention} ${ritual.ask}</div>`, 500)}
             ${slackMessage(
-              "qm",
+              "cos",
               "9:42 AM",
               html`<div class="sl-t">${ritual.reply}</div>
                 ${slackCard(ritual.card, 3100, false)}`,
@@ -198,7 +198,7 @@ function composer(typed: WebFrame["typed"]): TemplateResult {
     >${typed.text}</span
   >`;
   return swap(
-    html`<span class="ph">Ask QM anything</span>`,
+    html`<span class="ph">Ask COS anything</span>`,
     swap(writing, html`<span class="ph">Ask anything</span>`, typed.send),
     350,
   );
@@ -241,7 +241,7 @@ function userTurn(who: Who, text: string, at: number, named = false): TemplateRe
 }
 
 const reply = (body: TemplateResult | string, at: number) =>
-  html`<div class="wb-qm cue" style=${timing({ at })}>${body}</div>`;
+  html`<div class="wb-cos cue" style=${timing({ at })}>${body}</div>`;
 
 function collabScene(): TemplateResult {
   const { collab, tool } = DEMO;
