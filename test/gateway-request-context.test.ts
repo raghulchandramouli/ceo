@@ -40,10 +40,10 @@ const cronContext = {
 };
 
 const cronHeaders = {
-  "x-qm-session-id": "session-cron",
-  "x-qm-actor": pseudonym("owner@example.com"),
-  "x-qm-scope": "channel:C123",
-  "x-qm-origin": "cron",
+  "x-cos-session-id": "session-cron",
+  "x-cos-actor": pseudonym("owner@example.com"),
+  "x-cos-scope": "channel:C123",
+  "x-cos-origin": "cron",
 };
 
 function turn(extra: Partial<AgentTurnInput> = {}): AgentTurnInput {
@@ -72,12 +72,12 @@ test("a gateway turn carries the session, actor, scope, purpose and origin it wo
   assert.equal((await withModelRequestContext(cronContext, () => harness.runTurn(turn()))).reply, "ok");
   assert.equal(requests.at(-1)!.url, "https://gateway.test/v1/messages");
   assert.equal(requests.at(-1)!.headers.get("api-key"), "gateway-key");
-  assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { ...cronHeaders, "x-qm-purpose": "turn" });
+  assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { ...cronHeaders, "x-cos-purpose": "turn" });
 
   await withModelRequestContext({ sessionId: "session-bare" }, () => harness.runTurn(turn()));
   assert.deepEqual(contextHeaders(requests.at(-1)!.headers), {
-    "x-qm-session-id": "session-bare",
-    "x-qm-purpose": "turn",
+    "x-cos-session-id": "session-bare",
+    "x-cos-purpose": "turn",
   });
 });
 
@@ -91,8 +91,8 @@ test("the gateway gets keyed pseudonyms for people, and none without a key", asy
   );
   assert.deepEqual(contextHeaders(requests.at(-1)!.headers), {
     ...cronHeaders,
-    "x-qm-scope": `personal:${pseudonym("owner@example.com")}`,
-    "x-qm-purpose": "turn",
+    "x-cos-scope": `personal:${pseudonym("owner@example.com")}`,
+    "x-cos-purpose": "turn",
   });
   assert.ok(!JSON.stringify([...requests.at(-1)!.headers]).includes("owner@example.com"));
 
@@ -103,9 +103,9 @@ test("the gateway gets keyed pseudonyms for people, and none without a key", asy
     ),
   );
   assert.deepEqual(contextHeaders(requests.at(-1)!.headers), {
-    "x-qm-session-id": "session-cron",
-    "x-qm-origin": "cron",
-    "x-qm-purpose": "turn",
+    "x-cos-session-id": "session-cron",
+    "x-cos-origin": "cron",
+    "x-cos-purpose": "turn",
   });
 });
 
@@ -115,19 +115,19 @@ test("context values the credential broker could not attest are left off", async
     routes: createModelRoutes({ defaultModelId: "claude-haiku-4-5", modelGateway: gateway }),
   });
 
-  for (const actorId of ["Owner Example", "a".repeat(257), "owner@example.com\r\nx-qm-scope: org:other"]) {
+  for (const actorId of ["Owner Example", "a".repeat(257), "owner@example.com\r\nx-cos-scope: org:other"]) {
     await withModelRequestContext({ ...cronContext, actorId }, () => harness.runTurn(turn()));
     assert.deepEqual(contextHeaders(requests.at(-1)!.headers), {
-      "x-qm-session-id": "session-cron",
-      "x-qm-scope": "channel:C123",
-      "x-qm-origin": "cron",
-      "x-qm-purpose": "turn",
+      "x-cos-session-id": "session-cron",
+      "x-cos-scope": "channel:C123",
+      "x-cos-origin": "cron",
+      "x-cos-purpose": "turn",
     });
   }
   await withModelRequestContext({ sessionId: "", scopeId: "channel:café", origin: "cron" }, () =>
     harness.runTurn(turn()),
   );
-  assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { "x-qm-origin": "cron", "x-qm-purpose": "turn" });
+  assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { "x-cos-origin": "cron", "x-cos-purpose": "turn" });
 });
 
 test("turns on a user's or the org's own provider key send no request context", async (t) => {
@@ -189,7 +189,7 @@ test("every helper call keeps its work's context and names its own purpose", asy
 
   for (const [purpose, call] of Object.entries(helpers)) {
     await withModelRequestContext(cronContext, call).catch(() => undefined);
-    assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { ...cronHeaders, "x-qm-purpose": purpose }, purpose);
+    assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { ...cronHeaders, "x-cos-purpose": purpose }, purpose);
   }
 });
 
@@ -215,7 +215,7 @@ test("the goal governor judges with its turn's context", async (t) => {
   );
 
   await withModelRequestContext(cronContext, () => router.runTurn(turn()));
-  assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { ...cronHeaders, "x-qm-purpose": "judge" });
+  assert.deepEqual(contextHeaders(requests.at(-1)!.headers), { ...cronHeaders, "x-cos-purpose": "judge" });
 });
 
 async function listen(t: TestContext, handler: RequestListener): Promise<string> {
@@ -237,7 +237,7 @@ async function gatewayApp(
       res.writeHead(404);
       return res.end();
     }
-    const headers = Object.fromEntries(Object.entries(req.headers).filter(([name]) => name.startsWith("x-qm-")));
+    const headers = Object.fromEntries(Object.entries(req.headers).filter(([name]) => name.startsWith("x-cos-")));
     seen.push(headers);
     await hold?.(headers);
     res.writeHead(200, { "content-type": "text/event-stream" });
@@ -253,7 +253,7 @@ async function gatewayApp(
   const sent = (purpose: string, sessionId?: string) =>
     seen.find(
       (headers) =>
-        headers["x-qm-purpose"] === purpose && (sessionId === undefined || headers["x-qm-session-id"] === sessionId),
+        headers["x-cos-purpose"] === purpose && (sessionId === undefined || headers["x-cos-session-id"] === sessionId),
     );
   const built = buildApp(config);
   built.runtime.start();
@@ -274,26 +274,26 @@ test("app turns and their helper calls tell the gateway which session they serve
   await settle(async () => !!sent("title") && !!sent("memory_capture"));
   const session = (await built.sessions.get(dm.sessionId!))!;
   const parent = {
-    "x-qm-session-id": session.id,
-    "x-qm-actor": pseudonym("U1"),
-    "x-qm-scope": `personal:${pseudonym("U1")}`,
+    "x-cos-session-id": session.id,
+    "x-cos-actor": pseudonym("U1"),
+    "x-cos-scope": `personal:${pseudonym("U1")}`,
   };
   assert.deepEqual(sent("security_screen"), {
-    "x-qm-actor": pseudonym("U1"),
-    "x-qm-scope": `personal:${pseudonym("U1")}`,
-    "x-qm-purpose": "security_screen",
+    "x-cos-actor": pseudonym("U1"),
+    "x-cos-scope": `personal:${pseudonym("U1")}`,
+    "x-cos-purpose": "security_screen",
   });
-  assert.deepEqual(sent("turn"), { ...parent, "x-qm-origin": "conversation", "x-qm-purpose": "turn" });
-  assert.deepEqual(sent("title"), { ...parent, "x-qm-origin": "conversation", "x-qm-purpose": "title" });
+  assert.deepEqual(sent("turn"), { ...parent, "x-cos-origin": "conversation", "x-cos-purpose": "turn" });
+  assert.deepEqual(sent("title"), { ...parent, "x-cos-origin": "conversation", "x-cos-purpose": "title" });
   assert.deepEqual(sent("memory_capture"), {
     ...parent,
-    "x-qm-origin": "conversation",
-    "x-qm-purpose": "memory_capture",
+    "x-cos-origin": "conversation",
+    "x-cos-purpose": "memory_capture",
   });
-  const titles = () => seen.filter((headers) => headers["x-qm-purpose"] === "title");
+  const titles = () => seen.filter((headers) => headers["x-cos-purpose"] === "title");
   const before = titles().length;
   await built.app.regenerateTitle(session.id, "U1");
-  assert.deepEqual(titles().slice(before), [{ ...parent, "x-qm-origin": "conversation", "x-qm-purpose": "title" }]);
+  assert.deepEqual(titles().slice(before), [{ ...parent, "x-cos-origin": "conversation", "x-cos-purpose": "title" }]);
 
   const ambient = await built.app.turn({
     surface: "slack",
@@ -304,11 +304,11 @@ test("app turns and their helper calls tell the gateway which session they serve
   });
   const channel = (await built.sessions.get(ambient.sessionId!))!;
   assert.deepEqual(sent("detect"), {
-    "x-qm-session-id": channel.id,
-    "x-qm-actor": pseudonym("U1"),
-    "x-qm-scope": channel.scopeId,
-    "x-qm-origin": "conversation",
-    "x-qm-purpose": "detect",
+    "x-cos-session-id": channel.id,
+    "x-cos-actor": pseudonym("U1"),
+    "x-cos-scope": channel.scopeId,
+    "x-cos-origin": "conversation",
+    "x-cos-purpose": "detect",
   });
 
   await built.app.setChannelPolicy("C2", "", "U-admin", undefined, undefined, true);
@@ -316,7 +316,7 @@ test("app turns and their helper calls tell the gateway which session they serve
     { container: "C2", ts: "1.0", authorId: "U1", text: "did the launch slip?", createdAt: 1 },
   ]);
   await settle(async () => Boolean(sent("ambient_judge")));
-  assert.deepEqual(sent("ambient_judge"), { "x-qm-scope": "channel:C2", "x-qm-purpose": "ambient_judge" });
+  assert.deepEqual(sent("ambient_judge"), { "x-cos-scope": "channel:C2", "x-cos-purpose": "ambient_judge" });
 
   const cron = await built.sessions.getOrCreateByThread("agent:main:cron:nightly", "dm", session.scopeId);
   const child = await built.sessions.getOrCreateByThread("agent:main:subagent:context", "dm", session.scopeId);
@@ -336,9 +336,9 @@ test("app turns and their helper calls tell the gateway which session they serve
   );
   assert.deepEqual(sent("turn", child.id), {
     ...parent,
-    "x-qm-session-id": child.id,
-    "x-qm-origin": "cron",
-    "x-qm-purpose": "turn",
+    "x-cos-session-id": child.id,
+    "x-cos-origin": "cron",
+    "x-cos-purpose": "turn",
   });
 });
 
@@ -351,9 +351,9 @@ test("API work carries its token's turn, the admin replaying screens, or the mem
 
   await built.memory.capture("personal:U2", ["Prefers tea"], Date.now(), { actorId: "U2", context: "conversation" });
   assert.deepEqual(sent("memory_classification"), {
-    "x-qm-actor": pseudonym("U2"),
-    "x-qm-scope": `personal:${pseudonym("U2")}`,
-    "x-qm-purpose": "memory_classification",
+    "x-cos-actor": pseudonym("U2"),
+    "x-cos-scope": `personal:${pseudonym("U2")}`,
+    "x-cos-purpose": "memory_classification",
   });
 
   const capability = await mintCapabilityToken(
@@ -374,11 +374,11 @@ test("API work carries its token's turn, the admin replaying screens, or the mem
   });
   assert.equal(captured.status, 200, await captured.text());
   assert.deepEqual(sent("memory_classification", "session-agent"), {
-    "x-qm-session-id": "session-agent",
-    "x-qm-actor": pseudonym("U1"),
-    "x-qm-scope": `personal:${pseudonym("U1")}`,
-    "x-qm-origin": "webhook",
-    "x-qm-purpose": "memory_classification",
+    "x-cos-session-id": "session-agent",
+    "x-cos-actor": pseudonym("U1"),
+    "x-cos-scope": `personal:${pseudonym("U1")}`,
+    "x-cos-origin": "webhook",
+    "x-cos-purpose": "memory_classification",
   });
 
   const enabled = await fetch(`${base}/v1/admin/model-registry/claude-haiku-4-5/enable`, {
@@ -388,9 +388,9 @@ test("API work carries its token's turn, the admin replaying screens, or the mem
   });
   assert.equal(enabled.status, 200, await enabled.text());
   assert.deepEqual(sent("probe"), {
-    "x-qm-actor": pseudonym("admin-alice"),
-    "x-qm-scope": "org:default-org",
-    "x-qm-purpose": "probe",
+    "x-cos-actor": pseudonym("admin-alice"),
+    "x-cos-scope": "org:default-org",
+    "x-cos-purpose": "probe",
   });
 });
 
@@ -399,7 +399,7 @@ test("debounced memory capture keeps the context of the turn it came from, even 
   const bothTurnsInFlight = new Promise<void>((resolve) => (release = resolve));
   let turnsInFlight = 0;
   const { built, sent } = await gatewayApp(t, { memoryCaptureQuietMs: 200 }, async (headers) => {
-    if (headers["x-qm-purpose"] !== "turn") return;
+    if (headers["x-cos-purpose"] !== "turn") return;
     if (++turnsInFlight === 2) release();
     await bothTurnsInFlight;
   });
@@ -419,11 +419,11 @@ test("debounced memory capture keeps the context of the turn it came from, even 
   await settle(async () => Object.values(sessions).every((id) => !!sent("memory_capture", id)));
   for (const [id, sessionId] of Object.entries(sessions))
     assert.deepEqual(sent("memory_capture", sessionId), {
-      "x-qm-session-id": sessionId,
-      "x-qm-actor": pseudonym(id),
-      "x-qm-scope": `personal:${pseudonym(id)}`,
-      "x-qm-origin": "conversation",
-      "x-qm-purpose": "memory_capture",
+      "x-cos-session-id": sessionId,
+      "x-cos-actor": pseudonym(id),
+      "x-cos-scope": `personal:${pseudonym(id)}`,
+      "x-cos-origin": "conversation",
+      "x-cos-purpose": "memory_capture",
     });
 });
 
@@ -452,6 +452,6 @@ test("decision rules on the gateway carry the same keyed actor as the turn they 
     text: "plan the migration",
   });
   await settle(async () => !!sent("decision"));
-  assert.equal(sent("decision")!["x-qm-actor"], pseudonym("U1"));
-  assert.equal(sent("decision")!["x-qm-actor"], sent("turn")!["x-qm-actor"]);
+  assert.equal(sent("decision")!["x-cos-actor"], pseudonym("U1"));
+  assert.equal(sent("decision")!["x-cos-actor"], sent("turn")!["x-cos-actor"]);
 });
