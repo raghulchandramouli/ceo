@@ -40,7 +40,7 @@ test("inbox sidebar restores its conversation and releases it on native navigati
     assert.equal(host.textContent, "");
     pane.dispose();
     render(inboxChat(), host);
-    const deniedSidebar = host.querySelector("qm-inbox-chat") as HTMLElement & { updateComplete: Promise<boolean> };
+    const deniedSidebar = host.querySelector("cos-inbox-chat") as HTMLElement & { updateComplete: Promise<boolean> };
     await deniedSidebar.updateComplete;
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(deniedSidebar.querySelector("textarea"), null);
@@ -50,7 +50,7 @@ test("inbox sidebar restores its conversation and releases it on native navigati
     appState.me.permissions = ["inbox"];
     render(inboxChat(), host);
     await until(() => Boolean(host.querySelector("textarea")));
-    const sidebar = host.querySelector("qm-inbox-chat")!;
+    const sidebar = host.querySelector("cos-inbox-chat")!;
     const conversation = allConversations().find(
       (entry: { state: { threadRef: string } }) => entry.state.threadRef === session.threadRef,
     );
@@ -164,14 +164,14 @@ test("inbox assistant panel hides, reopens, and remembers the choice", async () 
     const { drawAll } = await vite.ssrLoadModule("/src/inbox.ts");
     drawAll();
     const toggle = () => host.querySelector<HTMLButtonElement>(".inbox-assistant-toggle")!;
-    assert.ok(host.querySelector("qm-inbox-chat"));
+    assert.ok(host.querySelector("cos-inbox-chat"));
     assert.equal(toggle().getAttribute("aria-label"), "Hide assistant");
     toggle().click();
-    assert.equal(host.querySelector("qm-inbox-chat"), null);
+    assert.equal(host.querySelector("cos-inbox-chat"), null);
     assert.equal(toggle().getAttribute("aria-label"), "Show assistant");
     assert.equal(dom.window.localStorage.getItem("web-ui:inbox-assistant-hidden"), "1");
     toggle().click();
-    assert.ok(host.querySelector("qm-inbox-chat"));
+    assert.ok(host.querySelector("cos-inbox-chat"));
     assert.equal(dom.window.localStorage.getItem("web-ui:inbox-assistant-hidden"), "0");
   } finally {
     host.replaceChildren();
