@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { freePort } from "../scripts/dev/lib/proc.ts";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const work = mkdtempSync(join(tmpdir(), "qm-web-release-"));
+const work = mkdtempSync(join(tmpdir(), "cos-web-release-"));
 const dataDir = join(work, "data");
 mkdirSync(dataDir);
 
@@ -39,7 +39,7 @@ const fakeAws = join(work, "aws");
 writeFileSync(fakeAws, FAKE_AWS);
 chmodSync(fakeAws, 0o755);
 
-const configPath = join(work, "qm.config.jsonc");
+const configPath = join(work, "cos.config.jsonc");
 writeFileSync(
   configPath,
   JSON.stringify({
@@ -68,7 +68,7 @@ function bundle(name: string, marker: string): { dir: string; asset: string } {
 function publish(args: string[]): string {
   const r = spawnSync(
     process.execPath,
-    [join(repo, "cli/bin/qm.ts"), "ui", "publish", "--config", configPath, ...args],
+    [join(repo, "cli/bin/cos.ts"), "ui", "publish", "--config", configPath, ...args],
     {
       encoding: "utf8",
       env: { ...process.env, AWS_BIN: fakeAws, FAKE_S3_ROOT: dataDir, NO_COLOR: "1" },
@@ -144,7 +144,7 @@ test("a running core serves each published web UI release without restarting", a
   const idB = publish(["--dir", b.dir]);
   assert.notEqual(idB, idA);
   const tookB = await waitFor("release B", async () => (await page()).includes("release-bravo"), 10_000);
-  t.diagnostic(`release B served ${tookB} ms after qm ui publish returned`);
+  t.diagnostic(`release B served ${tookB} ms after cos ui publish returned`);
 
   const oldAsset = await fetch(`http://127.0.0.1:${publicPort}/${a.asset}`);
   assert.equal(oldAsset.status, 200);
