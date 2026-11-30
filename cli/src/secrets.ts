@@ -1,6 +1,6 @@
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { serviceHost, type DeclaredServiceName } from "./services.ts";
-import { effectiveModelProvider, type ModelProvider, type QmConfig } from "./config.ts";
+import { effectiveModelProvider, type ModelProvider, type CosConfig } from "./config.ts";
 import { TARGET_ENV_DEFAULTS } from "./target-env-defaults.ts";
 import { deploymentSecretValue, isInvalidSecret } from "./util.ts";
 
@@ -15,7 +15,7 @@ type SecretCondition =
   | { kind: "service-absent"; service: DeclaredServiceName }
   | { kind: "all"; conditions: SecretCondition[] }
   | { kind: "any"; conditions: SecretCondition[] }
-  | { kind: "target"; target: QmConfig["target"] }
+  | { kind: "target"; target: CosConfig["target"] }
   | { kind: "model-provider"; provider: ModelProvider };
 
 export interface SecretSpec {
@@ -25,12 +25,12 @@ export interface SecretSpec {
   required: boolean | { when: SecretCondition; optional?: true; optionalOtherwise?: true };
   description: string;
   generate?: string;
-  managedBy?: ManagedBy | Partial<Record<QmConfig["target"] | "default", ManagedBy>>;
+  managedBy?: ManagedBy | Partial<Record<CosConfig["target"] | "default", ManagedBy>>;
 }
 
 type ManagedBy = "operator" | "terraform" | "render";
 
-export function managedByFor(spec: SecretSpec, target: QmConfig["target"]): ManagedBy {
+export function managedByFor(spec: SecretSpec, target: CosConfig["target"]): ManagedBy {
   if (typeof spec.managedBy === "string") return spec.managedBy;
   return spec.managedBy?.[target] ?? spec.managedBy?.default ?? "operator";
 }
@@ -470,7 +470,7 @@ export const FIRST_PARTY_SECRET_SPECS: readonly SecretSpec[] = [
     service: "core",
     required: false,
     description:
-      "Sender for external-user invitations sent from the Users settings page or by chatting with QM; the same verified sender the sign-in broker uses.",
+      "Sender for external-user invitations sent from the Users settings page or by chatting with COS; the same verified sender the sign-in broker uses.",
   },
   {
     name: "RESEND_API_KEY",
@@ -486,7 +486,7 @@ export const FIRST_PARTY_SECRET_SPECS: readonly SecretSpec[] = [
     service: "core",
     required: false,
     description:
-      "Lets core email invitations to external users, added from the Users settings page or by chatting with QM, through Resend.",
+      "Lets core email invitations to external users, added from the Users settings page or by chatting with COS, through Resend.",
   },
   {
     name: "SMTP_HOST",
@@ -517,7 +517,7 @@ export const FIRST_PARTY_SECRET_SPECS: readonly SecretSpec[] = [
   },
 ];
 
-function conditionMatches(config: QmConfig, condition: SecretCondition): boolean {
+function conditionMatches(config: CosConfig, condition: SecretCondition): boolean {
   if (condition.kind === "background-work-control")
     return config.target === "aws" && config.aws?.backgroundWorkControl === true;
   if (condition.kind === "sandbox-backend") {
@@ -548,17 +548,17 @@ function conditionMatches(config: QmConfig, condition: SecretCondition): boolean
   return value === condition.value;
 }
 
-function targetEnvDefault(config: QmConfig, service: string, name: string): string | undefined {
+function targetEnvDefault(config: CosConfig, service: string, name: string): string | undefined {
   return TARGET_ENV_DEFAULTS[config.target](config, service, name);
 }
 
-function requirementFor(config: QmConfig, spec: SecretSpec): boolean | null {
+function requirementFor(config: CosConfig, spec: SecretSpec): boolean | null {
   if (typeof spec.required === "boolean") return spec.required;
   if (conditionMatches(config, spec.required.when)) return !spec.required.optional;
   return spec.required.optionalOtherwise ? false : null;
 }
 
-export function emailSecretNames(config: QmConfig): string[] {
+export function emailSecretNames(config: CosConfig): string[] {
   if (!config.services.includes("auth")) return [];
   return [
     "AUTH_EMAIL_FROM",
@@ -568,7 +568,7 @@ export function emailSecretNames(config: QmConfig): string[] {
   ];
 }
 
-export function computedSecrets(config: QmConfig): ComputedSecret[] {
+export function computedSecrets(config: CosConfig): ComputedSecret[] {
   const byName = new Map<string, ComputedSecret>();
   for (const spec of FIRST_PARTY_SECRET_SPECS) {
     if (!config.services.includes(spec.service)) continue;
@@ -671,7 +671,7 @@ export function computedSecrets(config: QmConfig): ComputedSecret[] {
   return secrets;
 }
 
-export function validatedSecrets(config: QmConfig): ComputedSecret[] {
+export function validatedSecrets(config: CosConfig): ComputedSecret[] {
   const secrets = computedSecrets(config);
   const delivered = new Map<string, string>();
   for (const secret of secrets) {
@@ -719,7 +719,7 @@ export function runtimeSecretNames(
 }
 
 export function secretsForService(
-  config: QmConfig,
+  config: CosConfig,
   service: string,
   pluginNames: readonly string[] = [],
 ): ComputedSecret[] {
@@ -727,7 +727,7 @@ export function secretsForService(
 }
 
 export function serviceSecretValue(
-  config: QmConfig,
+  config: CosConfig,
   service: DeclaredServiceName,
   name: string,
   values: ReadonlyMap<string, string>,
@@ -741,7 +741,7 @@ export function serviceSecretValue(
   return value;
 }
 
-function requiresOtherEmailTransport(config: QmConfig, condition: SecretCondition): boolean {
+function requiresOtherEmailTransport(config: CosConfig, condition: SecretCondition): boolean {
   if (condition.kind === "all")
     return condition.conditions.some((nested) => requiresOtherEmailTransport(config, nested));
   if (condition.kind === "any")
@@ -768,11 +768,11 @@ function conditionClause(condition: SecretCondition): string {
   return `env.${condition.service}.${condition.name} is ${JSON.stringify(condition.value)}`;
 }
 
-export function renderEnvExample(config: QmConfig): string {
+export function renderEnvExample(config: CosConfig): string {
   const generate = (command: string): string => command.replace("<fly-org>", config.flyOrg ?? "<fly-org>");
   const lines = [
     "# Secret values for this deployment. This file holds names only; copy it to .env and fill in",
-    "# the values. .env is gitignored. `qm secrets push` transfers values without persisting",
+    "# the values. .env is gitignored. `cos secrets push` transfers values without persisting",
     "# or printing them.",
     "",
   ];
@@ -783,7 +783,7 @@ export function renderEnvExample(config: QmConfig): string {
     ].sort();
     lines.push(`# ${secret.description} (${consumers.join(", ")})`);
     if (secret.generate) lines.push(`# Generate with: ${generate(secret.generate)}`);
-    if (secret.managedBy === "render") lines.push(`# ${secret.name}=  # supplied by qm up on Render`);
+    if (secret.managedBy === "render") lines.push(`# ${secret.name}=  # supplied by cos up on Render`);
     else if (secret.managedBy === "terraform") lines.push(`# ${secret.name}=  # populated by Terraform`);
     else if (secret.required) lines.push(`${secret.name}=`);
     else lines.push(`# ${secret.name}=  # optional`);
