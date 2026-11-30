@@ -102,22 +102,22 @@ export function createRenderAppStorage(opts: {
 umask 077
 config=$(mktemp -d)
 trap 'rm -rf "$config"' EXIT
-unset MC_HOST_qm MC_CONFIG_ENV_FILE
+unset MC_HOST_cos MC_CONFIG_ENV_FILE
 run_mc() {
   if timeout -s TERM -k 5 30 mc --config-dir "$config" --no-color "$@" >/dev/null; then return; else status=$?; fi
   printf 'MinIO %s failed (exit %s)\\n' "$*" "$status" >&2
   return "$status"
 }
-printf '%s\\n%s\\n' "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" | run_mc alias set qm ${shq(endpoint.toString())} --api S3v4 --path on
+printf '%s\\n%s\\n' "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" | run_mc alias set cos ${shq(endpoint.toString())} --api S3v4 --path on
 printf '%s' ${shq(policy)} > "$config/policy.json"
-printf '%s\\n' ${shq(password)} | run_mc admin user add qm ${shq(record.accessKey)}
-run_mc admin user enable qm ${shq(record.accessKey)}
-run_mc admin policy create qm ${shq(`qm-app-${record.accessKey}`)} "$config/policy.json"
-run_mc admin policy attach qm ${shq(`qm-app-${record.accessKey}`)} --user ${shq(record.accessKey)} || {
-  run_mc admin policy detach qm ${shq(`qm-app-${record.accessKey}`)} --user ${shq(record.accessKey)}
-  run_mc admin policy attach qm ${shq(`qm-app-${record.accessKey}`)} --user ${shq(record.accessKey)}
+printf '%s\\n' ${shq(password)} | run_mc admin user add cos ${shq(record.accessKey)}
+run_mc admin user enable cos ${shq(record.accessKey)}
+run_mc admin policy create cos ${shq(`cos-app-${record.accessKey}`)} "$config/policy.json"
+run_mc admin policy attach cos ${shq(`cos-app-${record.accessKey}`)} --user ${shq(record.accessKey)} || {
+  run_mc admin policy detach cos ${shq(`cos-app-${record.accessKey}`)} --user ${shq(record.accessKey)}
+  run_mc admin policy attach cos ${shq(`cos-app-${record.accessKey}`)} --user ${shq(record.accessKey)}
 }
-printf 'QM app storage enable applied\\n'
+printf 'COS app storage enable applied\\n'
 `;
     const startCommand = renderJobCommand(script, "/bin/sh");
     const job = await api.request<Job>("POST", `${path}/jobs`, { startCommand });
