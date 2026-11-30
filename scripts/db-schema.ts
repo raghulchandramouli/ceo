@@ -11,7 +11,7 @@ if (!url) {
   );
   process.exit(2);
 }
-const name = `qm_schema_${randomUUID().replaceAll("-", "")}`;
+const name = `cos_schema_${randomUUID().replaceAll("-", "")}`;
 const scratch = new URL(url);
 scratch.pathname = `/${name}`;
 const admin = new pg.Client({ connectionString: url });
