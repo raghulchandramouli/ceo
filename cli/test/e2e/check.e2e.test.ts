@@ -80,7 +80,7 @@ test("check with no config in the directory is a clear error", () => {
   try {
     const r = runCli(["check"], { cwd: dir });
     assert.equal(r.code, 1);
-    assert.match(r.out, /qm\.config\.json/);
+    assert.match(r.out, /cos\.config\.json/);
   } finally {
     rmDir(dir);
   }
