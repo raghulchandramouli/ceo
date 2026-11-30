@@ -3,19 +3,19 @@
 Slack does two independent jobs for a deployment, and each is its own Slack app.
 Create only what the operator asked for.
 
-| App      | Job                                                          | Enabled by                     |
-| -------- | ------------------------------------------------------------ | ------------------------------ |
-| `qm`     | the agent in channels, DMs, and group messages               | `"slack"` in `services`        |
-| `qm SSO` | signs people in to the web surfaces with their Slack account | Slack OIDC instead of `"auth"` |
+| App       | Job                                                          | Enabled by                     |
+| --------- | ------------------------------------------------------------ | ------------------------------ |
+| `cos`     | the agent in channels, DMs, and group messages               | `"slack"` in `services`        |
+| `cos SSO` | signs people in to the web surfaces with their Slack account | Slack OIDC instead of `"auth"` |
 
 A workspace can have one without the other: the bot alongside email sign-in, or
 Slack sign-in with no bot.
 
 ## The bot app
 
-QM uses one private Socket Mode app per deployment and workspace.
+COS uses one private Socket Mode app per deployment and workspace.
 
-Run `npm exec qm -- outputs` and open the exact bot manifest creation URL.
+Run `npm exec cos -- outputs` and open the exact bot manifest creation URL.
 Install the app, create an app-level token with `connections:write`, and enter
 the bot and app tokens in the Admin Slack card. The Admin surface validates and
 stores them without provider credentials.
@@ -48,7 +48,7 @@ Drop `"auth"` from `services` and declare Slack's endpoints in `env.core`:
 ```
 
 The portal already defaults to exactly these endpoints, so sign-in would work
-without them — write them anyway. `qm slack render` and `qm outputs` decide a
+without them — write them anyway. `cos slack render` and `cos outputs` decide a
 deployment uses Slack sign-in by finding `slack.com` in `env.core`, and
 silently skip the SSO manifest and its links when the values are left implicit.
 
@@ -58,24 +58,24 @@ Every deployment needs one tenant trust boundary or the portal refuses to start:
 the Slack About dialog. `PORTAL_EXPECTED_TEAM_ID` is refused while `"auth"` is
 enabled — the two sign-in paths are mutually exclusive, so switch fully.
 
-`qm outputs` requires the `slack` service even when only the SSO app is wanted.
+`cos outputs` requires the `slack` service even when only the SSO app is wanted.
 Keep `"slack"` in `services` and leave its bot tokens unset if the operator does
 not want the agent in their workspace.
 
 Then render and read the links:
 
 ```bash
-npm exec qm -- slack render
-npm exec qm -- outputs
+npm exec cos -- slack render
+npm exec cos -- outputs
 ```
 
-`outputs` prints `qm SSO app` (the manifest creation URL), `Slack sign-in`
+`outputs` prints `cos SSO app` (the manifest creation URL), `Slack sign-in`
 (`<publicUrl>/auth/login`), and `Slack SSO callback`
 (`<publicUrl>/auth/callback`). Create the app from the exact creation URL — that
 manifest already carries the callback, so there is no redirect URL to register by
 hand. From Basic Information, put the client secret in `.env` as
 `OIDC_CLIENT_SECRET` and the client id in either `env.core.OIDC_CLIENT_ID` or
-`.env`, then run `npm exec qm -- secrets push`.
+`.env`, then run `npm exec cos -- secrets push`.
 
 Prove it before calling sign-in done: open the `Slack sign-in` URL, complete
 Slack's consent screen, and land in the Web UI as the administrator. A portal
