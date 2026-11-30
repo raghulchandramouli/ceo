@@ -54,7 +54,7 @@ export async function prepareRenderApp(manifestPath, appDir, env = process.env) 
     manifest.entrypoint.includes("\0")
   )
     throw new Error("Invalid Render app source manifest");
-  const staging = await mkdtemp(join(tmpdir(), "qm-render-source-"));
+  const staging = await mkdtemp(join(tmpdir(), "cos-render-source-"));
   const gitEnv = {
     ...env,
     GIT_TERMINAL_PROMPT: "0",
@@ -85,7 +85,7 @@ export async function prepareRenderApp(manifestPath, appDir, env = process.env) 
 }
 
 export async function runRenderApp({
-  manifestPath = "/etc/secrets/qm-render-artifact.json",
+  manifestPath = "/etc/secrets/cos-render-artifact.json",
   appDir = "/app",
   dataDir = "/data",
   env = process.env,
@@ -94,7 +94,7 @@ export async function runRenderApp({
   shutdownGraceMs = SHUTDOWN_GRACE_MS,
   readinessSweepMs = READINESS_SWEEP_MS,
 } = {}) {
-  const gatewayToken = env.QM_RENDER_APP_TOKEN;
+  const gatewayToken = env.COS_RENDER_APP_TOKEN;
   if (typeof gatewayToken !== "string" || !/^[a-zA-Z0-9_-]{43}$/.test(gatewayToken))
     throw new Error("Render app requires a private gateway token");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
@@ -110,7 +110,7 @@ export async function runRenderApp({
   }
   const entrypoint = await prepareRenderApp(manifestPath, appDir, env);
   const appEnv = { ...env, ...manifest.runtimeEnv, PORT: String(appPort), DATA_DIR: dataDir };
-  delete appEnv.QM_RENDER_APP_TOKEN;
+  delete appEnv.COS_RENDER_APP_TOKEN;
   if (privileged) {
     appEnv.HOME = "/home/app";
     appEnv.USER = "app";
@@ -269,7 +269,7 @@ export async function runRenderApp({
 
 export function createRenderAppGateway({ token, readinessNonce, appPort = 8081, isReady = () => true }) {
   const authorized = (req) => {
-    const value = req.headers["x-qm-render-app-token"];
+    const value = req.headers["x-cos-render-app-token"];
     if (typeof value !== "string") return false;
     const [expiresAt, signature = ""] = value.split(".");
     if (!/^[0-9]{1,15}$/.test(expiresAt) || Number(expiresAt) <= Date.now()) return false;
@@ -281,14 +281,14 @@ export function createRenderAppGateway({ token, readinessNonce, appPort = 8081, 
   };
   const options = (req) => {
     const headers = { ...req.headers };
-    delete headers["x-qm-render-app-token"];
+    delete headers["x-cos-render-app-token"];
     return { hostname: "127.0.0.1", port: appPort, method: req.method, path: req.url, headers };
   };
   const server = createServer(async (req, res) => {
-    if (req.url === "/__qm_ready") {
+    if (req.url === "/__cos_ready") {
       const ready = isReady();
       const headers = { "cache-control": "no-store" };
-      if (ready && authorized(req)) headers["x-qm-render-app-ready"] = readinessNonce;
+      if (ready && authorized(req)) headers["x-cos-render-app-ready"] = readinessNonce;
       res.writeHead(ready ? 204 : 503, headers).end();
       return;
     }
