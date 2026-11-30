@@ -59,10 +59,10 @@ export class WelcomeAbout extends LitElement {
         <h1>What is this?</h1>
         <p class="W-lead">
           You are probably familiar with Codex, Claude Cowork, Claude Tag, Grok Bot, and others.<br /><a
-            href="https://github.com/yc-software/qm"
+            href="https://github.com/yc-software/cos"
             target="_blank"
             rel="noopener"
-            >QM</a
+            >COS</a
           >
           is our open-source version. It has most of the same features, but is also wired into YC systems, with context
           on your company. It allows us to use any model provider with minimal guardrails, and we suspect this will be
@@ -83,4 +83,4 @@ export class WelcomeAbout extends LitElement {
     </section>`;
   }
 }
-if (!customElements.get("qm-welcome-about")) customElements.define("qm-welcome-about", WelcomeAbout);
+if (!customElements.get("cos-welcome-about")) customElements.define("cos-welcome-about", WelcomeAbout);
