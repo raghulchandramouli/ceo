@@ -64,7 +64,7 @@ export class SlackAccount extends LitElement {
     returnUrl = null;
     const state = url.searchParams.get("slackReturn");
     try {
-      const saved = JSON.parse(sessionStorage.getItem("qm-slack-account") ?? "null") as SlackAttempt | null;
+      const saved = JSON.parse(sessionStorage.getItem("cos-slack-account") ?? "null") as SlackAttempt | null;
       if (saved?.user === this.user && saved.expiresAt > Date.now()) this.attempt = saved;
     } catch {
       this.attempt = null;
@@ -75,12 +75,12 @@ export class SlackAccount extends LitElement {
       history.replaceState(history.state, "", url);
       if (!this.attempt || this.attempt.state !== state) {
         this.error =
-          "This connection expired or was started in another QM account. Sign in to the account you want to connect and try again.";
+          "This connection expired or was started in another COS account. Sign in to the account you want to connect and try again.";
         return;
       }
       if (cancelled) {
         this.clearAttempt();
-        this.error = "Slack authorization was cancelled. Your QM account has not been linked.";
+        this.error = "Slack authorization was cancelled. Your COS account has not been linked.";
         return;
       }
       void this.complete();
@@ -93,7 +93,7 @@ export class SlackAccount extends LitElement {
 
   private clearAttempt(): void {
     this.attempt = null;
-    sessionStorage.removeItem("qm-slack-account");
+    sessionStorage.removeItem("cos-slack-account");
   }
 
   private async status(): Promise<void> {
@@ -158,7 +158,7 @@ export class SlackAccount extends LitElement {
       )
         throw Error("Could not verify the Slack authorization link.");
       this.attempt = { user: this.user, state, ticket: result.ticket, expiresAt: Date.now() + 20 * 60_000 };
-      sessionStorage.setItem("qm-slack-account", JSON.stringify(this.attempt));
+      sessionStorage.setItem("cos-slack-account", JSON.stringify(this.attempt));
       location.assign(url.href);
     } catch (error) {
       this.error = errMessage(error, "Could not connect Slack.");
@@ -207,7 +207,7 @@ export class SlackAccount extends LitElement {
               <span
                 ><strong>${this.busy ? "Linking Slack…" : "Link your Slack account"}</strong
                 ><small
-                  >${this.reply ? "Send replies here as yourself in Slack." : "Let QM search Slack and take action on your behalf."}</small
+                  >${this.reply ? "Send replies here as yourself in Slack." : "Let COS search Slack and take action on your behalf."}</small
                 ></span
               >
               ${icon(ArrowUpRight, 16)}
@@ -219,4 +219,4 @@ export class SlackAccount extends LitElement {
   }
 }
 
-if (!customElements.get("qm-slack-account")) customElements.define("qm-slack-account", SlackAccount);
+if (!customElements.get("cos-slack-account")) customElements.define("cos-slack-account", SlackAccount);
