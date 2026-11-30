@@ -211,8 +211,8 @@ export const INTERNAL_HEADERS = [
   "x-admin-actor",
   "x-agent-capability",
   PORTAL_IDENTITY_HEADER,
-  "x-qm-app-host",
-  "x-qm-client-ip",
+  "x-cos-app-host",
+  "x-cos-client-ip",
 ];
 
 function appHostHeaders(
@@ -231,8 +231,8 @@ function appHostHeaders(
   ]);
   for (const name of keep) blocked.delete(name);
   const headers: Record<string, string | string[]> = {
-    "x-qm-app-host": "1",
-    ...(clientIp ? { "x-qm-client-ip": clientIp } : {}),
+    "x-cos-app-host": "1",
+    ...(clientIp ? { "x-cos-client-ip": clientIp } : {}),
   };
   for (const [name, value] of Object.entries(req.headers)) {
     if (value !== undefined && !blocked.has(name)) headers[name] = value;
