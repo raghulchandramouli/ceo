@@ -264,7 +264,7 @@ export async function createSlackInstallation(ctx: ApiCtx): Promise<void> {
     orgDeploy?: unknown;
   };
   const branding = await resolveBranding(ctx.deps.config, scope, ctx.deps.brandingDefault);
-  const name = typeof body.name === "string" && body.name.trim() ? body.name.trim() : (branding.selfLabel ?? "qm");
+  const name = typeof body.name === "string" && body.name.trim() ? body.name.trim() : (branding.selfLabel ?? "cos");
   let configToken: string | undefined;
   if (typeof body.refreshToken === "string" && body.refreshToken.trim()) configToken = body.refreshToken;
   else if (typeof body.configToken === "string") configToken = body.configToken;
