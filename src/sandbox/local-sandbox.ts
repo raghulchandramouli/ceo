@@ -28,11 +28,11 @@ import type {
   ImageFor,
 } from "./sandbox.ts";
 
-const DEFAULT_LOCAL_SANDBOX_IMAGE = "qm-sandbox-local:latest";
+const DEFAULT_LOCAL_SANDBOX_IMAGE = "cos-sandbox-local:latest";
 const HOME_DIR = "/root";
 const WORKSPACE_BASENAME = "workspace";
 const AGENT_PORT = 8080;
-const FINGERPRINT_LABEL = "qm.sandbox-fingerprint";
+const FINGERPRINT_LABEL = "cos.sandbox-fingerprint";
 const BUILD_HINT = "run `npm run sandbox:local:build`";
 const PREP_TIMEOUT_SEC = 30;
 
@@ -75,12 +75,12 @@ export async function computeSandboxImageFingerprint(repoRoot: string): Promise<
   }
 }
 
-export const localContainerName = (scopeId: string): string => `qm-sbx-${localSlug(scopeId)}`;
-const volumeForContainer = (name: string): string => name.replace("qm-sbx-", "qm-home-");
+export const localContainerName = (scopeId: string): string => `cos-sbx-${localSlug(scopeId)}`;
+const volumeForContainer = (name: string): string => name.replace("cos-sbx-", "cos-home-");
 export const localVolumeName = (scopeId: string): string => volumeForContainer(localContainerName(scopeId));
 export const localNetworkName = (containerName: string): string =>
-  `qm-net-${containerName.replace(/^qm-(sbx|scratch)-/, "")}`;
-const localScratchName = (key: string): string => `qm-scratch-${localSlug(key)}`;
+  `cos-net-${containerName.replace(/^cos-(sbx|scratch)-/, "")}`;
+const localScratchName = (key: string): string => `cos-scratch-${localSlug(key)}`;
 
 function localSlug(id: string): string {
   const tenant = sandboxTenant();
@@ -295,10 +295,10 @@ export function createLocalSandbox(opts: LocalSandboxOptions = {}): Sandbox {
       "--name",
       name,
       "--label",
-      "qm.sandbox=1",
-      ...(scope ? ["--label", `qm.scope=${scope}`] : []),
+      "cos.sandbox=1",
+      ...(scope ? ["--label", `cos.scope=${scope}`] : []),
       "--label",
-      `qm.org=${configOrgId()}`,
+      `cos.org=${configOrgId()}`,
       "--label",
       "agent_env=dev",
       "--network",
