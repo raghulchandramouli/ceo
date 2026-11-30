@@ -27,7 +27,7 @@ personal conversations alike, so the bundle is staged there and never on the con
 computer. A background job that names one runs on its own job computer.
 
 `src/credentials/execute-files.ts` stages requested bundles in a private
-`/tmp/qm-credentials.<random>/home`, points the CLI at it, captures changed files after the
+`/tmp/cos-credentials.<random>/home`, points the CLI at it, captures changed files after the
 command and writes them back with `keychain.updateFiles`, which rejects stale writes. Only the
 owner's executions write back; a grant uses the saved files as they are. An owner's execution
 writes back every change, whatever started it: a typed turn, a cron, loop, watch or webhook
