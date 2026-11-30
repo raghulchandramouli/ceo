@@ -110,7 +110,7 @@ describe("tenant settings and operator commands", () => {
       "Ab",
     ];
     for (const handle of candidates) {
-      const [row] = await db.owner.q("SELECT qm_tenant_handle(jsonb_build_object('handle', $1::text)) AS handle", [
+      const [row] = await db.owner.q("SELECT cos_tenant_handle(jsonb_build_object('handle', $1::text)) AS handle", [
         handle,
       ]);
       assert.equal(row!.handle === handle, appHandleSchema.safeParse(handle).success, handle);
@@ -198,9 +198,11 @@ describe("tenant settings and operator commands", () => {
       admins: [{ principal_id: "grace@example.com", scope_id: scopeId("org", orgId()), role: "org_admin" }],
     });
     assert.deepEqual(await members(db.tenants[0]), { directory: [], admins: [] });
-    const [lookup] = await db.owner.q("SELECT to_regprocedure('qm_tenants_for_email(text)') IS NOT NULL AS present");
+    const [lookup] = await db.owner.q("SELECT to_regprocedure('cos_tenants_for_email(text)') IS NOT NULL AS present");
     if (lookup!.present) {
-      const found = await db.app.q("SELECT tenant_id::text AS id FROM qm_tenants_for_email($1)", ["grace@example.com"]);
+      const found = await db.app.q("SELECT tenant_id::text AS id FROM cos_tenants_for_email($1)", [
+        "grace@example.com",
+      ]);
       assert.deepEqual(
         found.map((r) => r.id),
         [tenant],
@@ -262,11 +264,11 @@ describe("company app links", () => {
             appUrlOf({ id: "d1", name: "sales-dashboard" }, { sharedWebUrl: "https://mt.example.test", appsDomain }),
           ];
         });
-      assert.deepEqual(await link(a, "QM.example.test"), [
+      assert.deepEqual(await link(a, "COS.example.test"), [
         "nitro-duck",
-        "https://nitro-duck-sales-dashboard.qm.example.test/",
+        "https://nitro-duck-sales-dashboard.cos.example.test/",
       ]);
-      assert.deepEqual(await link(b, "qm.example.test"), ["beta7", "https://beta7-sales-dashboard.qm.example.test/"]);
+      assert.deepEqual(await link(b, "cos.example.test"), ["beta7", "https://beta7-sales-dashboard.cos.example.test/"]);
       assert.deepEqual(await link(b), ["beta7", "https://mt.example.test/d/sales-dashboard/"]);
     } finally {
       stop();
@@ -287,36 +289,36 @@ describe("company app links", () => {
         /tenants_app_handle/,
       );
       await assert.rejects(
-        withTenant(b, () => db.app.q(`SELECT qm_set_tenant_handle('nitro-duck')`)),
+        withTenant(b, () => db.app.q(`SELECT cos_set_tenant_handle('nitro-duck')`)),
         /tenants_app_handle/,
       );
       await assert.rejects(
-        withTenant(b, () => db.app.q(`SELECT qm_set_tenant_handle('auth')`)),
+        withTenant(b, () => db.app.q(`SELECT cos_set_tenant_handle('auth')`)),
         /invalid app handle/,
       );
       await assert.rejects(
-        withTenant(b, () => db.app.q(`SELECT qm_set_tenant_handle('-beta')`)),
+        withTenant(b, () => db.app.q(`SELECT cos_set_tenant_handle('-beta')`)),
         /invalid app handle/,
       );
-      await withTenant(b, () => db.app.q(`SELECT qm_set_tenant_handle('beta-7')`));
+      await withTenant(b, () => db.app.q(`SELECT cos_set_tenant_handle('beta-7')`));
       const rows = await db.owner.q(`SELECT settings->>'handle' AS handle FROM tenants WHERE id = $1`, [b]);
       assert.equal(rows[0]?.handle, "beta-7");
       await db.owner.q(
         `INSERT INTO deployments(tenant_id, id, json) VALUES ($1, 'dash', '{"name":"sales-dash"}'), ($2, 'x', '{"name":"x"}')`,
         [b, a],
       );
-      const found = await db.app.q(`SELECT qm_tenant_for_app_host('beta-7-sales-dash')::text AS id`);
+      const found = await db.app.q(`SELECT cos_tenant_for_app_host('beta-7-sales-dash')::text AS id`);
       assert.equal(found[0]?.id, b);
-      const unpublished = await db.app.q(`SELECT qm_tenant_for_app_host('beta-7-other')::text AS id`);
+      const unpublished = await db.app.q(`SELECT cos_tenant_for_app_host('beta-7-other')::text AS id`);
       assert.equal(unpublished[0]?.id, null);
-      const derived = await db.app.q(`SELECT qm_tenant_for_app_host('nitro-duck-x')::text AS id`);
+      const derived = await db.app.q(`SELECT cos_tenant_for_app_host('nitro-duck-x')::text AS id`);
       assert.equal(derived[0]?.id, a);
       const longSlug = `nitro-${"duck".repeat(10)}`;
       await db.owner.q(`UPDATE tenants SET settings = jsonb_build_object('orgSlug', $2::text) WHERE id = $1`, [
         a,
         longSlug,
       ]);
-      const longDerived = await db.app.q(`SELECT qm_tenant_for_app_host($1)::text AS id`, [`${longSlug}-x`]);
+      const longDerived = await db.app.q(`SELECT cos_tenant_for_app_host($1)::text AS id`, [`${longSlug}-x`]);
       assert.equal(longDerived[0]?.id, a);
     } finally {
       await db.owner.q(`DELETE FROM deployments WHERE tenant_id = ANY($1)`, [[a, b]]);
