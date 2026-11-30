@@ -1,6 +1,6 @@
 {
-  "name": "qm-desktop",
-  "productName": "QM",
+  "name": "cos-desktop",
+  "productName": "COS",
   "version": "0.1.7",
   "private": true,
   "type": "module",
