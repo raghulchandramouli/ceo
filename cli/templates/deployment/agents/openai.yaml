@@ -1,4 +1,4 @@
 interface:
-  display_name: "Deploy QM"
-  short_description: "Deploy and onboard QM in your cloud"
-  default_prompt: "Use $deploy-qm to deploy this repository into my Render, AWS, or Fly.io account."
+  display_name: "Deploy COS"
+  short_description: "Deploy and onboard COS in your cloud"
+  default_prompt: "Use $deploy-cos to deploy this repository into my Render, AWS, or Fly.io account."
