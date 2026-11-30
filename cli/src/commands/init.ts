@@ -10,7 +10,7 @@ import {
   type EmailTransport,
   type ModelProvider,
   type Target,
-  type QmConfig,
+  type CosConfig,
 } from "../config.ts";
 import { die, note, ok, warn } from "../log.ts";
 import { assertNodeEngine } from "../preflight.ts";
@@ -19,9 +19,9 @@ import { computedSecrets, mintLocalSecret, renderEnvExample } from "../secrets.t
 import { renderSlackManifests, usesSlackOidc } from "../slack-manifests.ts";
 import { hostingProvider } from "../backends/registry.ts";
 
-const AGENTS_TEMPLATE = `# QM deployment
+const AGENTS_TEMPLATE = `# COS deployment
 
-This directory is one QM deployment: a config, a secret contract, and a
+This directory is one COS deployment: a config, a secret contract, and a
 sandbox layer that customizes the agent without forking the core images. Commit
 everything here except \`.env\`, which holds the secret values and is covered by
 the scaffolded \`.gitignore\`.
@@ -29,23 +29,23 @@ the scaffolded \`.gitignore\`.
 ## Where the documentation lives
 
 - \`package.json\` pins the exact CLI version this directory is interpreted by,
-  so every checkout resolves the same \`qm\`. \`contract\` in the config is only
+  so every checkout resolves the same \`cos\`. \`contract\` in the config is only
   the coarse compatibility floor; this pin is the reproducible one. Upgrade it
-  deliberately and re-run \`qm check\` afterwards.
-- \`qm.config.jsonc\` describes what to run. Every field carries a comment
+  deliberately and re-run \`cos check\` afterwards.
+- \`cos.config.jsonc\` describes what to run. Every field carries a comment
   explaining it, including the full list of services, so read the file itself
   before changing it. It is JSON with comments (the \`tsconfig.json\` dialect).
   That applies only to the config: \`tool.json\` files must stay strict JSON.
 - \`.env.example\` is the secret catalog. It lists every secret the platform
   knows, what each one is for, what enables it, and the command that produces a
   value when one exists. The secrets the current config needs appear uncommented.
-  \`qm init\` creates a gitignored \`.env\`, generates its local signing
+  \`cos init\` creates a gitignored \`.env\`, generates its local signing
   keys, and leaves provider credentials blank for you to fill in. Never write a
   secret value into any other file.
-- \`slack-app-manifest.yml\` creates the optional qm bot app. Slack OIDC
+- \`slack-app-manifest.yml\` creates the optional cos bot app. Slack OIDC
   deployments also get \`slack-sso-manifest.yml\`. Run
-  \`npm exec qm -- slack render\` after changing \`publicUrl\`, then
-  \`npm exec qm -- outputs\` for creation links.
+  \`npm exec cos -- slack render\` after changing \`publicUrl\`, then
+  \`npm exec cos -- outputs\` for creation links.
 
 ## Customizing the sandbox
 
@@ -66,24 +66,24 @@ Copy its shape, then replace or delete it.
 
 Run every command from this directory.
 
-1. \`npm exec qm -- check\` validates the config and the sandbox layer and prints the
+1. \`npm exec cos -- check\` validates the config and the sandbox layer and prints the
    secret names the config currently requires. It builds nothing, and when
    credential values are already present in \`.env\` it also verifies them
    against their providers, so run it after every edit.
-2. \`npm exec qm -- plan\` reports what deployment would do
+2. \`npm exec cos -- plan\` reports what deployment would do
    without changing anything.
-3. After the target prerequisites are complete, \`npm exec qm -- up\` brings the
+3. After the target prerequisites are complete, \`npm exec cos -- up\` brings the
    deployment up and prints the URLs. An AWS directory must first complete the
    edge and sign-in steps in its AWS bootstrap section below.
-   \`--build-from <path to a QM checkout>\` builds modified runtime code
+   \`--build-from <path to a COS checkout>\` builds modified runtime code
    from your source fork or a contributor checkout.
-4. \`npm exec qm -- status\`, \`npm exec qm -- logs [service]\`, and
-   \`npm exec qm -- down\` show
+4. \`npm exec cos -- status\`, \`npm exec cos -- logs [service]\`, and
+   \`npm exec cos -- down\` show
    what is running, tail logs, and stop the deployment.
-5. \`npm exec qm -- secrets push\` uploads the \`.env\` values to the deploy target.
+5. \`npm exec cos -- secrets push\` uploads the \`.env\` values to the deploy target.
    The docker target reads \`.env\` directly and does not need it.
 
-\`npm exec qm -- help\` lists everything else, including \`sandbox build\` and
+\`npm exec cos -- help\` lists everything else, including \`sandbox build\` and
 \`rollback\`.
 `;
 
@@ -150,7 +150,7 @@ function envPathIsTracked(dir: string): boolean {
   return spawnSync("git", ["-C", dir, "ls-files", "--error-unmatch", "--", ".env"], { stdio: "ignore" }).status === 0;
 }
 
-function initialEnv(config: QmConfig): string {
+function initialEnv(config: CosConfig): string {
   const generated = new Map(
     computedSecrets(config).flatMap((secret) => {
       const value = mintLocalSecret(secret);
@@ -196,24 +196,24 @@ function packageContent(dir: string, orgId: string): string {
       : {};
   };
   const scripts = {
-    qm: "qm",
-    check: "qm check",
-    plan: "qm plan",
-    deploy: "qm up",
-    status: "qm status",
-    conformance: "qm conformance --static",
+    cos: "cos",
+    check: "cos check",
+    plan: "cos plan",
+    deploy: "cos up",
+    status: "cos status",
+    conformance: "cos conformance --static",
     ...objectField("scripts"),
   };
   const engines = { ...objectField("engines"), node: ">=24.0.0" };
   const packageName = cliPackageName();
   const dependencies = objectField("dependencies");
   const installedPackage = typeof dependencies[packageName] === "string" ? dependencies[packageName] : cliVersion();
-  delete dependencies["qm-cli"];
+  delete dependencies["cos-cli"];
   delete dependencies[packageName];
   for (const group of ["devDependencies", "optionalDependencies"] as const) {
     const groupDependencies = objectField(group);
-    if ("qm-cli" in groupDependencies || packageName in groupDependencies) {
-      delete groupDependencies["qm-cli"];
+    if ("cos-cli" in groupDependencies || packageName in groupDependencies) {
+      delete groupDependencies["cos-cli"];
       delete groupDependencies[packageName];
       existing[group] = groupDependencies;
     }
@@ -223,7 +223,7 @@ function packageContent(dir: string, orgId: string): string {
     [packageName]: installedPackage,
   };
   const packageJson = {
-    ...(exists ? {} : { name: `${orgId}-qm-deployment`, version: "0.0.0" }),
+    ...(exists ? {} : { name: `${orgId}-cos-deployment`, version: "0.0.0" }),
     ...existing,
     private: true,
     engines,
@@ -245,12 +245,12 @@ function writePackage(dir: string, content: string): void {
 function scaffoldDeploymentSkill(dir: string): void {
   const files = [
     ["deployment.md"],
-    [".codex", "skills", "deploy-qm", "SKILL.md"],
-    [".codex", "skills", "deploy-qm", "agents", "openai.yaml"],
+    [".codex", "skills", "deploy-cos", "SKILL.md"],
+    [".codex", "skills", "deploy-cos", "agents", "openai.yaml"],
     ...["fly", "aws", "render", "slack", "email"].map((name) => [
       ".codex",
       "skills",
-      "deploy-qm",
+      "deploy-cos",
       "references",
       `${name}.md`,
     ]),
@@ -315,7 +315,7 @@ export function runInit(opts: {
   note("");
   note(
     config.render?.source
-      ? `Render builds ${config.render.source.repo} branch ${config.render.source.branch} on each qm up.`
+      ? `Render builds ${config.render.source.repo} branch ${config.render.source.branch} on each cos up.`
       : `CLI ${cliVersion()} selects immutable runtime image digests from its release manifest.`,
   );
   note(`AGENTS.md explains this directory and how to customize the deployment.`);
@@ -327,8 +327,8 @@ export function runInit(opts: {
   step(1, `npm install`, `install the exact package dependency and write the lockfile`);
   step(2, `$EDITOR ${CONFIG_FILENAME}`, `confirm provider, identity, services; optionally pin a model`);
   note(`     (${provider.scaffold.configurationHint})`);
-  step(3, `npm exec qm -- setup`, `guided: walk the configured secrets interactively`);
+  step(3, `npm exec cos -- setup`, `guided: walk the configured secrets interactively`);
   note(`     (or $EDITOR .env to fill them by hand; local signing keys are generated)`);
-  step(4, `npm exec qm -- check`, `validate the config and sandbox/`);
+  step(4, `npm exec cos -- check`, `validate the config and sandbox/`);
   step(5, provider.scaffold.finalCommand, provider.scaffold.finalWhy);
 }
