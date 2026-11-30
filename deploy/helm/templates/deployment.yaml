@@ -13,9 +13,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "qm.fullname" $root }}-{{ $name }}
+  name: {{ include "cos.fullname" $root }}-{{ $name }}
   labels:
-    {{- include "qm.labels" $root | nindent 4 }}
+    {{- include "cos.labels" $root | nindent 4 }}
     app.kubernetes.io/component: {{ $name }}
 spec:
   replicas: {{ $svc.replicas }}
@@ -29,21 +29,21 @@ spec:
   {{- end }}
   selector:
     matchLabels:
-      {{- include "qm.selectorLabels" $root | nindent 6 }}
+      {{- include "cos.selectorLabels" $root | nindent 6 }}
       app.kubernetes.io/component: {{ $name }}
   template:
     metadata:
       annotations:
         checksum/secret-env: {{ include (print $root.Template.BasePath "/secret.yaml") $root | sha256sum }}
       labels:
-        {{- include "qm.selectorLabels" $root | nindent 8 }}
+        {{- include "cos.selectorLabels" $root | nindent 8 }}
         app.kubernetes.io/component: {{ $name }}
     spec:
       {{- with $root.Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "qm.serviceAccountName" $root }}
+      serviceAccountName: {{ include "cos.serviceAccountName" $root }}
       {{- if eq $name "core" }}
       {{- $drainMs := "" }}
       {{- range list ($root.Values.env | default dict) ($svc.env | default dict) }}
@@ -63,7 +63,7 @@ spec:
         {{- if $persistent }}
         - name: data
           persistentVolumeClaim:
-            claimName: {{ $svc.persistence.existingClaim | default (printf "%s-core-data" (include "qm.fullname" $root)) | quote }}
+            claimName: {{ $svc.persistence.existingClaim | default (printf "%s-core-data" (include "cos.fullname" $root)) | quote }}
         {{- end }}
         {{- if $vaultToken }}
         - name: vault-token
@@ -77,7 +77,7 @@ spec:
       {{- end }}
       containers:
         - name: {{ $name }}
-          image: {{ include "qm.image" (dict "root" $root "name" $name "service" $svc) | quote }}
+          image: {{ include "cos.image" (dict "root" $root "name" $name "service" $svc) | quote }}
           {{- if or $persistent $vaultToken }}
           volumeMounts:
             {{- if $persistent }}
@@ -86,7 +86,7 @@ spec:
             {{- end }}
             {{- if $vaultToken }}
             - name: vault-token
-              mountPath: /var/run/secrets/qm-vault
+              mountPath: /var/run/secrets/cos-vault
               readOnly: true
             {{- end }}
           {{- end }}
@@ -116,10 +116,10 @@ spec:
           {{- $_ := set $wired "AUTH_BROKER_UPSTREAM" $broker }}
           {{- $_ := set $wired "AUTH_EMBEDDED" "1" }}
           {{- $_ := set $wired "AUTH_ISSUER" $issuer }}
-          {{- $_ := set $wired "AUTH_CLIENT_ID" "qm-portal" }}
+          {{- $_ := set $wired "AUTH_CLIENT_ID" "cos-portal" }}
           {{- $_ := set $wired "AUTH_REDIRECT_URI" (printf "%s/auth/callback" $base) }}
           {{- $_ := set $wired "AUTH_BROKER_PREFIX" "/idp" }}
-          {{- $_ := set $wired "OIDC_CLIENT_ID" "qm-portal" }}
+          {{- $_ := set $wired "OIDC_CLIENT_ID" "cos-portal" }}
           {{- $_ := set $wired "OIDC_ISSUER" $issuer }}
           {{- $_ := set $wired "OIDC_AUTH_ENDPOINT" (printf "%s/authorize" $issuer) }}
           {{- $_ := set $wired "OIDC_TOKEN_ENDPOINT" (printf "%s/token" $broker) }}
@@ -129,7 +129,7 @@ spec:
           {{- $_ := set $wired "OIDC_PRINCIPAL_CLAIM" "email" }}
           {{- end }}
           {{- else }}
-          {{- $_ := set $wired "CORE_API_URL" (printf "http://%s-core.%s.svc.cluster.local:%v" (include "qm.fullname" $root) $root.Release.Namespace $root.Values.services.core.port) }}
+          {{- $_ := set $wired "CORE_API_URL" (printf "http://%s-core.%s.svc.cluster.local:%v" (include "cos.fullname" $root) $root.Release.Namespace $root.Values.services.core.port) }}
           {{- end }}
           {{- $env := mergeOverwrite (deepCopy $wired) (deepCopy ($root.Values.env | default dict)) (deepCopy ($svc.env | default dict)) }}
           {{- if eq $name "egress-proxy" }}
@@ -155,7 +155,7 @@ spec:
           {{- end }}
           {{- end }}
           {{- if .auth.tokenAudience }}
-          {{- $_ := set $env "VAULT_AUTH_JWT_FILE" "/var/run/secrets/qm-vault/token" }}
+          {{- $_ := set $env "VAULT_AUTH_JWT_FILE" "/var/run/secrets/cos-vault/token" }}
           {{- end }}
           {{- end }}
           {{- end }}
@@ -178,11 +178,11 @@ spec:
             - name: {{ $k }}
               value: {{ $v | quote }}
             {{- end }}
-          {{- if or (include "qm.hasSecretEnv" $root) $root.Values.envFrom }}
+          {{- if or (include "cos.hasSecretEnv" $root) $root.Values.envFrom }}
           envFrom:
-            {{- if include "qm.hasSecretEnv" $root }}
+            {{- if include "cos.hasSecretEnv" $root }}
             - secretRef:
-                name: {{ include "qm.fullname" $root }}-env
+                name: {{ include "cos.fullname" $root }}-env
             {{- end }}
             {{- with $root.Values.envFrom }}
             {{- toYaml . | nindent 12 }}
