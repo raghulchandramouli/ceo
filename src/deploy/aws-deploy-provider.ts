@@ -32,18 +32,18 @@ const APP_DIR = "/app";
 const HOME_DIR = "/root";
 const DATA_DIR = "/data";
 const dataTarPath = (): string =>
-  `/tmp/qm-data-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.tar`;
+  `/tmp/cos-data-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.tar`;
 const DATA_DB = `${DATA_DIR}/app.db`;
-const LITESTREAM_CONFIG = "/etc/qm-litestream.yml";
-const LITESTREAM_ENV = "/etc/qm-litestream.env";
-const LITESTREAM_LOG = "/tmp/qm-litestream.log";
+const LITESTREAM_CONFIG = "/etc/cos-litestream.yml";
+const LITESTREAM_ENV = "/etc/cos-litestream.env";
+const LITESTREAM_LOG = "/tmp/cos-litestream.log";
 const DATA_CREDS_TTL_SEC = 3600;
 const DATA_CREDS_REFRESH_MS = 45 * 60_000;
 const DATA_CREDS_RETRY_MS = 60_000;
 const failureBackoffStamp = (): number => Date.now() - DATA_CREDS_REFRESH_MS + DATA_CREDS_RETRY_MS;
 const MAX_DATA_TAR_BYTES = 180 * 1024 * 1024;
 const MAX_APP_BYTES = 100 * 1024 * 1024;
-const READY_PATH = `${APP_DIR}/.qm-ready`;
+const READY_PATH = `${APP_DIR}/.cos-ready`;
 const APP_READY_WINDOW_SEC = 60;
 const APP_PORT_RELEASE_TICKS = 40;
 const APP_START_EXEC_TIMEOUT_SEC = 60;
@@ -437,7 +437,7 @@ export function createAwsDeployProvider(opts: AwsDeployProviderOptions): DeployP
   }
 
   async function checkoutBundle(id: string, endpoint: string, bundle: Uint8Array, commit: string): Promise<void> {
-    const bundlePath = `/tmp/qm-deploy-${commit.slice(0, 12)}.bundle`;
+    const bundlePath = `/tmp/cos-deploy-${commit.slice(0, 12)}.bundle`;
     const ref = `refs/deploy-commits/${commit}`;
     await writeAbs(id, endpoint, bundlePath, bundle);
     const script = [
@@ -446,9 +446,9 @@ export function createAwsDeployProvider(opts: AwsDeployProviderOptions): DeployP
       `cd ${shq(APP_DIR)}`,
       "git init --quiet",
       `git fetch --force ${shq(bundlePath)} ${shq(ref)}`,
-      "git clean -ffd -e .qm-ready",
+      "git clean -ffd -e .cos-ready",
       "git checkout --quiet --force FETCH_HEAD",
-      "git clean -ffd -e .qm-ready",
+      "git clean -ffd -e .cos-ready",
     ].join(" && ");
     const r = await execRaw(id, endpoint, script, 180);
     if (r.code !== 0) throw execFailure("aws deploy git checkout", r);
