@@ -34,7 +34,7 @@ import {
   type LogOpts,
   type ServiceName,
 } from "../services.ts";
-import { dockerBasePort, localSandboxActive, sandboxCoreEnv, securityScreenEnv, type QmConfig } from "../config.ts";
+import { dockerBasePort, localSandboxActive, sandboxCoreEnv, securityScreenEnv, type CosConfig } from "../config.ts";
 import { discoverPlugins, type ResolvedPlugin } from "../plugins.ts";
 import { computedSecrets, missingRequiredSecrets, runtimeSecretNames, secretsForService } from "../secrets.ts";
 import { doctorCommon, localDoctorSecrets } from "./doctor.ts";
@@ -51,24 +51,24 @@ export const dockerDeploymentLayerTransport: DeploymentLayerTransport = httpDepl
 });
 
 const safe = (s: string): string => s.replace(/[^A-Za-z0-9_.-]/g, "-");
-const ORG_LABEL_KEY = "qm.org";
+const ORG_LABEL_KEY = "cos.org";
 const orgLabelArgs = (ctx: DockerCtx): string[] => ["--label", `${ORG_LABEL_KEY}=${ctx.config.orgId}`];
 const baseHostPort = (ctx: DockerCtx): number => dockerBasePort(ctx.config);
 const publicHostPort = (ctx: DockerCtx): number => baseHostPort(ctx) + 2;
-const publicBindAddress = (config: QmConfig): string =>
+const publicBindAddress = (config: CosConfig): string =>
   ["localhost", "127.0.0.1", "[::1]"].includes(new URL(config.publicUrl).hostname) ? "127.0.0.1:" : "";
 
-function requireFrontDoorPort(config: QmConfig): void {
+function requireFrontDoorPort(config: CosConfig): void {
   const url = new URL(config.publicUrl);
   const port = dockerBasePort(config) + 2;
   if (publicBindAddress(config) && Number(url.port || 80) !== port)
     throw new CliError(
-      `publicUrl ${url.origin} must use port ${port}, where qm up publishes core's front door (QM_BASE_PORT or basePort + 2)`,
+      `publicUrl ${url.origin} must use port ${port}, where cos up publishes core's front door (COS_BASE_PORT or basePort + 2)`,
     );
 }
 
 interface DockerCtx {
-  config: QmConfig;
+  config: CosConfig;
   configDir: string;
   sandboxDir: string;
   network: string;
@@ -83,11 +83,11 @@ interface DockerCtx {
   repoRoot?: string;
 }
 
-const dockerPrefix = (config: QmConfig): string => `qm-${safe(config.orgId)}`;
+const dockerPrefix = (config: CosConfig): string => `cos-${safe(config.orgId)}`;
 const cname = (ctx: DockerCtx, name: string): string => `${ctx.prefix}-${name}`;
 const pgVolume = (ctx: DockerCtx): string => `${ctx.prefix}-pgdata`;
 
-const localSandboxImage = (config: QmConfig): string =>
+const localSandboxImage = (config: CosConfig): string =>
   config.sandbox?.image ?? `${dockerPrefix(config).toLowerCase()}-sandbox-local:latest`;
 
 function localAgentSource(): Buffer {
@@ -102,7 +102,7 @@ function builtFrom(image: string): string | undefined {
       "image",
       "inspect",
       "-f",
-      '{{index .Config.Labels "qm.local-sandbox-base"}}',
+      '{{index .Config.Labels "cos.local-sandbox-base"}}',
       image,
     ]).trim();
   } catch {
@@ -110,24 +110,24 @@ function builtFrom(image: string): string | undefined {
   }
 }
 
-function ensureLocalSandboxImage(config: QmConfig): string {
+function ensureLocalSandboxImage(config: CosConfig): string {
   const image = localSandboxImage(config);
   if (config.sandbox?.image) return image;
   const base = sandboxBaseRef();
   if (builtFrom(image) === base) return image;
-  const dir = mkdtempSync(join(tmpdir(), "qm-local-sandbox-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-local-sandbox-"));
   try {
     writeFileSync(join(dir, "agent.mjs"), localAgentSource());
     writeFileSync(
       join(dir, "Dockerfile"),
-      `ARG BASE\nFROM \${BASE}\nCOPY agent.mjs /opt/qm/agent.mjs\nENV HOME=/root\nWORKDIR /root\nEXPOSE 8080\nCMD ["node", "/opt/qm/agent.mjs"]\n`,
+      `ARG BASE\nFROM \${BASE}\nCOPY agent.mjs /opt/cos/agent.mjs\nENV HOME=/root\nWORKDIR /root\nEXPOSE 8080\nCMD ["node", "/opt/cos/agent.mjs"]\n`,
     );
     dockerInherit([
       "build",
       "--build-arg",
       `BASE=${base}`,
       "--label",
-      `qm.local-sandbox-base=${base}`,
+      `cos.local-sandbox-base=${base}`,
       "-t",
       image,
       dir,
@@ -181,7 +181,7 @@ function dockerInherit(args: string[], hint?: string): void {
 function dockerError(args: string[], message: string): CliError {
   let hint = "";
   if (/port is already allocated|address already in use/i.test(message)) {
-    hint = `\nhint: a host port is already in use — set QM_BASE_PORT to a free base port.`;
+    hint = `\nhint: a host port is already in use — set COS_BASE_PORT to a free base port.`;
   }
   return new CliError(`docker ${args.slice(0, 3).join(" ")}… failed:\n${message}${hint}`);
 }
@@ -230,7 +230,7 @@ function resolveImage(ctx: DockerCtx, service: ServiceName): string {
     const root = ctx.repoRoot!;
     const dockerfile = join(root, "deploy", service, "Dockerfile");
     if (!existsSync(dockerfile)) throw new CliError(`no Dockerfile at ${dockerfile}`);
-    const tag = `qm-${service}:local`;
+    const tag = `cos-${service}:local`;
     step(`building ${service} from ${dockerfile}`);
     dockerInherit(["build", "-f", dockerfile, "-t", tag, root]);
     return tag;
@@ -277,7 +277,7 @@ async function ensurePostgres(ctx: DockerCtx, dryRun: boolean): Promise<string> 
   }
 
   const pgName = cname(ctx, "pg");
-  const url = (password: string): string => `postgres://postgres:${password}@pg:5432/qm`;
+  const url = (password: string): string => `postgres://postgres:${password}@pg:5432/cos`;
 
   if (dryRun) {
     step(`Postgres: would run ${pgName} (image pgvector/pgvector:0.8.1-pg16, volume ${pgVolume(ctx)})`);
@@ -293,7 +293,7 @@ async function ensurePostgres(ctx: DockerCtx, dryRun: boolean): Promise<string> 
       if (!state?.pgPassword) {
         throw new CliError(
           `Postgres volume ${pgVolume(ctx)} exists but its password is unknown (deployment state missing). ` +
-            `Set DATABASE_URL to point at it, or 'qm down --purge' to recreate it (DESTROYS data).`,
+            `Set DATABASE_URL to point at it, or 'cos down --purge' to recreate it (DESTROYS data).`,
         );
       }
       password = state.pgPassword;
@@ -324,7 +324,7 @@ async function ensurePostgres(ctx: DockerCtx, dryRun: boolean): Promise<string> 
           "--env-file",
           secretFile.path,
           "-e",
-          "POSTGRES_DB=qm",
+          "POSTGRES_DB=cos",
           "-v",
           `${pgVolume(ctx)}:/var/lib/postgresql/data`,
           "pgvector/pgvector:0.8.1-pg16",
@@ -369,7 +369,7 @@ function secretValues(ctx: DockerCtx, service: string): Record<string, string> {
   return out;
 }
 
-export function dockerServiceEnv(config: QmConfig, service: ServiceName): Record<string, string> {
+export function dockerServiceEnv(config: CosConfig, service: ServiceName): Record<string, string> {
   const def = serviceDef(service);
   const out: Record<string, string> = {
     [def.docker.portEnv]: String(def.docker.internalPort),
@@ -378,7 +378,7 @@ export function dockerServiceEnv(config: QmConfig, service: ServiceName): Record
   if (service !== "core") return { ...out, CORE_API_URL: "http://core:8080" };
   if (localSandboxActive(config)) {
     out.DOCKER_HOST = "unix:///var/run/docker.sock";
-    out.QM_CORE_CONTAINER = `${dockerPrefix(config)}-core`;
+    out.COS_CORE_CONTAINER = `${dockerPrefix(config)}-core`;
   }
   if (config.services.includes("auth")) {
     Object.assign(
@@ -448,7 +448,7 @@ function writeSecretEnvFile(entries: Record<string, string>): { path: string; cl
       );
     }
   }
-  const dir = mkdtempSync(join(tmpdir(), "qm-env-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-env-"));
   const path = join(dir, "secrets.env");
   writeFileSync(
     path,
@@ -576,7 +576,7 @@ async function waitPluginUp(name: string): Promise<void> {
 }
 
 function buildCtx(
-  config: QmConfig,
+  config: CosConfig,
   configDir: string,
   opts: {
     sandboxDir?: string;
@@ -624,18 +624,18 @@ function warnUnforwardedEnvKeys(ctx: DockerCtx): void {
   if (!dropped.length) return;
   warn(
     `.env keys not forwarded to any container: ${dropped.join(", ")} — only computed secret names are ` +
-      `injected. Move non-secret settings to "env.<service>" in the QM deployment config.`,
+      `injected. Move non-secret settings to "env.<service>" in the COS deployment config.`,
   );
 }
 
-function missingRequiredOperatorSecrets(config: QmConfig, values: ReadonlyMap<string, string>): string[] {
+function missingRequiredOperatorSecrets(config: CosConfig, values: ReadonlyMap<string, string>): string[] {
   return missingRequiredSecrets(
     computedSecrets(config).filter((secret) => secret.managedBy === "operator"),
     (name) => deploymentSecretValue(name, values.get(name)),
   );
 }
 
-export async function dockerDoctor(config: QmConfig, configDir: string, envFile?: string): Promise<void> {
+export async function dockerDoctor(config: CosConfig, configDir: string, envFile?: string): Promise<void> {
   const values = localDoctorSecrets(configDir, envFile);
   requireFrontDoorPort(config);
   const missing = missingRequiredOperatorSecrets(config, values);
@@ -645,7 +645,7 @@ export async function dockerDoctor(config: QmConfig, configDir: string, envFile?
 }
 
 export async function dockerUp(
-  config: QmConfig,
+  config: CosConfig,
   configDir: string,
   opts: { sandboxDir?: string; buildFrom?: boolean; buildFromPath?: string; envFile?: string; dryRun?: boolean } = {},
 ): Promise<void> {
@@ -661,7 +661,7 @@ export async function dockerUp(
   });
   const plugins = discoverPlugins(configDir, config).plugins;
 
-  header(`qm up — ${config.orgId} (target: docker${opts.buildFrom ? ", build-from-source" : ""})`);
+  header(`cos up — ${config.orgId} (target: docker${opts.buildFrom ? ", build-from-source" : ""})`);
   if (opts.dryRun) note(bold("DRY RUN — no containers will be started.\n"));
   warnUnforwardedEnvKeys(ctx);
   for (const name of ctx.missingSandboxSecrets) {
@@ -778,15 +778,15 @@ function printUrls(ctx: DockerCtx): void {
   note("");
   ok(`stack up — ${ctx.config.orgId}`);
   note(
-    `   web    : http://localhost:${publicHostPort(ctx)}  (web UI and sign-in${ctx.config.services.includes("auth") ? "; qm admin-login prints an administrator sign-in link" : ""})`,
+    `   web    : http://localhost:${publicHostPort(ctx)}  (web UI and sign-in${ctx.config.services.includes("auth") ? "; cos admin-login prints an administrator sign-in link" : ""})`,
   );
   note(`   core   : http://localhost:${baseHostPort(ctx)}`);
-  note(`   status : qm status   ·   logs: qm logs core   ·   stop: qm down`);
+  note(`   status : cos status   ·   logs: cos logs core   ·   stop: cos down`);
 }
 
-export function dockerStatus(config: QmConfig): void {
+export function dockerStatus(config: CosConfig): void {
   requireDocker();
-  header(`qm status — ${config.orgId}`);
+  header(`cos status — ${config.orgId}`);
   dockerInherit([
     "ps",
     "-a",
@@ -809,7 +809,7 @@ function listDeploymentContainers(orgId: string): string[] {
   return psNames(["-a", "--filter", `label=${ORG_LABEL_KEY}=${orgId}`]);
 }
 
-export async function dockerLogs(config: QmConfig, service: string | undefined, opts: LogOpts = {}): Promise<void> {
+export async function dockerLogs(config: CosConfig, service: string | undefined, opts: LogOpts = {}): Promise<void> {
   requireDocker();
   const prefix = dockerPrefix(config);
   const tail = String(opts.tail ?? 200);
@@ -827,7 +827,7 @@ export async function dockerLogs(config: QmConfig, service: string | undefined, 
   }
 
   const names = listDeploymentContainers(config.orgId);
-  if (names.length === 0) die(`no containers for ${config.orgId} (is the stack up? run \`qm up\`)`);
+  if (names.length === 0) die(`no containers for ${config.orgId} (is the stack up? run \`cos up\`)`);
   await streamPrefixedLogs(names, prefix, { follow: opts.follow ?? false, tail });
 }
 
@@ -842,10 +842,10 @@ function streamPrefixedLogs(names: string[], prefix: string, opts: { follow: boo
   );
 }
 
-export async function dockerDown(config: QmConfig, opts: { purge?: boolean } = {}): Promise<void> {
+export async function dockerDown(config: CosConfig, opts: { purge?: boolean } = {}): Promise<void> {
   requireDocker();
   const prefix = dockerPrefix(config);
-  header(`qm down — ${config.orgId}`);
+  header(`cos down — ${config.orgId}`);
   const serviceNames = teardownOrdered(runnableServices(config.services)).map((d) => `${prefix}-${d.name}`);
   const pgName = `${prefix}-pg`;
   const known = new Set([...serviceNames, pgName]);
