@@ -94,7 +94,7 @@ function isPersonalScope(scope: string): boolean {
 
 function brainConfig(brain: RegistryBrain, bindings: readonly RegistryBinding[], clientSecret: string) {
   const preset = presetOf(brain)!;
-  const credentials = { clientIdEnv: "QM_BRAIN_CLIENT_ID", clientSecretEnv: "QM_BRAIN_CLIENT_SECRET" };
+  const credentials = { clientIdEnv: "COS_BRAIN_CLIENT_ID", clientSecretEnv: "COS_BRAIN_CLIENT_SECRET" };
   const config = parseMemoryProviderConfig(
     JSON.stringify({
       providers: [
@@ -117,7 +117,7 @@ function brainConfig(brain: RegistryBrain, bindings: readonly RegistryBinding[],
         label: binding.label,
       })),
     }),
-    { QM_BRAIN_CLIENT_ID: brain.auth.clientId, QM_BRAIN_CLIENT_SECRET: clientSecret },
+    { COS_BRAIN_CLIENT_ID: brain.auth.clientId, COS_BRAIN_CLIENT_SECRET: clientSecret },
   )!;
   return {
     ...config,
@@ -131,7 +131,7 @@ export function readRegistry(value: unknown): MemoryRegistry {
   if (value === null || value === undefined) return EMPTY_MEMORY_REGISTRY;
   const record = value as Partial<MemoryRegistry>;
   if ((record.schema !== 1 && record.schema !== 2) || !Array.isArray(record.brains) || !Array.isArray(record.bindings))
-    throw conflict("the memory registry record has a shape this QM build doesn't know");
+    throw conflict("the memory registry record has a shape this COS build doesn't know");
   return record as MemoryRegistry;
 }
 
@@ -259,7 +259,7 @@ function publicUrl(url: string): void {
   const { protocol, hostname } = new URL(url);
   if (protocol !== "https:" || isPrivateHost(hostname))
     throw invalid(
-      `url (${protocol}//${hostname}) must use HTTPS at a public address: QM never calls a registry brain on a private network (docs/memory-providers.md#memory-registry)`,
+      `url (${protocol}//${hostname}) must use HTTPS at a public address: COS never calls a registry brain on a private network (docs/memory-providers.md#memory-registry)`,
     );
 }
 
