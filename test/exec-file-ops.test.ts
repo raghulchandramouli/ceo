@@ -32,7 +32,7 @@ test("workspacePathOf maps only paths that normalize into the workspace", () => 
 });
 
 test("concurrent imports keep separate archives through extraction and cleanup", { timeout: 10_000 }, async () => {
-  const rootDir = await mkdtemp(join(tmpdir(), "qm-import-'"));
+  const rootDir = await mkdtemp(join(tmpdir(), "cos-import-'"));
   const handle = { id: "test", rootDir };
   const uploaded = Promise.withResolvers<void>();
   let writes = Promise.resolve();
@@ -89,7 +89,7 @@ test("concurrent imports keep separate archives through extraction and cleanup",
 });
 
 test("listDir lists nothing for a missing directory but surfaces a failed listing", async () => {
-  const rootDir = await mkdtemp(join(tmpdir(), "qm-list-"));
+  const rootDir = await mkdtemp(join(tmpdir(), "cos-list-"));
   let failing = false;
   const ops = createExecFileOps({
     label: "test",
