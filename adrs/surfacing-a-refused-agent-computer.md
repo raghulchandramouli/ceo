@@ -2,7 +2,7 @@
 
 Vishnu from Agent37 again, short one.
 
-A free-plan user asked his qm for something that needed an agent computer.
+A free-plan user asked his cos for something that needed an agent computer.
 
 What we sent back:
 
