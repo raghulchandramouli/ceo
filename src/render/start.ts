@@ -14,7 +14,7 @@ export async function awaitBucket(
   try {
     await waitUntilBucketExists({ client, maxWaitTime, minDelay: 1, maxDelay: 1 }, { Bucket: bucket });
   } catch (cause) {
-    throw new Error("The S3 endpoint did not accept the QM bucket credentials before the startup deadline", { cause });
+    throw new Error("The S3 endpoint did not accept the COS bucket credentials before the startup deadline", { cause });
   }
 }
 
