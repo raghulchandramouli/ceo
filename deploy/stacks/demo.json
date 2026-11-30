@@ -6,7 +6,7 @@
   "appPrefix": "demo-agent",
   "region": "sjc",
   "flyOrg": "personal",
-  "imageFrom": "qm",
+  "imageFrom": "cos",
   "sandbox": {
     "app": "demo-agent-sandboxes"
   },
