@@ -17,7 +17,7 @@ const ids: BotIdentity = {
   botUserId: "UBOT",
   ownBotId: "BBOT",
   ownTeamId: "T1",
-  botHandle: "qm",
+  botHandle: "cos",
   ownWorkspaceUrl: "",
   identityMode: "slack-id",
 };
@@ -705,7 +705,7 @@ test("untyped attachment-only updates and deletions resolve room kind without di
       directory: {
         getChannelInfo: async () => info,
         allInternalRosters: async () => new Map([["C1", []]]),
-        classifyUserCached: async () => ({ ok: true, actor: { externalId: "UBOT", displayName: "QM" } }),
+        classifyUserCached: async () => ({ ok: true, actor: { externalId: "UBOT", displayName: "COS" } }),
         forceDirectorySync: async () => {},
       },
       ingest: async (events) => {
