@@ -72,11 +72,11 @@ check "core_hosts_require_direct_tls" {
 }
 variable "db_name" {
   type    = string
-  default = "qm"
+  default = "cos"
 }
 variable "db_username" {
   type    = string
-  default = "qm"
+  default = "cos"
 }
 variable "db_instance_class" {
   type    = string
