@@ -163,8 +163,8 @@ export function createSecurityScreenProxy(opts: {
             hook: input.hook,
             metadata: {
               ...input.metadata,
-              qm: coordinates,
-              ...(opts.provider === "qm" ? {} : { [opts.provider]: coordinates }),
+              cos: coordinates,
+              ...(opts.provider === "cos" ? {} : { [opts.provider]: coordinates }),
             },
           });
           for (let attempt = 0; attempt <= SECURITY_SCREEN_RETRY_MS.length; attempt += 1) {
