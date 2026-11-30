@@ -67,7 +67,7 @@ test("addVersionFromCommit registers a pushed commit as a new version inheriting
   const repo = await s.repoUrl(d.id);
   execFileSync("git", ["clone", "--quiet", repo, work]);
   writeFileSync(join(work, "server.js"), "2");
-  execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@t", "commit", "-aqm", "v2"], { cwd: work });
+  execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@t", "commit", "-acos", "v2"], { cwd: work });
   execFileSync("git", ["push", "--quiet", repo, "HEAD:current"], { cwd: work });
   const pushed = execFileSync("git", ["rev-parse", "HEAD"], { cwd: work }).toString().trim();
   assert.notEqual(pushed, v1commit);
@@ -115,7 +115,7 @@ test("a provider without reconcile receives durable Git contents after a push", 
   const repo = await deploy.gitRepoPath(d.id);
   execFileSync("git", ["clone", "--quiet", repo!, work]);
   writeFileSync(join(work, "server.js"), "v2");
-  execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@t", "commit", "-aqm", "v2"], { cwd: work });
+  execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@t", "commit", "-acos", "v2"], { cwd: work });
   execFileSync("git", ["push", "--quiet", repo!, "HEAD:current"], { cwd: work });
   await deploy.pushGit(d.id, async () => ({ result: true, ok: true }));
   assert.deepEqual(applied, ["v1", "v2"]);
@@ -318,7 +318,7 @@ test("an upload cannot smuggle files into the app repo's own git directory", asy
       snapshotDir: "/snap/v1",
       files: [
         { path: "app.js", data: "console.log('hi')" },
-        { path: ".git/config", data: '[core]\n\tfsmonitor = "touch /tmp/qm-should-not-run"\n' },
+        { path: ".git/config", data: '[core]\n\tfsmonitor = "touch /tmp/cos-should-not-run"\n' },
       ],
     }),
     /invalid deploy path/,
@@ -584,7 +584,7 @@ test("resident home files are held to the same path rules as app files", async (
       createdBy: "U1",
       entrypoint: "node app.js",
       files: [{ path: "app.js", data: "x" }],
-      homeFiles: [{ path: ".git/config", data: '[core]\n\tfsmonitor = "touch /tmp/qm-should-not-run"\n' }],
+      homeFiles: [{ path: ".git/config", data: '[core]\n\tfsmonitor = "touch /tmp/cos-should-not-run"\n' }],
     }),
     /invalid deploy path/,
     "a home file cannot smuggle git metadata past the app-file check",
