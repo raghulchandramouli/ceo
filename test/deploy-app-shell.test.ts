@@ -133,7 +133,7 @@ test("app shell: a normal signed-in manager gets the shell without an edit link"
       "Sec-Fetch-Dest": "document",
     });
     assert.equal(page.status, 200);
-    assert.match(page.body, /__qmAppShell/, "the owner's top-level document load gets the shell");
+    assert.match(page.body, /__cosAppShell/, "the owner's top-level document load gets the shell");
     assert.match(page.body, /<iframe id="app" src="\/"/, "the app renders inside a same-origin frame");
     const portalLine = page.body.match(/const portal = (".*?");/)?.[1];
     assert.equal(portalLine && JSON.parse(portalLine), PORTAL, "the chat column knows the portal origin");
@@ -218,7 +218,7 @@ test("app shell: an owner's XHR/fetch HTML fragment is not shelled (sec-fetch-de
       "Sec-Fetch-Dest": "empty",
     });
     assert.equal(frag.status, 200);
-    assert.doesNotMatch(frag.body, /__qmAppShell/, "a non-document HTML load is left untouched");
+    assert.doesNotMatch(frag.body, /__cosAppShell/, "a non-document HTML load is left untouched");
   } finally {
     await f.close();
   }
@@ -266,7 +266,7 @@ test("app shell: forged and expired sessions cannot activate the shell", async (
         "Sec-Fetch-Dest": "document",
       });
       assert.equal(page.status, 401);
-      assert.doesNotMatch(page.body, /__qmAppShell/);
+      assert.doesNotMatch(page.body, /__cosAppShell/);
     }
   } finally {
     await f.close();
@@ -282,7 +282,7 @@ test("app shell: an old owner cookie cannot override the signed-in viewer", asyn
       "Sec-Fetch-Dest": "document",
     });
     assert.equal(page.status, 200);
-    assert.doesNotMatch(page.body, /__qmAppShell/);
+    assert.doesNotMatch(page.body, /__cosAppShell/);
   } finally {
     await f.close();
   }
@@ -352,10 +352,10 @@ test("app shell: manage grants are checked on every navigation and version reque
   try {
     await f.app.shareApp("mysite", scopeId("personal", "U-viewer"), "write", { createdBy: "U1" });
     const page = await httpGet(f.port, "/", { Host: HOST, Cookie: viewerCookie(), "Sec-Fetch-Dest": "document" });
-    assert.match(page.body, /__qmAppShell/);
+    assert.match(page.body, /__cosAppShell/);
     await f.app.shareApp("mysite", scopeId("personal", "U-viewer"), "read", { createdBy: "U1" });
     const revoked = await httpGet(f.port, "/", { Host: HOST, Cookie: viewerCookie(), "Sec-Fetch-Dest": "document" });
-    assert.doesNotMatch(revoked.body, /__qmAppShell/);
+    assert.doesNotMatch(revoked.body, /__cosAppShell/);
     const version = await httpGet(f.port, "/__claw__/version", { Host: HOST, Cookie: viewerCookie() });
     assert.equal(version.body, "<html><body>APP</body></html>");
   } finally {
@@ -375,7 +375,7 @@ test("app shell: a manager from the creation scope can load the app and its asse
     assert.equal((await f.app.reachApp("mysite", "U2")).status, "denied");
     const headers = { Host: HOST, Cookie: `portal_session=${mintPortalSession("U2")}` };
     const page = await httpGet(f.port, "/", { ...headers, "Sec-Fetch-Dest": "document" });
-    assert.match(page.body, /__qmAppShell/);
+    assert.match(page.body, /__cosAppShell/);
     for (const dest of ["iframe", "script", "empty"]) {
       const resource = await httpGet(f.port, "/asset", { ...headers, "Sec-Fetch-Dest": dest });
       assert.equal(resource.status, 200);
@@ -395,11 +395,11 @@ test("app shell: normal sign-in keeps editing available beyond the old five-minu
   try {
     const headers = { Host: HOST, Cookie: `portal_session=${mintPortalSession("U1")}`, "Sec-Fetch-Dest": "document" };
     const first = await httpGet(f.port, "/", headers);
-    assert.match(first.body, /__qmAppShell/);
+    assert.match(first.body, /__cosAppShell/);
     t.mock.timers.tick(6 * 60 * 1000);
     const later = await httpGet(f.port, "/reports?view=week", headers);
     assert.equal(later.status, 200);
-    assert.match(later.body, /__qmAppShell/);
+    assert.match(later.body, /__cosAppShell/);
     const version = await httpGet(f.port, "/__claw__/version", headers);
     assert.equal(JSON.parse(version.body).version, 1);
     t.mock.timers.tick(60 * 60 * 1000);
@@ -421,7 +421,7 @@ test("app shell: bare escape renders frame-denying apps at top level without for
     res.end("APP");
   });
   try {
-    const page = await httpGet(f.port, "/?__qm_no_shell=1&filter=recent", {
+    const page = await httpGet(f.port, "/?__cos_no_shell=1&filter=recent", {
       Host: HOST,
       Cookie: `portal_session=${mintPortalSession("U1")}`,
       "sec-fetch-dest": "document",
@@ -447,7 +447,7 @@ test("app shell: annotation assets are served to a flagged app owner", async () 
       });
       assert.equal(asset.status, 200);
       assert.ok(asset.body.length > 1000);
-      assert.doesNotMatch(asset.body, /__qmAppShell/);
+      assert.doesNotMatch(asset.body, /__cosAppShell/);
     }
   } finally {
     await f.close();
@@ -459,7 +459,7 @@ test("app shell: annotations default off and follow the signed-in manager flag",
   try {
     const headers = { Host: HOST, Cookie: `portal_session=${mintPortalSession("U1")}`, "sec-fetch-dest": "document" };
     const disabled = await httpGet(f.port, "/", headers);
-    assert.doesNotMatch(disabled.body, /ann-toggle|qm:devbar/);
+    assert.doesNotMatch(disabled.body, /ann-toggle|cos:devbar/);
     assert.equal((await httpGet(f.port, "/__claw__/annotate.js", headers)).status, 404);
     await f.featureFlags.setEnabled("app_annotations", scopeId("personal", "someone-else"), true, "admin");
     assert.doesNotMatch((await httpGet(f.port, "/", headers)).body, /ann-toggle/);
