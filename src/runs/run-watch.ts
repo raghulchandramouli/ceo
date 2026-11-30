@@ -8,7 +8,7 @@ import type { Run, RunStore, SessionWatch } from "./run-store.ts";
 import { isTerminal, RUN_WAIT_FALLBACK_MS } from "./run-store.ts";
 
 export const NOTIFY_SESSION_AVAILABLE =
-  "pg_notify('qm_run_available', to_json(encode(sha256(convert_to(session_id, 'UTF8')), 'hex'))::text)";
+  "pg_notify('cos_run_available', to_json(encode(sha256(convert_to(session_id, 'UTF8')), 'hex'))::text)";
 
 function sessionAvailabilityKey(sessionId: string): string {
   return createHash("sha256").update(sessionId).digest("hex");
@@ -19,7 +19,7 @@ export function createRunWatch(
   pg: PgPool,
   getRun: (id: string) => Promise<Run | null>,
 ): Pick<RunStore, "subscribeAvailable" | "watchSession" | "waitFor"> & { close(): Promise<void> } {
-  const available = createPostgresNotifyBus<string>(connectionString, "qm_run_available", "run availability");
+  const available = createPostgresNotifyBus<string>(connectionString, "cos_run_available", "run availability");
 
   const availabilityListeners = new Map<() => void, number>();
   let availabilityTimer: ReturnType<typeof setTimeout> | undefined;
