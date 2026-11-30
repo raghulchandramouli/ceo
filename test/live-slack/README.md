@@ -3,7 +3,7 @@
 Post-merge live scenarios against example.slack.com. The workflow
 (`.github/workflows/live-e2e.yml`) boots the merged commit as a real instance on the GHA
 runner — core (with `DATABASE_URL` set) + Slack plugin in Socket Mode on a **CI-reserved
-pool app** (`qm dev --ci`) — then `run.ts` drives the catalog in
+pool app** (`cos dev --ci`) — then `run.ts` drives the catalog in
 `scenarios.ts` posting as a real example **user** (the "QA Human" account), so every
 message takes the exact path a teammate's would: classification, lazy directory push,
 threading, acknowledgments, tool execution, and file delivery.
@@ -30,7 +30,7 @@ before evaluating its timing budgets.
 
 ## Run locally
 
-Bring up a dev instance (`/dev-instance up`) or `node cli/bin/qm.ts dev --ci up`, then:
+Bring up a dev instance (`/dev-instance up`) or `node cli/bin/cos.ts dev --ci up`, then:
 
 ```sh
 SLACK_QA_USER_TOKEN=xoxp-… SLACK_BOT_TOKEN=xoxb-… \
@@ -69,9 +69,9 @@ Run locally (Free-tier keys cap the twin at 10 minutes — enough for `@smoke`):
 ```sh
 export ARGA_API_KEY=arga_sk_…
 eval "$(node test/live-slack/arga-provision.ts up | grep '^export ')"
-node cli/bin/qm.ts dev --ci up
+node cli/bin/cos.ts dev --ci up
 LIVE_E2E_FILTER=@smoke node test/live-slack/run.ts
-node cli/bin/qm.ts dev --ci down; node test/live-slack/arga-provision.ts down
+node cli/bin/cos.ts dev --ci down; node test/live-slack/arga-provision.ts down
 ```
 
 Twin-only scenarios (`scenarios-twin.ts`, tag `@twin`) exercise what a live workspace
