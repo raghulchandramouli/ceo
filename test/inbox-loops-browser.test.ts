@@ -11,7 +11,7 @@ import { testConfig } from "./support/test-config.ts";
 import { browserImpersonationCookie, browserSessionCookie, browserSessionDeps } from "./support/browser-session.ts";
 
 const SECRET = "inbox-loops-browser-signing-secret-0123456789";
-const config = testConfig({ signingSecret: SECRET, capabilitySecret: SECRET, publicWebUrl: "https://qm.test" });
+const config = testConfig({ signingSecret: SECRET, capabilitySecret: SECRET, publicWebUrl: "https://cos.test" });
 const built = stopAtEnd(buildApp(config));
 const itemImages = new Map<string, () => Response>();
 const server = createServer(built.app, {
@@ -33,7 +33,7 @@ const flag = (user: string, on: boolean) =>
 function browser(user: string, method: string, path: string, body?: unknown, cookie = browserSessionCookie(user)) {
   return fetch(`${base}${path}`, {
     method,
-    headers: { cookie, origin: "https://qm.test", "content-type": "application/json" },
+    headers: { cookie, origin: "https://cos.test", "content-type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 }
