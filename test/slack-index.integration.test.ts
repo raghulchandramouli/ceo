@@ -40,7 +40,7 @@ class FakeSlackClient {
       team_id: "T1",
       user_id: "UBOT",
       bot_id: "BBOT",
-      user: "qmbot",
+      user: "cosbot",
       team: "Acme",
       url: "https://acme.slack.com/",
     }),
@@ -609,7 +609,7 @@ test("a queued run's ok reply carries the recovery delivery's marker, so a repla
 
     const reply = f.client.posts.find((p) => p.text === "agent reply");
     assert.deepEqual(reply?.metadata, {
-      event_type: "qm_delivery",
+      event_type: "cos_delivery",
       event_payload: { idempotency_key: "run:R7" },
     });
 
@@ -640,7 +640,7 @@ test("a DM becomes one scoped live turn and one Slack reply", async () => {
     assert.equal(f.core.turns[0].deliveryTarget, "D1");
     assert.equal(f.core.turns[0].surfaceOrigin.replyThread, undefined);
     assert.deepEqual(f.core.turns[0].origin, { kind: "human", messageTs: "100.1" });
-    assert.equal(f.core.turns[0].gatewayContext.botHandle, "qmbot");
+    assert.equal(f.core.turns[0].gatewayContext.botHandle, "cosbot");
     assert.equal(f.core.ackPicks.length, 1);
     assert.equal(f.core.ackPicks[0]?.text, "hello agent");
     assert.ok((f.core.ackPicks[0]?.candidates.length ?? 0) > 0);
@@ -1277,7 +1277,7 @@ test("an internal channel mention carries the complete audience and thread conte
     f.client.messagesByChannel.set("C1", [event]);
     await f.app.emitEvent("app_mention", event);
     assert.equal(f.core.turns.length, 1);
-    assert.equal(f.core.turns[0].text, "@qmbot status?");
+    assert.equal(f.core.turns[0].text, "@cosbot status?");
     assert.equal(f.core.turns[0].conversation.threadRef, "ch:C1:104.1");
     assert.equal(f.core.turns[0].conversation.channelRef, "C1");
     assert.deepEqual(f.core.turns[0].conversation.audience.map((a: any) => a.externalId).sort(), ["U1", "U2"]);
@@ -1788,7 +1788,7 @@ test("own task-card status events never enter the mirror, but ordinary bot edits
     bot_id: "BBOT",
     text: "Working",
     ts: "200.1",
-    blocks: [{ type: "task_card", task_id: "qm_status:test", title: "Working", status: "in_progress" }],
+    blocks: [{ type: "task_card", task_id: "cos_status:test", title: "Working", status: "in_progress" }],
   };
   try {
     await f.app.emitMessage({ channel: "C1", channel_type: "channel", ...status });
@@ -1816,7 +1816,7 @@ test("own task-card status events never enter the mirror, but ordinary bot edits
       blocks: [
         {
           type: "task_card",
-          task_id: "qm_status:test",
+          task_id: "cos_status:test",
           title: "Still working: reading Slack docs",
           status: "in_progress",
         },
