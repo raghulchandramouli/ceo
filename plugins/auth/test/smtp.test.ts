@@ -108,7 +108,7 @@ function headerNames(raw: string): string[] {
 
 const signIn = renderSignInEmail({
   to: "admin@example.com",
-  brandName: "qm",
+  brandName: "cos",
   link: "https://agent.example.test/idp/verify#token=abc.def.ghi",
   ttlMinutes: 15,
 });
@@ -129,9 +129,9 @@ test("the sign-in email is delivered as multipart/alternative over the full SMTP
   assert.equal(server.transcript[2], "MAIL FROM:<no-reply@example.com>");
   assert.equal(server.transcript[3], "RCPT TO:<admin@example.com>");
   const raw = server.messages[0]!;
-  assert.match(raw, /^From: qm <no-reply@example\.com>$/m);
+  assert.match(raw, /^From: cos <no-reply@example\.com>$/m);
   assert.match(raw, /^To: admin@example\.com$/m);
-  assert.match(raw, /^Subject: Sign in to qm$/m);
+  assert.match(raw, /^Subject: Sign in to cos$/m);
   assert.match(raw, /^Auto-Submitted: auto-generated$/m);
   assert.match(raw, /^Message-ID: <[^>]+@example\.com>$/m);
   assert.match(raw, /^Content-Type: multipart\/alternative;/m);
@@ -144,7 +144,7 @@ test("a CRLF in the subject cannot add a header and a non-ASCII subject is RFC 2
   t.after(() => server.close());
   const mailer = smtpMailer(server.port);
   await mailer.send({ ...signIn, subject: "Sign in\r\nBcc: attacker@evil.test" });
-  await mailer.send({ ...signIn, subject: "Se connecter à qm" });
+  await mailer.send({ ...signIn, subject: "Se connecter à cos" });
   assert.ok(!headerNames(server.messages[0]!).includes("Bcc"));
   assert.deepEqual(
     server.transcript.filter((line) => line.startsWith("RCPT")),
