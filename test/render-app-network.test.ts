@@ -24,7 +24,7 @@ function fixture(handle: (call: FakeRenderApiCall, environment: Environment) => 
   };
   const environment: Environment = {
     id: "env-app",
-    name: `qm-app-${publishedApp.id}`,
+    name: `cos-app-${publishedApp.id}`,
     projectId: "prj-test",
     networkIsolationEnabled: true,
   };
@@ -36,7 +36,7 @@ function fixture(handle: (call: FakeRenderApiCall, environment: Environment) => 
     workspaceId: "tea-test",
     projectId: "prj-test",
     store,
-    name: (d) => `qm-app-${d.id}`,
+    name: (d) => `cos-app-${d.id}`,
   });
   return {
     store,
