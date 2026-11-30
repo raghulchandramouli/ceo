@@ -1,0 +1,4 @@
+interface:
+  display_name: "Update COS"
+  short_description: "Update a COS source fork or package deployment"
+  default_prompt: "Use $update-cos to update this COS source fork or package deployment and open a PR."
