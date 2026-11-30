@@ -67,7 +67,7 @@ let archiveCandidate: AppView | null = null;
 let restoreArchiveFocus = false;
 let appToast: { app: AppView; text: string; undo?: boolean } | null = null;
 let appRefreshSeq = 0;
-const APPS_LAYOUT_KEY = "qm.apps.layout";
+const APPS_LAYOUT_KEY = "cos.apps.layout";
 let appsLayout: ListLayout = readListLayout(APPS_LAYOUT_KEY);
 
 function setAppsLayout(layout: ListLayout): void {
