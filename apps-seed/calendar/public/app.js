@@ -167,7 +167,7 @@ async function respond(status) {
 }
 
 function askHostToConnect() {
-  window.parent.postMessage({ type: "qm:connect", connector: "google" }, "*");
+  window.parent.postMessage({ type: "cos:connect", connector: "google" }, "*");
 }
 
 function titleNodes() {
@@ -268,8 +268,8 @@ function connectCard(problem) {
       "p",
       {},
       reconnect
-        ? "Google stopped accepting QM's access to your calendar. Sign in again to see your schedule."
-        : "See your schedule here and answer invitations without leaving QM.",
+        ? "Google stopped accepting COS's access to your calendar. Sign in again to see your schedule."
+        : "See your schedule here and answer invitations without leaving COS.",
     ),
     embedded
       ? h(
@@ -277,7 +277,7 @@ function connectCard(problem) {
           { class: "btn primary", type: "button", onclick: askHostToConnect },
           `${reconnect ? "Reconnect" : "Connect"} Google`,
         )
-      : h("p", { class: "cal-connect-detail" }, "Open the Calendar tab in QM to connect Google."),
+      : h("p", { class: "cal-connect-detail" }, "Open the Calendar tab in COS to connect Google."),
   );
 }
 
