@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer as createHttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
-import { startQm } from "../src/start.ts";
+import { startCos } from "../src/start.ts";
 import { createMockAgent } from "./support/mock-agent.ts";
 import { testConfig } from "./support/test-config.ts";
 import { freePort } from "../scripts/dev/lib/proc.ts";
@@ -34,9 +34,9 @@ test("shutdown reports unhealthy and keeps the front door and core serving until
     shutdownDrainMs: 1_500,
   });
   process.env.PORTAL_SESSION_SECRET = "shutdown-sequencing-session-secret-0123456789";
-  const qm = await startQm(config, { agent: createMockAgent(), env: process.env });
+  const cos = await startCos(config, { agent: createMockAgent(), env: process.env });
   let stopped: Promise<void> | undefined;
-  const stop = (): Promise<void> => (stopped ??= qm.stop());
+  const stop = (): Promise<void> => (stopped ??= cos.stop());
   t.after(stop);
   const core = `http://127.0.0.1:${port}`;
   const front = `http://127.0.0.1:${publicPort}`;
