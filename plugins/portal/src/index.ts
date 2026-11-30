@@ -851,7 +851,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       ...(signedOutSession ? loginProviderCookie(signedOutSession.sub) : []),
       ...signedOutCookies(SECURE_COOKIES, COOKIE_DOMAIN, STALE_COOKIE_DOMAIN),
       clearCookie("portal_oidc_tmp", "/auth", SECURE_COOKIES),
-      ...(AUTH_BROKER_UPSTREAM ? [clearCookie("qm_idp_session", AUTH_BROKER_PREFIX, true)] : []),
+      ...(AUTH_BROKER_UPSTREAM ? [clearCookie("cos_idp_session", AUTH_BROKER_PREFIX, true)] : []),
       ...(LOCAL_AUTH_BYPASS && isLoopbackAddress(req.socket.remoteAddress)
         ? [setCookie(LOCAL_LOGOUT_COOKIE, "1", { path: "/", maxAge: SESSION_TTL_S, secure: SECURE_COOKIES })]
         : []),
@@ -872,11 +872,11 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       { baseUrl: AUTH_BROKER_UPSTREAM, path: brokerPath, search: url.search, forwardCookies: true },
       FORWARD_BROKER_HEADERS,
       {
-        "x-qm-client-ip": clientIpOf(req),
+        "x-cos-client-ip": clientIpOf(req),
         cookie: (req.headers.cookie ?? "")
           .split(";")
           .map((part) => part.trim())
-          .filter((part) => /^qm_idp_session=[A-Za-z0-9_-]{43}\.[A-Za-z0-9_-]{43}$/.test(part))
+          .filter((part) => /^cos_idp_session=[A-Za-z0-9_-]{43}\.[A-Za-z0-9_-]{43}$/.test(part))
           .join("; "),
       },
     );
@@ -1190,27 +1190,27 @@ async function desktopLogin(req: IncomingMessage, res: ServerResponse, url: URL)
       res,
       200,
       cardPage({
-        title: "Open QM Desktop",
-        heading: "Sign in to QM Desktop",
+        title: "Open COS Desktop",
+        heading: "Sign in to COS Desktop",
         icon: LOCK_ICON,
         msg: `Continue as ${session.sub}.`,
-        actions: `<form method="post" action="${escapeHtml(`${url.pathname}${url.search}`)}"><button class="btn primary" type="submit">Open QM Desktop</button></form>`,
-        help: "Only continue if you just started sign-in in the QM desktop app on this computer.",
+        actions: `<form method="post" action="${escapeHtml(`${url.pathname}${url.search}`)}"><button class="btn primary" type="submit">Open COS Desktop</button></form>`,
+        help: "Only continue if you just started sign-in in the COS desktop app on this computer.",
       }),
     );
   }
-  const callback = new URL("qm-desktop://auth/callback");
+  const callback = new URL("cos-desktop://auth/callback");
   callback.searchParams.set("code", mintDesktopLogin(session, SESSION_SECRET, ORIGIN, challenge, state));
   callback.searchParams.set("state", state);
   return sendHtml(
     res,
     200,
     cardPage({
-      title: "Ready to open QM",
-      heading: "Opening QM Desktop…",
+      title: "Ready to open COS",
+      heading: "Opening COS Desktop…",
       icon: LOCK_ICON,
-      msg: "If QM doesn’t open automatically, use the button below.",
-      actions: `<a id="desktop-launch" class="btn primary" href="${escapeHtml(callback.href)}">Open QM Desktop</a><script>${DESKTOP_LAUNCH_SCRIPT}</script>`,
+      msg: "If COS doesn’t open automatically, use the button below.",
+      actions: `<a id="desktop-launch" class="btn primary" href="${escapeHtml(callback.href)}">Open COS Desktop</a><script>${DESKTOP_LAUNCH_SCRIPT}</script>`,
       help: "This link expires in two minutes and works only for the app that requested it.",
     }),
     `${PAGE_CSP}; script-src '${DESKTOP_LAUNCH_SCRIPT_HASH}'`,
@@ -1287,7 +1287,7 @@ async function adminLogin(req: IncomingMessage, res: ServerResponse): Promise<vo
         icon: LOCK_ICON,
         extra: '<p id="admin-email"></p><noscript>JavaScript is required to open this login link.</noscript>',
         actions: `<form method="post" action="/auth/admin-login"><input id="admin-token" name="token" type="hidden"><button id="admin-confirm" class="btn primary" style="width:100%" type="submit" disabled>Sign in</button></form><script>${ADMIN_LOGIN_SCRIPT}</script>`,
-        help: "This link expires after five minutes and can be used once. Generate another with qm admin-login.",
+        help: "This link expires after five minutes and can be used once. Generate another with cos admin-login.",
       }),
       `${PAGE_CSP}; script-src '${ADMIN_LOGIN_SCRIPT_HASH}'`,
     );
@@ -1306,7 +1306,9 @@ async function adminLogin(req: IncomingMessage, res: ServerResponse): Promise<vo
     sendHtml(
       res,
       400,
-      signInErrorHtml("This admin link is invalid, expired, or already used. Generate a new link with qm admin-login."),
+      signInErrorHtml(
+        "This admin link is invalid, expired, or already used. Generate a new link with cos admin-login.",
+      ),
     );
   if (!claims) return fail();
   const allowed = await adminProbeAttempt(claims.email);
@@ -1467,7 +1469,7 @@ function authLogin(req: IncomingMessage, res: ServerResponse, url: URL): void {
     setSession(res, [
       ...sessionCookieSet(seal(localSession, sessionKey), localSession.sub),
       clearCookie("portal_oidc_tmp", "/auth", SECURE_COOKIES),
-      ...(AUTH_BROKER_UPSTREAM ? [clearCookie("qm_idp_session", AUTH_BROKER_PREFIX, true)] : []),
+      ...(AUTH_BROKER_UPSTREAM ? [clearCookie("cos_idp_session", AUTH_BROKER_PREFIX, true)] : []),
       clearCookie(LOCAL_LOGOUT_COOKIE, "/", SECURE_COOKIES),
     ]);
     res.writeHead(302, { location: returnTo, "cache-control": "no-store" });
