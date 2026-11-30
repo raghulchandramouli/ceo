@@ -103,7 +103,7 @@ async function openai(path: string, body: ReadableStream | string, headers: Reco
 }
 
 export async function transcribe(file: string, size: number, mimeType: string, caller: Caller): Promise<string> {
-  const boundary = `qm-${randomUUID()}`;
+  const boundary = `cos-${randomUUID()}`;
   const head = Buffer.from(
     `--${boundary}\r\ncontent-disposition: form-data; name="model"\r\n\r\n${TRANSCRIBE_MODEL}\r\n` +
       `--${boundary}\r\ncontent-disposition: form-data; name="file"; filename="dictation.${dictationFormats[mimeType]}"\r\n` +
@@ -165,6 +165,6 @@ function liveVoiceConfiguration() {
     store: false,
     delegation: { type: "client", acknowledgement_delay_ms: 800 },
     instructions:
-      "You are QM's AI voice. Start with a brief greeting and ask what the user wants to work on. Be warm, concise, and conversational. Delegate requests requiring reasoning, current facts, workspace information, or actions to QM. Ask for clarification when speech is unclear. Never claim a task is complete until QM returns a confirmed result. Approvals must be handled in the QM conversation; spoken agreement does not grant tool permissions. Interrupting speech does not cancel a QM task. Explain this when relevant.",
+      "You are COS's AI voice. Start with a brief greeting and ask what the user wants to work on. Be warm, concise, and conversational. Delegate requests requiring reasoning, current facts, workspace information, or actions to COS. Ask for clarification when speech is unclear. Never claim a task is complete until COS returns a confirmed result. Approvals must be handled in the COS conversation; spoken agreement does not grant tool permissions. Interrupting speech does not cancel a COS task. Explain this when relevant.",
   };
 }
