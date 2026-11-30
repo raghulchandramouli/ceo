@@ -646,7 +646,7 @@ function cronMenu(c: CronView): TemplateResult {
       ${icon(Ellipsis, 18)}
     </button>
     <div class="menu-popover" role="menu" hidden>
-      ${item(Sparkles, "Change with QM…", () => editCronWithAgent(c))} ${item(Plus, "New cron", showNewCron)}
+      ${item(Sparkles, "Change with COS…", () => editCronWithAgent(c))} ${item(Plus, "New cron", showNewCron)}
       ${
         c.archived
           ? item(RotateCcw, "Unarchive", () => void archiveCron(c.id, false))
