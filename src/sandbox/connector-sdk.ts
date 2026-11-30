@@ -16,7 +16,7 @@ export async function loadConnectorSdk(): Promise<ConnectorSdkBundle> {
     readFile(new URL("LICENSES.txt", base)),
     readFile(new URL("sha256", base), "utf8"),
   ]).catch((cause) => {
-    throw new Error("Connector SDK bundle missing; run npm run build:connector-sdk before starting QM", { cause });
+    throw new Error("Connector SDK bundle missing; run npm run build:connector-sdk before starting COS", { cause });
   });
   const sha = createHash("sha256").update(sdk).digest("hex");
   if (hash.trim() !== sha) throw new Error("Connector SDK bundle checksum mismatch");
@@ -41,13 +41,13 @@ export async function installConnectorSdk(
 ): Promise<void> {
   if (!/^[a-f0-9]{64}$/.test(bundle.sha) || createHash("sha256").update(bundle.sdk).digest("hex") !== bundle.sha)
     throw new Error("Connector SDK bundle checksum mismatch");
-  const root = `${home}/.qm/composio`;
+  const root = `${home}/.cos/composio`;
   const target = `${root}/${bundle.sha}`;
   const current = `${root}/current`;
   const nonce = randomUUID();
   const link = `${root}/.link-${nonce}`;
   const stage = `${root}/.stage-${nonce}`;
-  const baked = "/opt/qm/composio";
+  const baked = "/opt/cos/composio";
   const probe = (dir: string) => `printf '%s\\n' ${shq(`${bundle.sha}  ${dir}/sdk.cjs`)} | sha256sum -c --status`;
   const activate = (dir: string) => `ln -s ${shq(dir)} ${shq(link)} && mv -Tf ${shq(link)} ${shq(current)}`;
   try {
