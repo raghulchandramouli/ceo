@@ -18,7 +18,7 @@ import {
 
 test("plan reports the docker plan (network, images, env, layer, plugins) and starts nothing", () => {
   const dir = tmp("plan-docker");
-  const org = `qm-e2e-plan-${process.pid}`;
+  const org = `cos-e2e-plan-${process.pid}`;
   try {
     writeConfig(dir, {
       orgId: org,
@@ -32,8 +32,8 @@ test("plan reports the docker plan (network, images, env, layer, plugins) and st
     const r = runCli(["plan"], { cwd: dir });
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /DRY RUN/);
-    assert.match(r.out, new RegExp(`network: qm-${org}`));
-    assert.match(r.out, /core: image registry\.invalid\/qm\/qm-core@sha256:a{64}/);
+    assert.match(r.out, new RegExp(`network: cos-${org}`));
+    assert.match(r.out, /core: image registry\.invalid\/cos\/cos-core@sha256:a{64}/);
     assert.match(r.out, /core: .*\(host :\d+, public :\d+\)/);
     assert.match(r.out, /env: .*\bAUTH_EMBEDDED\b/);
     assert.match(r.out, /env: .*\bORG_ID\b/);
@@ -101,7 +101,7 @@ test("plan --build-from <path> shows local builds instead of registry pulls", ()
   }
 });
 
-test("bare plan --build-from builds from the enclosing qm checkout", () => {
+test("bare plan --build-from builds from the enclosing cos checkout", () => {
   const stack = tmp("plan-buildfrom-bare");
   try {
     const cfg = writeConfig(stack, { orgId: "acme", target: "docker", services: ["core"] });
@@ -119,7 +119,7 @@ test("bare plan --build-from rejects an unrelated enclosing Git repository", () 
     writeConfig(dir, { orgId: "acme", target: "docker", services: ["core"] });
     const r = runCli(["plan", "--build-from"], { cwd: dir });
     assert.equal(r.code, 1, r.out);
-    assert.match(r.out, /not a QM checkout \(missing deploy\/core\/Dockerfile\)/);
+    assert.match(r.out, /not a COS checkout \(missing deploy\/core\/Dockerfile\)/);
   } finally {
     rmDir(dir);
   }
@@ -129,7 +129,7 @@ test("plan honors a host port base from the config", () => {
   const dir = tmp("plan-port");
   try {
     writeConfig(dir, { orgId: "acme", target: "docker", services: ["core"], basePort: 31080 });
-    const r = runCli(["plan"], { cwd: dir, env: { QM_BASE_PORT: undefined } });
+    const r = runCli(["plan"], { cwd: dir, env: { COS_BASE_PORT: undefined } });
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /core: image .*\(host :31080, public :31082\)/);
   } finally {
@@ -137,7 +137,7 @@ test("plan honors a host port base from the config", () => {
   }
 });
 
-test("plan honors QM_BASE_PORT over the config", () => {
+test("plan honors COS_BASE_PORT over the config", () => {
   const dir = tmp("plan-portenv");
   try {
     writeConfig(dir, {
@@ -147,7 +147,7 @@ test("plan honors QM_BASE_PORT over the config", () => {
       basePort: 31080,
       publicUrl: "http://localhost:32101",
     });
-    const r = runCli(["plan"], { cwd: dir, env: { QM_BASE_PORT: "32099" } });
+    const r = runCli(["plan"], { cwd: dir, env: { COS_BASE_PORT: "32099" } });
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /\(host :32099, public :32101\)/);
   } finally {
