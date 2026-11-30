@@ -80,7 +80,7 @@ function publishTheme(): void {
       style.getPropertyValue(key).trim(),
     ]),
   );
-  tellEmbedder({ type: "qm:theme", dark: root.classList.contains("dark"), colors });
+  tellEmbedder({ type: "cos:theme", dark: root.classList.contains("dark"), colors });
 }
 
 export function applyTheme(): void {
@@ -143,7 +143,7 @@ async function onThemeFileChosen(e: Event): Promise<void> {
 }
 
 export function watchSystemTheme(): void {
-  answerEmbedder("qm:theme-request", publishTheme);
+  answerEmbedder("cos:theme-request", publishTheme);
   window.addEventListener("storage", (event) => {
     if (event.key === null || event.key === THEME_KEY || event.key === CUSTOM_THEME_KEY) applyTheme();
   });
@@ -280,10 +280,10 @@ function openBehaviorRow(): TemplateResult {
   return html`
     <div class="settings-row">
       <div class="settings-row-copy">
-        <div class="settings-row-title">When QM opens</div>
+        <div class="settings-row-title">When COS opens</div>
         <div class="settings-row-note">Reopen the conversations you had open last time, or start on a new chat.</div>
       </div>
-      <div class="settings-choice" role="radiogroup" aria-label="When QM opens">
+      <div class="settings-choice" role="radiogroup" aria-label="When COS opens">
         ${OPEN_OPTIONS.map(
           (option) => html`
             <button
@@ -352,7 +352,7 @@ function pinPromptRow(): TemplateResult {
 
 function sendWhileWorkingRow(): TemplateResult {
   return choiceRow(
-    "Sending while QM is working",
+    "Sending while COS is working",
     "Steer folds your message into the running task instead of waiting for it to finish.",
     [
       { value: false, label: "Queue" },
@@ -525,7 +525,7 @@ function desktopRow(): TemplateResult {
     <div class="settings-row">
       <div class="settings-row-copy">
         <div class="settings-row-title">Desktop app</div>
-        <div class="settings-row-note">QM for Mac. Requires Apple Silicon and macOS 13 or later.</div>
+        <div class="settings-row-note">COS for Mac. Requires Apple Silicon and macOS 13 or later.</div>
       </div>
       <a
         class="btn settings-row-action"
@@ -647,15 +647,15 @@ function generalPane(): TemplateResult {
         "Connections",
         html`<div class="settings-connections">
           <div class="settings-slack-account">
-            <qm-slack-account .user=${`${appState.me?.org}:${appState.me?.user}`}></qm-slack-account>
+            <cos-slack-account .user=${`${appState.me?.org}:${appState.me?.user}`}></cos-slack-account>
           </div>
-          <qm-onboarding-welcome
+          <cos-onboarding-welcome
             .me=${appState.me}
             .setupOnly=${true}
             .widget=${"apps"}
             .returnKey=${"settings"}
             .base=${withBase("")}
-          ></qm-onboarding-welcome>
+          ></cos-onboarding-welcome>
         </div>`,
         { card: false },
       )}
