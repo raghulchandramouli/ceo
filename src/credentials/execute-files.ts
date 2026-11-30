@@ -117,7 +117,7 @@ export async function prepareExecutionFiles(
   );
   if (files.some((file) => roots.filter((group) => belongsTo(file.path, group)).length !== 1))
     throw new Error("Requested credentials contain overlapping credential directories");
-  const prefix = "/tmp/qm-credentials.";
+  const prefix = "/tmp/cos-credentials.";
   const created = await runOrThrow(
     sandbox,
     handle,
