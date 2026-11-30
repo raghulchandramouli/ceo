@@ -13,7 +13,7 @@ export interface ConnectionAttempt {
   scrollTop: number;
 }
 export const ACCOUNT_ID = /^ca_[a-zA-Z0-9_-]+$/;
-const key = (user: string) => `qm-connection-return:${user}`;
+const key = (user: string) => `cos-connection-return:${user}`;
 
 export function saveConnectionAttempt(attempt: ConnectionAttempt): void {
   sessionStorage.setItem(key(attempt.user), JSON.stringify(attempt));
