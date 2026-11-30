@@ -227,7 +227,7 @@ test("surface post returns the sent attachments' metadata (so surfaces can rende
           return { id: "d1" };
         },
       },
-      sandbox: fakeSandbox({ "qm-brand/cover.png": bytes("PNGDATA") }),
+      sandbox: fakeSandbox({ "cos-brand/cover.png": bytes("PNGDATA") }),
     },
     input: { surfaceTools: true },
     actor: { id: "U1" },
@@ -250,7 +250,7 @@ test("surface post returns the sent attachments' metadata (so surfaces can rende
     postKeys: turnPostKeys("run-test"),
     spine: { surfaceOutboundCount: 0, crossConversationPosts: 0 },
   } as unknown as SurfaceToolsContext)!;
-  const r = await tools.post("Here they are", undefined, ["qm-brand/cover.png"]);
+  const r = await tools.post("Here they are", undefined, ["cos-brand/cover.png"]);
   assert.equal(r.ok, true);
   assert.equal(enqueued.length, 1, "the delivery was enqueued");
   assert.equal(r.attachments?.length, 1, "the post result names what it sent");
