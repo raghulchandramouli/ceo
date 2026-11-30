@@ -18,7 +18,7 @@ export async function startSqliteBackup({ dataDir, env, uid, gid }) {
   ])
     if (!env[key]) throw new Error(`Render app backups require ${key}`);
   const sqlitePath = join(dataDir, "app.db");
-  const directory = await mkdtemp(join(tmpdir(), "qm-render-sqlite-"));
+  const directory = await mkdtemp(join(tmpdir(), "cos-render-sqlite-"));
   const cleanup = () => rm(directory, { recursive: true, force: true });
   const configPath = join(directory, "litestream.json");
   let child;
