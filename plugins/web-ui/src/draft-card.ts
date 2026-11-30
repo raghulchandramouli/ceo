@@ -42,4 +42,4 @@ export class DraftCard extends LitElement {
   }
 }
 
-if (!customElements.get("qm-draft")) customElements.define("qm-draft", DraftCard);
+if (!customElements.get("cos-draft")) customElements.define("cos-draft", DraftCard);
