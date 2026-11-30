@@ -255,7 +255,7 @@ test("writeAbs splits writes above the chunk size into parts, joins them in the 
   writes.length = 0;
   await client.writeAbs("mvm-1", "mvm-1.example.on.aws", "/app/big", new Uint8Array(10));
   const stem = writes[0]!.path.replace(/\.part-0$/, "");
-  assert.ok(stem.startsWith("/app/.qm-"), stem);
+  assert.ok(stem.startsWith("/app/.cos-"), stem);
   assert.deepEqual(writes, [
     { path: `${stem}.part-0`, bytes: 4 },
     { path: `${stem}.part-1`, bytes: 4 },
@@ -279,14 +279,14 @@ test("writeAbs splits writes above the chunk size into parts, joins them in the 
 test("findImage filters by name, follows nextToken, and signs the query string it sends", async () => {
   const { fetchImpl, calls } = fakeFetch((rec) =>
     rec.url.includes("nextToken=")
-      ? { status: 200, body: { items: [{ name: "b-qm-sandbox", imageArn: "arn:b" }] } }
-      : { status: 200, body: { items: [{ name: "b-qm-sandbox-old", imageArn: "arn:old" }], nextToken: "p/2" } },
+      ? { status: 200, body: { items: [{ name: "b-cos-sandbox", imageArn: "arn:b" }] } }
+      : { status: 200, body: { items: [{ name: "b-cos-sandbox-old", imageArn: "arn:old" }], nextToken: "p/2" } },
   );
   const api = createMicrovmApi({ region: "us-west-2", credentials: creds, fetchImpl });
-  assert.equal((await api.findImage("b-qm-sandbox"))?.imageArn, "arn:b");
+  assert.equal((await api.findImage("b-cos-sandbox"))?.imageArn, "arn:b");
   assert.deepEqual(
     calls.map((c) => new URL(c.url).search),
-    ["?nameFilter=b-qm-sandbox", "?nameFilter=b-qm-sandbox&nextToken=p%2F2"],
+    ["?nameFilter=b-cos-sandbox", "?nameFilter=b-cos-sandbox&nextToken=p%2F2"],
   );
   const signer = new SignatureV4({ service: "lambda", region: "us-west-2", credentials: creds, sha256: Sha256 });
   const { url, headers } = calls[1]!;
