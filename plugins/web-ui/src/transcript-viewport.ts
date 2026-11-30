@@ -1,4 +1,4 @@
-const READING_BLOCKS = "qm-markdown :is(p, h1, h2, h3, h4, h5, h6, pre, li, table, blockquote)";
+const READING_BLOCKS = "cos-markdown :is(p, h1, h2, h3, h4, h5, h6, pre, li, table, blockquote)";
 
 interface ReadingAnchor {
   element: HTMLElement;
@@ -455,7 +455,7 @@ export function createTranscriptViewport(options: { pinPrompt?: () => boolean } 
     frame = null;
     observer?.disconnect();
     observer = null;
-    scroller?.removeEventListener("qm-content-updating", onContentUpdating);
+    scroller?.removeEventListener("cos-content-updating", onContentUpdating);
     scroller?.removeEventListener("scroll", onScroll);
     scroller?.removeEventListener("wheel", onWheel);
     scroller?.removeEventListener("click", onClick);
@@ -483,7 +483,7 @@ export function createTranscriptViewport(options: { pinPrompt?: () => boolean } 
       lastTop = scroller?.scrollTop ?? 0;
       scroller?.style.setProperty("overflow-anchor", "none");
       setFollowing(false);
-      scroller?.addEventListener("qm-content-updating", onContentUpdating);
+      scroller?.addEventListener("cos-content-updating", onContentUpdating);
       scroller?.addEventListener("scroll", onScroll, { passive: true });
       scroller?.addEventListener("wheel", onWheel, { passive: true });
       scroller?.addEventListener("click", onClick);
