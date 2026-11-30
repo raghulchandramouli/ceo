@@ -125,7 +125,7 @@ jobs:
         image: pgvector/pgvector:0.8.1-pg16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: qm
+          POSTGRES_DB: cos
         ports:
           - 5432:5432
         options: >-
@@ -173,12 +173,12 @@ jobs:
         env:
           CORE_TEST_SHARD: ${{ matrix.shard }}/${{ needs.select.outputs.shard-count }}
           CORE_TESTS: ${{ needs.select.outputs.core-tests }}
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/cos
         run: npm run test:root:shard
       - name: Render runner tests as root
         if: needs.reuse.outputs.reusable != 'true' && needs.select.outputs.render-runner == 'true' && matrix.shard == fromJSON(needs.select.outputs.shard-count)
         env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/cos
         run: sudo env "PATH=$PATH" "DATABASE_URL=$DATABASE_URL" node scripts/run-pg-tests.mjs test/render-deploy-runner.test.ts
 
   core:
@@ -230,8 +230,8 @@ jobs:
         if: needs.reuse.outputs.reusable != 'true' && needs.select.outputs.cli == 'true'
         working-directory: cli
         env:
-          QM_TERRAFORM_BIN: terraform
-          QM_TEST_TERRAFORM: terraform
+          COS_TERRAFORM_BIN: terraform
+          COS_TEST_TERRAFORM: terraform
         run: |
           npm ci
           npm run typecheck
@@ -266,7 +266,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          git fetch --no-tags --quiet https://github.com/yc-software/qm.git main
+          git fetch --no-tags --quiet https://github.com/yc-software/cos.git main
           base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
           offenders=""
           for sha in $(git rev-list "$base..$HEAD_SHA" --not FETCH_HEAD); do
@@ -361,7 +361,7 @@ jobs:
         image: pgvector/pgvector:0.8.1-pg16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: qm
+          POSTGRES_DB: cos
         ports:
           - 5432:5432
         options: >-
@@ -390,7 +390,7 @@ jobs:
       - name: db/schema.sql includes db/migrations
         if: needs.reuse.outputs.reusable != 'true'
         env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/cos
           PG_DUMP: docker exec -i ${{ job.services.postgres.id }} pg_dump
         run: |
           npm run db:schema
@@ -398,12 +398,12 @@ jobs:
       - name: Model registry cross-process tests
         if: needs.reuse.outputs.reusable != 'true'
         env:
-          MODEL_OVERLAY_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/qm
+          MODEL_OVERLAY_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/cos
         run: node --experimental-test-module-mocks --test test/model-overlay-postgres.test.ts
       - name: Memorable provider e2e (real CLI against Postgres)
         if: needs.reuse.outputs.reusable != 'true'
         env:
-          MEMORABLE_E2E_DB_URL: postgres://postgres:postgres@localhost:5432/qm
+          MEMORABLE_E2E_DB_URL: postgres://postgres:postgres@localhost:5432/cos
           MEMORABLE_E2E_BIN: node node_modules/memorable-cli/dist/cli.js
         run: |
           # Pinned vendor CLI under test; not shipped, so the repo's release-age guard is bypassed for this install only.
@@ -412,15 +412,15 @@ jobs:
       - name: Upgrade from the latest published release as a managed Postgres app login
         if: needs.reuse.outputs.reusable != 'true'
         env:
-          DATABASE_URL: postgres://qm_installer:qm_installer@localhost:5432/qm_upgrade
-          QM_UPGRADE_APP_URL: postgres://schema_admin:schema_admin@localhost:5432/qm_upgrade
+          DATABASE_URL: postgres://cos_installer:cos_installer@localhost:5432/cos_upgrade
+          COS_UPGRADE_APP_URL: postgres://schema_admin:schema_admin@localhost:5432/cos_upgrade
         run: |
           docker exec -i ${{ job.services.postgres.id }} psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
-          CREATE ROLE qm_installer LOGIN SUPERUSER PASSWORD 'qm_installer';
+          CREATE ROLE cos_installer LOGIN SUPERUSER PASSWORD 'cos_installer';
           CREATE ROLE schema_admin LOGIN PASSWORD 'schema_admin';
-          CREATE DATABASE qm_upgrade;
-          GRANT CONNECT, CREATE, TEMPORARY ON DATABASE qm_upgrade TO schema_admin;
-          \c qm_upgrade
+          CREATE DATABASE cos_upgrade;
+          GRANT CONNECT, CREATE, TEMPORARY ON DATABASE cos_upgrade TO schema_admin;
+          \c cos_upgrade
           CREATE EXTENSION vector;
           GRANT USAGE, CREATE ON SCHEMA public TO schema_admin;
           SQL
@@ -563,7 +563,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          printf 'QM_CI_TREE={"sha":"%s","tree":"%s","runId":%s,"attempt":%s,"pr":%s}\n' "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PR_NUMBER"
+          printf 'COS_CI_TREE={"sha":"%s","tree":"%s","runId":%s,"attempt":%s,"pr":%s}\n' "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PR_NUMBER"
 
   notify-deployments:
     name: Notify deployments of green main
@@ -577,8 +577,8 @@ jobs:
       - name: Deliver the signed green-main receipt
         env:
           CHECKS: ${{ toJSON(needs) }}
-          WEBHOOK_URL: ${{ secrets.QM_GREEN_MAIN_WEBHOOK_URL }}
-          WEBHOOK_SECRET: ${{ secrets.QM_GREEN_MAIN_WEBHOOK_SECRET }}
+          WEBHOOK_URL: ${{ secrets.COS_GREEN_MAIN_WEBHOOK_URL }}
+          WEBHOOK_SECRET: ${{ secrets.COS_GREEN_MAIN_WEBHOOK_SECRET }}
         run: |
           test "$(jq -r '[.[] | .result] | all(. == "success")' <<<"$CHECKS")" = true
           if test -z "$WEBHOOK_URL" || test -z "$WEBHOOK_SECRET"; then
@@ -586,7 +586,7 @@ jobs:
             exit 0
           fi
           body="$(jq -cn --arg sha "$GITHUB_SHA" --argjson run "$GITHUB_RUN_ID" --argjson attempt "$GITHUB_RUN_ATTEMPT" \
-            '{event: "main_green", repository: "yc-software/qm", sha: $sha, run_id: $run, attempt: $attempt}')"
+            '{event: "main_green", repository: "yc-software/cos", sha: $sha, run_id: $run, attempt: $attempt}')"
           signature="$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" -r | cut -d' ' -f1)"
           status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
             -H 'content-type: application/json' \
