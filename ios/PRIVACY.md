@@ -1,25 +1,25 @@
-# Privacy policy for QM on iOS
+# Privacy policy for COS on iOS
 
 Last updated: 14 November 2026
 
-This policy describes what the QM app for iPhone and iPad does with your data. It is written about the app's own behaviour, so it holds for any unmodified build of the app from this repository. "The publisher" means whoever distributed the copy you installed.
+This policy describes what the COS app for iPhone and iPad does with your data. It is written about the app's own behaviour, so it holds for any unmodified build of the app from this repository. "The publisher" means whoever distributed the copy you installed.
 
 ## Publisher
 
-The build on the App Store is published by Y Combinator, and this is its privacy policy. Questions about it can be raised as an issue at <https://github.com/yc-software/qm/issues>; do not put personal information in a public issue.
+The build on the App Store is published by Y Combinator, and this is its privacy policy. Questions about it can be raised as an issue at <https://github.com/yc-software/cos/issues>; do not put personal information in a public issue.
 
-QM is open source, so anyone can build and distribute the app. If you got your copy from someone else, they are its publisher, and their policy replaces this section with their own details.
+COS is open source, so anyone can build and distribute the app. If you got your copy from someone else, they are its publisher, and their policy replaces this section with their own details.
 
 ## The short version
 
 - The app has no analytics, advertising, or tracking, and its publisher receives none of your content.
-- What you write and attach goes to your QM workspace: the one you choose, or the one your copy was set up with.
+- What you write and attach goes to your COS workspace: the one you choose, or the one your copy was set up with.
 - A live voice call also connects your device directly to OpenAI, which provides the voice.
 - Whoever operates your workspace decides how your data is stored and used on it. Ask them about retention, access, and deletion.
 
 ## The app and your workspace are separate
 
-QM is software an organization runs for itself. The app is a client for it. When you sign in, the app works against that workspace's address.
+COS is software an organization runs for itself. The app is a client for it. When you sign in, the app works against that workspace's address.
 
 Publishing the app is not the same as operating a workspace. The publisher has no access to your workspace unless it is also the organization that runs it, and this policy does not describe what any workspace does with data once it arrives. The workspace's operator is responsible for that.
 
@@ -35,10 +35,10 @@ What you do in the app, plus your device's time zone and what iOS adds to any we
 
 ## Live voice
 
-While a Talk to QM call is active, the app connects directly to OpenAI, the voice service QM uses, over an encrypted connection:
+While a Talk to COS call is active, the app connects directly to OpenAI, the voice service COS uses, over an encrypted connection:
 
 - Your microphone audio is sent to OpenAI. Muting stops your audio.
-- The app sends OpenAI the text of QM's progress and results so they can be read aloud. This continues while you are muted.
+- The app sends OpenAI the text of COS's progress and results so they can be read aloud. This continues while you are muted.
 - OpenAI returns a transcript of what you said, which the app submits to your workspace as a task.
 
 Ending the call or leaving the app ends the connection.
@@ -91,7 +91,7 @@ The app is built with the open-source libraries declared in [`project.yml`](./pr
 
 ## Children
 
-QM is a tool for work. It is not directed to children.
+COS is a tool for work. It is not directed to children.
 
 ## Your choices
 
