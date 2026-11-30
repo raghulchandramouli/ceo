@@ -20,13 +20,13 @@ docker buildx version
 If Lambda MicroVMs are unavailable, stop before mutation and offer Fly.io. Set
 the account, region, service coordinates, and an operator-owned GitHub
 repository and exact branch in the generated config and Terraform variables.
-Never trust the upstream QM repository.
+Never trust the upstream COS repository.
 
 The account must permit the selected RDS class and backup retention in the
 configured region and account plan. Set `aws.dbInstanceClass` before
-`qm infra render` to override the `db.t4g.small` default. Set
+`cos infra render` to override the `db.t4g.small` default. Set
 `db_backup_retention_days` in `infra/terraform.tfvars` to override the 35-day
-retention default. `aws.dbRetentionMinDays` only sets the minimum that `qm up`
+retention default. `aws.dbRetentionMinDays` only sets the minimum that `cos up`
 accepts during its restore-point check and does not configure RDS.
 Confirm all other billable AWS resources separately; this deployment does not
 promise whole-stack free-tier compatibility.
@@ -34,14 +34,14 @@ promise whole-stack free-tier compatibility.
 Configure a private encrypted Terraform backend, then:
 
 ```bash
-npm exec qm -- infra render
+npm exec cos -- infra render
 terraform -chdir=infra init
-terraform -chdir=infra plan -out=qm.tfplan
-terraform -chdir=infra apply qm.tfplan
+terraform -chdir=infra plan -out=cos.tfplan
+terraform -chdir=infra apply cos.tfplan
 ```
 
 Set `publicUrl`, `env.core.AWS_PUBLIC_ORIGIN_URL`, and `aws.deployRoleArn` from
-the Terraform outputs. Finish `npm exec qm -- setup .`, render again, and apply.
+the Terraform outputs. Finish `npm exec cos -- setup .`, render again, and apply.
 
 When `apiUrl` names a host other than `publicUrl`'s, or `env.core.DEPLOY_APPS_DOMAIN`
 is set, the ALB sends those hosts (the `apiUrl` host and `*.<apps domain>`) by
@@ -53,23 +53,23 @@ the front door on port 8000 (named by `aws.services.core.targetGroup` on
 external infrastructure) and the API, found as core's one attachment on
 container port 8080. On external infrastructure, the listener default forwards
 to the front-door group, plugin `publicPaths` rules come first, and each core
-host rule has only a host-header condition and forwards to the API group. `qm up` and `qm check --live` reject
+host rule has only a host-header condition and forwards to the API group. `cos up` and `cos check --live` reject
 any other rule or target group and wait for healthy targets in both groups.
 
 ## Publish the agent computer and deploy
 
 ```bash
-npm exec qm -- infra build-image
-npm exec qm -- check
-npm exec qm -- secrets push
-npm exec qm -- doctor
-npm exec qm -- plan
-npm exec qm -- up --yes
-npm exec qm -- check --live
+npm exec cos -- infra build-image
+npm exec cos -- check
+npm exec cos -- secrets push
+npm exec cos -- doctor
+npm exec cos -- plan
+npm exec cos -- up --yes
+npm exec cos -- check --live
 ```
 
 Existing deployments created before private session canaries must rerun
-`npm exec qm -- infra render`, review the Terraform plan, and apply it with
+`npm exec cos -- infra render`, review the Terraform plan, and apply it with
 infrastructure-administrator credentials before enabling `check --live`. This
 adds the deploy role's stack-scoped permission to run and inspect the one-off
 core canary task.
@@ -80,32 +80,32 @@ or below 90000 or pin `aws.services.core.stopTimeout`.
 
 The package image manifest supplies first-party control-plane images. The AWS
 backend transfers them into deployment-owned ECR and records immutable digests.
-After the first successful deployment, rerun `npm exec qm -- up --yes` and
+After the first successful deployment, rerun `npm exec cos -- up --yes` and
 confirm it reconciles the same stack.
 
 ## Upgrade an existing stack
 
-Upgrading the CLI does not update a deployment's vendored Terraform, and `qm`
+Upgrading the CLI does not update a deployment's vendored Terraform, and `cos`
 refuses to render or deploy until `infra/` carries the current scaffold.
 Preserve local Terraform and tfvars customizations, then replace
 `infra/main.tf` and `infra/variables.tf` with the current scaffold.
 
 A stack created before core served the web UI and sign-in itself runs separate
 `web-ui` and `portal` ECS services, with portal behind the ALB's `/*` rule.
-`qm up` deploys only once the ALB already sends `/*` to core, and Terraform
+`cos up` deploys only once the ALB already sends `/*` to core, and Terraform
 drains a service before it deletes that service's listener rule. Move the
 public URL to core once, by hand, without a gap:
 
 1. Install the current CLI. Remove `"web-ui"` and `"portal"` from `services`
    and `aws.services`, move their `env` and `secretEnv` settings into `core`,
-   and run `npm exec qm -- infra render`.
-2. Run `npm exec qm -- secrets push`. It restarts core on its current image
+   and run `npm exec cos -- infra render`.
+2. Run `npm exec cos -- secrets push`. It restarts core on its current image
    with the new configuration while portal keeps answering the public URL.
 3. Build core's new image and apply its migrations:
 
    ```bash
-   npm exec qm -- up --build-only --image-label <label> --candidate-out candidate.json
-   npm exec qm -- migrate --candidate candidate.json --yes
+   npm exec cos -- up --build-only --image-label <label> --candidate-out candidate.json
+   npm exec cos -- migrate --candidate candidate.json --yes
    ```
 
 4. Register core's task definition for that image and roll core onto it:
@@ -113,14 +113,14 @@ public URL to core once, by hand, without a gap:
    ```bash
    node --input-type=module -e '
    import { readFileSync, writeFileSync } from "node:fs";
-   import { loadConfigAt, renderTaskDefinition } from "@yc-software/qm/contract";
-   const { config } = loadConfigAt("qm.config.jsonc");
+   import { loadConfigAt, renderTaskDefinition } from "@yc-software/cos/contract";
+   const { config } = loadConfigAt("cos.config.jsonc");
    const { images } = JSON.parse(readFileSync("candidate.json", "utf8"));
    writeFileSync("core-task.json", JSON.stringify(renderTaskDefinition(config, "core", images.core)));
    '
    aws --profile <profile> --region <region> ecs register-task-definition \
      --cli-input-json file://core-task.json \
-     --tags key=ManagedBy,value=qm-cli key=Deployment,value=<orgId> \
+     --tags key=ManagedBy,value=cos-cli key=Deployment,value=<orgId> \
      --query taskDefinition.taskDefinitionArn --output text
    aws --profile <profile> --region <region> ecs update-service \
      --cluster <cluster> --service <core-ecs-service> --task-definition <task-definition-arn>
@@ -148,8 +148,8 @@ public URL to core once, by hand, without a gap:
    the lowest-precedence `/*` rule. Wait until core is stable again:
 
    ```bash
-   terraform -chdir=infra plan -out=qm.tfplan
-   terraform -chdir=infra apply qm.tfplan
+   terraform -chdir=infra plan -out=cos.tfplan
+   terraform -chdir=infra apply cos.tfplan
    aws --profile <profile> --region <region> ecs wait services-stable \
      --cluster <cluster> --services <core-ecs-service>
    ```
@@ -174,12 +174,12 @@ public URL to core once, by hand, without a gap:
    ```
 
 8. Confirm `terraform -chdir=infra plan` reports no changes, then run
-   `npm exec qm -- up --candidate candidate.json --yes`. It rolls core once
+   `npm exec cos -- up --candidate candidate.json --yes`. It rolls core once
    more, because it rewrites the secret references in step 4's task
-   definition. `qm up` returns once only the new task serves, while the old
+   definition. `cos up` returns once only the new task serves, while the old
    deployment keeps draining for several minutes. Wait until
    `aws ecs describe-services` lists a single deployment for core, then run
-   `npm exec qm -- check --live`. Deploy with `qm up` from then on.
+   `npm exec cos -- check --live`. Deploy with `cos up` from then on.
 
 On a shared ALB, the company's target groups and listener rule live outside
 this Terraform, and `aws.services.portal.targetGroup` no longer applies. Give
@@ -197,11 +197,11 @@ proof file from the deployment-owned S3 home snapshot:
 
 ```bash
 scope_id='personal:<exact-admin-principal>'
-scope_key="$(npm exec qm -- proof scope-key "$scope_id")"
+scope_key="$(npm exec cos -- proof scope-key "$scope_id")"
 bucket="$(terraform -chdir=infra output -raw object_store_bucket)"
 aws --profile <profile> --region <region> s3 cp \
   "s3://$bucket/sandbox-home/$scope_key.tar" - |
-  tar -xOf - workspace/qm-computer-proof.txt
+  tar -xOf - workspace/cos-computer-proof.txt
 ```
 
 Require the output to match the UUID created in the browser. A missing or
@@ -210,10 +210,10 @@ ambiguous scope, snapshot, or file is a failed proof.
 Routine operations:
 
 ```bash
-npm exec qm -- status
-npm exec qm -- logs core --follow
-npm exec qm -- rollback --to <release-label-or-manifest-id>
-npm exec qm -- down
+npm exec cos -- status
+npm exec cos -- logs core --follow
+npm exec cos -- rollback --to <release-label-or-manifest-id>
+npm exec cos -- down
 ```
 
 Terraform destroy is separate and destructive. Decide how to retain RDS
