@@ -53,7 +53,7 @@ for (const postgres of [false, true]) {
 test("canonical snapshots cross the HTTP mapper with explicit empty files, roots and bot identity", () => {
   const event = toEvent(
     slackMessageToIngestEvent(
-      { channel: "C", ts: "1", bot_id: "BBOT", bot_profile: { name: "QM" }, text: "A &amp; B" },
+      { channel: "C", ts: "1", bot_id: "BBOT", bot_profile: { name: "COS" }, text: "A &amp; B" },
       ids,
     ),
   )!;
@@ -64,7 +64,7 @@ test("canonical snapshots cross the HTTP mapper with explicit empty files, roots
   assert.equal(event.authorName, undefined);
   assert.equal(
     slackMessageToIngestEvent(
-      { channel: "C", ts: "2", bot_id: "BBOT", bot_profile: { name: "QM" }, username: "Ada", text: "hi" },
+      { channel: "C", ts: "2", bot_id: "BBOT", bot_profile: { name: "COS" }, username: "Ada", text: "hi" },
       ids,
     ).authorName,
     "Ada",
