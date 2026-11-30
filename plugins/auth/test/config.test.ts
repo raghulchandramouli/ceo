@@ -78,7 +78,7 @@ test("production refuses cleartext endpoints and cleartext SMTP", () => {
 
 test("production accepts cleartext endpoints only on a loopback host", () => {
   const signing = { CORE_SIGNING_SECRET: "a".repeat(48) };
-  for (const host of ["localhost:8082", "127.0.0.1:8082", "[::1]:8082", "qm.localhost"])
+  for (const host of ["localhost:8082", "127.0.0.1:8082", "[::1]:8082", "cos.localhost"])
     assert.equal(
       problemsFor({ ...signing, AUTH_ISSUER: `http://${host}/idp`, AUTH_REDIRECT_URI: `http://${host}/auth/callback` }),
       "",
@@ -132,7 +132,7 @@ test("malformed allowlists and senders are refused", () => {
     problemsFor({ AUTH_ALLOWED_EMAILS: undefined, AUTH_ALLOWED_EMAIL_DOMAIN: "nodot" }),
     /valid, non-placeholder email domain/,
   );
-  assert.match(problemsFor({ AUTH_EMAIL_FROM: "qm <not-an-address>" }), /verified sender address/);
+  assert.match(problemsFor({ AUTH_EMAIL_FROM: "cos <not-an-address>" }), /verified sender address/);
   assert.match(problemsFor({ AUTH_EMAIL_FROM: "replace-me" }), /verified sender address/);
   assert.match(problemsFor({ RESEND_API_KEY: "replace-me" }), /RESEND_API_KEY is required/);
 });
@@ -158,7 +158,7 @@ test("a rate limit that core could not honour is refused at boot rather than sil
 });
 
 test("senderAddress unwraps a display name", () => {
-  assert.equal(senderAddress("qm <no-reply@example.com>"), "no-reply@example.com");
+  assert.equal(senderAddress("cos <no-reply@example.com>"), "no-reply@example.com");
   assert.equal(senderAddress(" no-reply@example.com "), "no-reply@example.com");
 });
 
