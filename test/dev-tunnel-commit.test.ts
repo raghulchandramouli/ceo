@@ -16,7 +16,7 @@ function fakeCloudflared(dir: string): void {
 }
 
 test("a quick tunnel writes no supervisor pid file and reports its own URL, not an earlier tunnel's", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-tunnel-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-tunnel-"));
   fakeCloudflared(dir);
   const path = process.env.PATH;
   process.env.PATH = `${dir}:${path}`;
