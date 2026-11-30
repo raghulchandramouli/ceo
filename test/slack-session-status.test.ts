@@ -103,7 +103,7 @@ function fixture() {
     },
     () => at,
   );
-  const manager = (rows = store, publicWebUrl = "https://qm.example.test/web-ui/") =>
+  const manager = (rows = store, publicWebUrl = "https://cos.example.test/web-ui/") =>
     createSlackSessionStatus(rows, createNoopLeaderLease(), runs, () => at, {
       work,
       publicWebUrl,
@@ -277,7 +277,7 @@ test("background lifecycle survives restart, links to the web conversation from 
   assert.ok(!JSON.stringify(f.cards).includes("secret-"));
 });
 
-const OPEN = { type: "link", url: "https://qm.example.test/web-ui/s/canonical-uuid", text: "Open in QM" };
+const OPEN = { type: "link", url: "https://cos.example.test/web-ui/s/canonical-uuid", text: "Open in COS" };
 const line = (block: Record<string, unknown> | undefined) =>
   (block?.details as { elements: Array<{ elements: unknown[] }> } | undefined)?.elements[0]?.elements;
 
@@ -316,7 +316,7 @@ test("the card shows the latest step without an emoji and vanishes once the repl
   assert.deepEqual(await f.store.all(), []);
 });
 
-test("a message QM posts carries the card after fifteen quiet seconds and gets its own content back", async () => {
+test("a message COS posts carries the card after fifteen quiet seconds and gets its own content back", async () => {
   const f = fixture();
   const run = f.add("r1");
   run.deliveryState = null;
