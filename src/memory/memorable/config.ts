@@ -38,7 +38,7 @@ const DEFAULT_RECORD_TIMEOUT_MS = 120_000;
 function childEnv(env: NodeJS.ProcessEnv, passEnv: readonly string[]): NodeJS.ProcessEnv {
   const out: NodeJS.ProcessEnv = {};
   for (const name of [...BASE_ENV_ALLOWLIST, ...passEnv]) if (env[name] !== undefined) out[name] = env[name];
-  out.MEMORABLE_BACKEND = env.MEMORABLE_BACKEND?.trim() || "qm";
+  out.MEMORABLE_BACKEND = env.MEMORABLE_BACKEND?.trim() || "cos";
   if (!out.MEMORABLE_DB_URL && env.DATABASE_URL) out.MEMORABLE_DB_URL = env.DATABASE_URL;
   return out;
 }
