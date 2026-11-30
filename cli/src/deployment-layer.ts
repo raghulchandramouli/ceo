@@ -1,7 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import type { QmConfig } from "./config.ts";
+import type { CosConfig } from "./config.ts";
 import { CliError, errMessage, step, warn } from "./log.ts";
 import { deploymentSecretValue, readEnvFile, sleep, trimTrailingSlashes } from "./util.ts";
 import { parseToolDescriptor } from "./tool-descriptor.ts";
@@ -143,7 +143,7 @@ function signingHeaders(secret: string, method: string, path: string, body: stri
   };
 }
 
-function defaultCoreUrl(config: QmConfig): URL {
+function defaultCoreUrl(config: CosConfig): URL {
   const url = new URL(config.publicUrl);
   url.pathname = `${trimTrailingSlashes(url.pathname)}/v1/deployment-layer`;
   return url;
@@ -179,7 +179,7 @@ function isCoreUnreachable(error: unknown): boolean {
 }
 
 interface DeploymentLayerTransportOpts {
-  config: QmConfig;
+  config: CosConfig;
   configDir: string;
   method: "GET" | "PUT";
   body: string;
@@ -192,10 +192,10 @@ export type DeploymentLayerTransport = (
 
 export function httpDeploymentLayerTransport(
   o: {
-    urlOf?: (config: QmConfig) => URL;
-    secretFallback?: (config: QmConfig) => string | undefined;
+    urlOf?: (config: CosConfig) => URL;
+    secretFallback?: (config: CosConfig) => string | undefined;
     timeoutMs?: number;
-    request?: (config: QmConfig, url: URL, init: RequestInit) => Promise<{ status: number; body: string }>;
+    request?: (config: CosConfig, url: URL, init: RequestInit) => Promise<{ status: number; body: string }>;
   } = {},
 ): DeploymentLayerTransport {
   return async (opts) => {
@@ -219,7 +219,7 @@ export function httpDeploymentLayerTransport(
 }
 
 export async function deploymentLayerRequest(opts: {
-  config: QmConfig;
+  config: CosConfig;
   configDir: string;
   method: "GET" | "PUT";
   body?: string;
@@ -236,7 +236,7 @@ export async function deploymentLayerRequest(opts: {
 }
 
 export async function syncDeploymentLayer(opts: {
-  config: QmConfig;
+  config: CosConfig;
   transport: DeploymentLayerTransport;
   configDir: string;
   sandboxDir: string;
@@ -253,7 +253,7 @@ export async function syncDeploymentLayer(opts: {
 }
 
 export async function currentDeploymentLayerState(opts: {
-  config: QmConfig;
+  config: CosConfig;
   transport: DeploymentLayerTransport;
   configDir: string;
   envFile?: string;
@@ -295,7 +295,7 @@ export async function currentDeploymentLayerState(opts: {
 
 export async function syncDeploymentLayerBody(
   opts: {
-    config: QmConfig;
+    config: CosConfig;
     transport: DeploymentLayerTransport;
     configDir: string;
     envFile?: string;
