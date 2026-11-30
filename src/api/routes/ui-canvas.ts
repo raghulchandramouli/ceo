@@ -195,7 +195,7 @@ async function observe(ctx: ApiCtx): Promise<void> {
   if (typeof outcome === "string") {
     return sendJson(res, 504, {
       error: "ui_not_open",
-      message: `No open web UI tab answered within ${OBSERVE_TIMEOUT_MS / 1000}s. The person may have closed QM; ask them to open it and retry.`,
+      message: `No open web UI tab answered within ${OBSERVE_TIMEOUT_MS / 1000}s. The person may have closed COS; ask them to open it and retry.`,
     });
   }
   return sendJson(res, 200, { snapshot: outcome.structured ?? null });
@@ -264,7 +264,7 @@ async function userCanvasScript(ctx: ApiCtx): Promise<void> {
     "x-content-type-options": "nosniff",
   });
   res.end(
-    `((canvas) => {\n${canvas.js}\n})(window.qmUiCanvasTake?.(${JSON.stringify(params.sessionId!)}, ${Number(canvas.rev)}));\n`,
+    `((canvas) => {\n${canvas.js}\n})(window.cosUiCanvasTake?.(${JSON.stringify(params.sessionId!)}, ${Number(canvas.rev)}));\n`,
   );
 }
 
