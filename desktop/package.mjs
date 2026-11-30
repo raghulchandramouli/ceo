@@ -10,9 +10,9 @@ import { fileURLToPath } from "node:url";
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const mac = process.platform === "darwin";
 const release = process.argv.includes("--release");
-const identity = process.env.QM_MAC_SIGN_IDENTITY;
+const identity = process.env.COS_MAC_SIGN_IDENTITY;
 if (release && (process.platform !== "darwin" || process.arch !== "arm64" || !identity)) {
-  throw new Error("Mac releases require Apple Silicon macOS, QM_MAC_SIGN_IDENTITY and a signed-in Xcode account.");
+  throw new Error("Mac releases require Apple Silicon macOS, COS_MAC_SIGN_IDENTITY and a signed-in Xcode account.");
 }
 if (mac)
   execFileSync("cargo", ["build", "--release", "--manifest-path", path.join(directory, "desk/Cargo.toml")], {
@@ -20,10 +20,10 @@ if (mac)
   });
 const apps = await packager({
   dir: directory,
-  name: "QM",
-  appBundleId: "com.qm.desktop",
-  protocols: [{ name: "QM", schemes: ["qm-desktop"] }],
-  icon: path.join(directory, "assets/qm"),
+  name: "COS",
+  appBundleId: "com.cos.desktop",
+  protocols: [{ name: "COS", schemes: ["cos-desktop"] }],
+  icon: path.join(directory, "assets/cos"),
   out: path.join(directory, "dist"),
   overwrite: true,
   asar: true,
@@ -36,8 +36,8 @@ for (const app of apps) console.log(app);
 if (release) {
   const execFile = promisify(execFileCallback);
   const output = path.join(directory, "dist");
-  const archive = path.join(output, "QM.xcarchive");
-  const app = path.join(apps[0], "QM.app");
+  const archive = path.join(output, "COS.xcarchive");
+  const app = path.join(apps[0], "COS.app");
   const { version } = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
   const signature = await execFile("codesign", ["-dv", "--verbose=4", app]);
   const team = signature.stderr
@@ -45,22 +45,22 @@ if (release) {
     .find((line) => line.startsWith("TeamIdentifier="))
     ?.split("=")[1];
   if (!team) throw new Error("Signed app has no team identifier");
-  for (const name of ["QM.xcarchive", "submission", "notarized"]) {
+  for (const name of ["COS.xcarchive", "submission", "notarized"]) {
     await rm(path.join(output, name), { recursive: true, force: true });
   }
   await mkdir(path.join(archive, "Products", "Applications"), { recursive: true });
-  await execFile("ditto", [app, path.join(archive, "Products", "Applications", "QM.app")]);
+  await execFile("ditto", [app, path.join(archive, "Products", "Applications", "COS.app")]);
   const plist = async (file, data) => {
     await writeFile(file, JSON.stringify(data));
     await execFile("plutil", ["-convert", "xml1", file]);
   };
   await plist(path.join(archive, "Info.plist"), {
     ArchiveVersion: 2,
-    Name: "QM",
-    SchemeName: "QM",
+    Name: "COS",
+    SchemeName: "COS",
     ApplicationProperties: {
-      ApplicationPath: "Applications/QM.app",
-      CFBundleIdentifier: "com.qm.desktop",
+      ApplicationPath: "Applications/COS.app",
+      CFBundleIdentifier: "com.cos.desktop",
       CFBundleShortVersionString: version,
       CFBundleVersion: version,
       SigningIdentity: identity,
@@ -96,11 +96,11 @@ if (release) {
       await new Promise((resolve) => setTimeout(resolve, 30_000));
     }
   }
-  const signedApp = path.join(notarized, "QM.app");
+  const signedApp = path.join(notarized, "COS.app");
   await execFile("codesign", ["--verify", "--deep", "--strict", signedApp]);
   await execFile("xcrun", ["stapler", "validate", signedApp]);
   await execFile("spctl", ["--assess", "--type", "execute", signedApp]);
-  const filename = `QM-mac-${process.arch}.zip`;
+  const filename = `COS-mac-${process.arch}.zip`;
   await execFile("ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", signedApp, path.join(output, filename)]);
   const bytes = await readFile(path.join(output, filename));
   const sha256 = createHash("sha256").update(bytes).digest("hex");
@@ -115,9 +115,9 @@ if (release) {
             version,
             updateTo: {
               version,
-              name: `QM ${version}`,
+              name: `COS ${version}`,
               pub_date: new Date().toISOString(),
-              url: `https://github.com/yc-software/qm/releases/download/desktop-v${version}/${filename}`,
+              url: `https://github.com/yc-software/cos/releases/download/desktop-v${version}/${filename}`,
               sha256,
               size: bytes.length,
             },
