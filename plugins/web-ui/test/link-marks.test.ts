@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 
-const dom = new JSDOM("<!doctype html><body></body>", { url: "https://qm.example.com/" });
+const dom = new JSDOM("<!doctype html><body></body>", { url: "https://cos.example.com/" });
 for (const key of ["window", "document", "Element", "Node", "location"] as const) {
   Object.defineProperty(globalThis, key, { value: dom.window[key], configurable: true });
 }
@@ -22,9 +22,9 @@ test("prefixes github.com links with the GitHub mark", () => {
     "https://github.com/yc-software/qm/pull/2848/files",
     "https://github.com/yc-software/qm/pull/2848#issuecomment-1",
     'https://github.com/yc-software/qm/pull/2848 "a>b"',
-    "https://github.com/yc-software/qm",
-    "https://github.com/yc-software/qm/issues/12",
-    "https://github.com/yc-software/qm/blob/main/README.md",
+    "https://github.com/yc-software/cos",
+    "https://github.com/yc-software/cos/issues/12",
+    "https://github.com/yc-software/cos/blob/main/README.md",
     "https://www.github.com/evebouf",
   ]) {
     const link = render(`See [the link](${url}).`).querySelector("a")!;
@@ -49,13 +49,13 @@ test("leaves other links alone", () => {
   }
 });
 
-test("prefixes links to QM conversations with the conversation mark, and nothing else", () => {
+test("prefixes links to COS conversations with the conversation mark, and nothing else", () => {
   const marked = (url: string) => render(`[x](${url})`).querySelector("svg")?.getAttribute("class");
-  for (const url of ["https://qm.example.com/s/a1", "https://qm.example.com/c/a1?seq=4", "/sessions/a1"])
+  for (const url of ["https://cos.example.com/s/a1", "https://cos.example.com/c/a1?seq=4", "/sessions/a1"])
     assert.equal(marked(url), "conversation-mark", url);
   for (const url of [
-    "https://qm.example.com/files",
-    "https://qm.example.com/settings/history/s/a1",
+    "https://cos.example.com/files",
+    "https://cos.example.com/settings/history/s/a1",
     "https://x.com/s/a1",
   ])
     assert.equal(marked(url), undefined, url);
