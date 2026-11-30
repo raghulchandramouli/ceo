@@ -128,7 +128,7 @@ export function orgEnv(service: string, orgId: string, publicUrl: string, brand?
 }
 
 const AUTH_PATH_PREFIX = "/idp";
-const AUTH_CLIENT_ID = "qm-portal";
+const AUTH_CLIENT_ID = "cos-portal";
 
 export const AUTH_BROKER_ENV_KEYS = [
   "AUTH_BROKER_UPSTREAM",
