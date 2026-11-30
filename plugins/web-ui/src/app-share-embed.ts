@@ -2,7 +2,7 @@ import { webFetch, withBase } from "./core-bridge";
 import { tellEmbedder } from "./embedder";
 import { appState, type Me } from "./shell-state";
 
-const closeEmbed = (): void => tellEmbedder({ type: "qm:app-share-closed" });
+const closeEmbed = (): void => tellEmbedder({ type: "cos:app-share-closed" });
 
 export async function bootAppShare(params: URLSearchParams): Promise<void> {
   document.documentElement.classList.add("app-share-embed");
@@ -22,10 +22,10 @@ export async function bootAppShare(params: URLSearchParams): Promise<void> {
   const opened = openShare(
     { type: "deploy", id: slug, title: params.get("name") || slug, owner: appState.me.personalScope },
     {
-      onChange: () => tellEmbedder({ type: "qm:app-check" }),
+      onChange: () => tellEmbedder({ type: "cos:app-check" }),
       onClose: closeEmbed,
     },
   );
-  tellEmbedder({ type: "qm:app-share-ready" });
+  tellEmbedder({ type: "cos:app-share-ready" });
   await opened;
 }
