@@ -17,7 +17,7 @@ const SIGNING = "browser-session-signing-secret-0123456789";
 const PORTAL_IDENTITY = "browser-session-identity-secret-0123456789";
 const CAPABILITY = "browser-session-capability-secret-0123456789";
 const SESSION = "browser-session-cookie-secret-0123456789abc";
-const ORIGIN = "https://qm.example.com";
+const ORIGIN = "https://cos.example.com";
 
 const seen: { actor: unknown; principalId: string | null; body: unknown; dropOwner: unknown }[] = [];
 const echo = (ctx: ApiCtx): void => {
@@ -201,7 +201,7 @@ test("cross-origin writes are refused", async () => {
       base,
       sessionCookie(),
       {},
-      { origin: "https://apps.qm.example.com", "sec-fetch-site": "same-site" },
+      { origin: "https://apps.cos.example.com", "sec-fetch-site": "same-site" },
     );
     assert.equal(sameSite.status, 403);
     const noFetchMetadata = await fetch(`${base}/v1/test/browser-write`, {
