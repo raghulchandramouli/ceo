@@ -172,7 +172,7 @@ export function createSdkModalClient(opts: SdkModalClientOptions): ModalClient {
       try {
         let args = ["timeout", String(commandMs / 1000), "sh", "-c", command];
         if (Buffer.byteLength(command, "utf8") > MODAL_MAX_EXEC_ARG_BYTES) {
-          const spooled = `/tmp/.qm-exec-${randomUUID()}.sh`;
+          const spooled = `/tmp/.cos-exec-${randomUUID()}.sh`;
           await sbx.filesystem.writeBytes(Buffer.from(command, "utf8"), spooled);
           args = ["sh", "-c", `timeout ${commandMs / 1000} sh ${spooled}; rc=$?; rm -f ${spooled}; exit $rc`];
         }
