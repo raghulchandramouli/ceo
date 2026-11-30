@@ -144,9 +144,9 @@ export function shownPlace(surface: string | undefined, ctx: GatewayContext | un
 }
 
 const CLIENT_LINES: Record<ClientSurface, string> = {
-  desktop: "Sent from the QM desktop app.",
+  desktop: "Sent from the COS desktop app.",
   browser: "Sent from a web browser.",
-  ios: "Sent from the QM iOS app.",
+  ios: "Sent from the COS iOS app.",
 };
 
 export function renderGatewayContext(
