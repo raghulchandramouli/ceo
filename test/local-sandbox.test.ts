@@ -100,9 +100,9 @@ test("cold provision creates volume + container, run() execs over the daemon, by
   assert.equal(fake.runCount, 1);
   assert.equal(fake.volumes.has(localVolumeName(scope)), true);
   const c = fake.containers.get(h.id)!;
-  assert.equal(c.labels["qm.sandbox"], "1");
-  assert.equal(c.labels["qm.scope"], scope);
-  assert.equal(c.labels["qm.org"], "default-org");
+  assert.equal(c.labels["cos.sandbox"], "1");
+  assert.equal(c.labels["cos.scope"], scope);
+  assert.equal(c.labels["cos.org"], "default-org");
   assert.equal(c.labels["agent_env"], "dev");
   assert.equal(c.volume, localVolumeName(scope));
 
@@ -271,10 +271,10 @@ test("a replacement core reattaches to an already-running sandbox", async () => 
     if (url.endsWith("/health")) return Promise.resolve(new Response("", { status: 200 }));
     return Promise.resolve(new Response(JSON.stringify({ code: 0, stdout: "", stderr: "", timedOut: false })));
   };
-  const sb = makeSandbox(fake, { coreContainer: "qm-test-core", fetchImpl });
+  const sb = makeSandbox(fake, { coreContainer: "cos-test-core", fetchImpl });
   const scope = scopeId("personal", "U39");
   const first = await sb.provision(scope);
-  const connection = `${localNetworkName(first.id)}|qm-test-core`;
+  const connection = `${localNetworkName(first.id)}|cos-test-core`;
   assert.equal(fake.connections.has(connection), true);
   fake.connections.delete(connection);
   const second = await sb.provision(scope);
@@ -287,7 +287,7 @@ test("a replacement core reattaches to an already-running sandbox", async () => 
 test("containerized core joins each sandbox network and reaches the daemon by container name", async () => {
   const fake = installFakeDocker(daemonPort);
   fake.coreForwarding = true;
-  await assert.rejects(makeSandbox(fake, { coreContainer: "qm-test-core" }).provision("blocked"), /ip_forward=0/);
+  await assert.rejects(makeSandbox(fake, { coreContainer: "cos-test-core" }).provision("blocked"), /ip_forward=0/);
   assert.equal(fake.runCount, 0);
   fake.coreForwarding = false;
   const seen: string[] = [];
@@ -297,14 +297,14 @@ test("containerized core joins each sandbox network and reaches the daemon by co
     if (url.endsWith("/health")) return Promise.resolve(new Response("", { status: 200 }));
     return Promise.resolve(new Response(JSON.stringify({ code: 0, stdout: "", stderr: "", timedOut: false })));
   };
-  const sb = makeSandbox(fake, { coreContainer: "qm-test-core", fetchImpl });
+  const sb = makeSandbox(fake, { coreContainer: "cos-test-core", fetchImpl });
   const h = await sb.provision(scopeId("personal", "U40"));
   const args = fake.containers.get(h.id)!.args;
   assert.equal(args.includes("-p"), false);
-  assert.equal(fake.connections.has(`${localNetworkName(h.id)}|qm-test-core`), true);
+  assert.equal(fake.connections.has(`${localNetworkName(h.id)}|cos-test-core`), true);
   assert.ok(seen.includes(`http://${h.id}:8080/health`));
   await sb.teardown(h, { destroy: true });
-  assert.equal(fake.connections.has(`${localNetworkName(h.id)}|qm-test-core`), false);
+  assert.equal(fake.connections.has(`${localNetworkName(h.id)}|cos-test-core`), false);
 });
 
 test("core attachment trusts the core's actual networks, not docker's connect error", async () => {
@@ -315,13 +315,13 @@ test("core attachment trusts the core's actual networks, not docker's connect er
     return Promise.resolve(new Response(JSON.stringify({ code: 0, stdout: "", stderr: "", timedOut: false })));
   };
   const scope = scopeId("personal", "U42");
-  const sb = makeSandbox(fake, { coreContainer: "qm-test-core", fetchImpl });
+  const sb = makeSandbox(fake, { coreContainer: "cos-test-core", fetchImpl });
   const first = await sb.provision(scope);
   const again = await sb.provision(scope);
   assert.equal(again.id, first.id);
-  fake.connections.delete(`${localNetworkName(first.id)}|qm-test-core`);
+  fake.connections.delete(`${localNetworkName(first.id)}|cos-test-core`);
   const refusing = makeSandbox(fake, {
-    coreContainer: "qm-test-core",
+    coreContainer: "cos-test-core",
     fetchImpl,
     dockerExec: async (args: string[]) =>
       args[1] === "connect" ? { code: 1, stdout: "", stderr: "endpoint already exists" } : fake.dockerExec(args),
