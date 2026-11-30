@@ -7,7 +7,7 @@ import { CONFIG_FILENAME, loadConfigAt } from "../src/config.ts";
 import { dockerUp } from "../src/backends/docker.ts";
 
 function makeDeployment(config: Record<string, unknown>, setup: (dir: string) => void = () => {}): string {
-  const dir = mkdtempSync(join(tmpdir(), "qm-wiring-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-wiring-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -36,7 +36,7 @@ function sandboxLayer(dir: string): void {
 }
 
 async function plan(configDir: string, opts: { sandboxDir?: string } = {}): Promise<string> {
-  const xdg = mkdtempSync(join(tmpdir(), "qm-xdg-"));
+  const xdg = mkdtempSync(join(tmpdir(), "cos-xdg-"));
   const prevXdg = process.env.XDG_CONFIG_HOME;
   process.env.XDG_CONFIG_HOME = xdg;
   const lines: string[] = [];
@@ -61,7 +61,7 @@ test("local sandbox dry-run derives a deployment-scoped runnable image", async (
   const dir = makeDeployment({ sandbox: { backend: "local" } });
   try {
     const out = await plan(dir);
-    assert.match(out, /sandbox: local image qm-wiretest-sandbox-local:latest/);
+    assert.match(out, /sandbox: local image cos-wiretest-sandbox-local:latest/);
     assert.match(out, /LOCAL_SANDBOX_IMAGE/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -97,7 +97,7 @@ test("a bare deployment sets no DEPLOYMENT_LAYER and reports an empty layer", as
 
 test("--sandbox-dir sources the layer from a shared dir while config stays in the deployment dir", async () => {
   const dir = makeDeployment({});
-  const shared = mkdtempSync(join(tmpdir(), "qm-shared-"));
+  const shared = mkdtempSync(join(tmpdir(), "cos-shared-"));
   sandboxLayer(shared);
   try {
     const out = await plan(dir, { sandboxDir: join(shared, "sandbox") });
@@ -156,16 +156,16 @@ test("model → PI_MODEL and host ports follow the offset map (core API+0, core 
   }
 });
 
-test("QM_BASE_PORT overrides the host port base for one run", async () => {
+test("COS_BASE_PORT overrides the host port base for one run", async () => {
   const dir = makeDeployment({ services: ["core"], publicUrl: "http://localhost:9002" });
-  const prev = process.env.QM_BASE_PORT;
-  process.env.QM_BASE_PORT = "9000";
+  const prev = process.env.COS_BASE_PORT;
+  process.env.COS_BASE_PORT = "9000";
   try {
     const out = await plan(dir);
     assert.match(out, /host :9000/);
   } finally {
-    if (prev === undefined) delete process.env.QM_BASE_PORT;
-    else process.env.QM_BASE_PORT = prev;
+    if (prev === undefined) delete process.env.COS_BASE_PORT;
+    else process.env.COS_BASE_PORT = prev;
     rmSync(dir, { recursive: true, force: true });
   }
 });
