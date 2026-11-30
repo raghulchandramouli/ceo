@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadConfigAt, type QmConfig } from "../src/config.ts";
+import { loadConfigAt, type CosConfig } from "../src/config.ts";
 import { derivedTomlFor } from "../src/backends/fly.ts";
 import { orgEnv, runnableServices } from "../src/services.ts";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 test("acme fly config derives the packaged cli/templates/fly/<svc>.toml byte-for-byte", () => {
-  const { config } = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "qm.config.jsonc"));
+  const { config } = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "cos.config.jsonc"));
   for (const svc of runnableServices(config.services)) {
     const derived = derivedTomlFor(config, svc, repoRoot);
     const template = readFileSync(join(repoRoot, "cli", "templates", "fly", `${svc}.toml`), "utf8");
@@ -19,7 +19,7 @@ test("acme fly config derives the packaged cli/templates/fly/<svc>.toml byte-for
 });
 
 test("Fly core defaults can sustain the 16-worker baseline", () => {
-  const { config } = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "qm.config.jsonc"));
+  const { config } = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "cos.config.jsonc"));
   const core = derivedTomlFor(config, "core", repoRoot);
   assert.match(core, /\[\[restart\]\]\n\s*policy = "always"/);
   assert.match(core, /\[\[vm\]\]\n\s*size = "performance-2x"\n\s*memory = "4gb"/);
@@ -52,7 +52,7 @@ const imageFromStack = join(dirname(fileURLToPath(import.meta.url)), "fixtures",
 
 test("an imageFrom stack reuses the reference images and overrides only its own keys", () => {
   const { config } = loadConfigAt(imageFromStack);
-  assert.equal(config.imageFrom, "qm");
+  assert.equal(config.imageFrom, "cos");
   const coreToml = derivedTomlFor(config, "core", repoRoot);
   assert.match(coreToml, /app = "beta-core"/);
   assert.match(coreToml, /ORG_ID = "beta"/);
@@ -60,7 +60,7 @@ test("an imageFrom stack reuses the reference images and overrides only its own 
   assert.match(coreToml, /STACK_MARKER = "beta-sandboxes"/);
 });
 
-const exampleFlyConfig = (): QmConfig => ({
+const exampleFlyConfig = (): CosConfig => ({
   contract: 1,
   orgId: "example",
   publicUrl: "https://example.invalid",
@@ -97,7 +97,7 @@ test("derived Fly configs contain only the deployment's region, org, sandbox, an
   assert.match(core, /^primary_region = "ord"$/m);
   assert.match(core, /^\s*FLY_ORG = "example-org"$/m);
   assert.match(core, /^\s*PI_MODEL = "example-model"$/m);
-  assert.match(core, /^\s*QM_DEPLOYMENT_ID = "qm-v2:example-org:example:example-stack"$/m);
+  assert.match(core, /^\s*COS_DEPLOYMENT_ID = "cos-v2:example-org:example:example-stack"$/m);
   assert.doesNotMatch(core, /OIDC_ALLOWED_EMAIL_DOMAIN|OIDC_AUTH_ENDPOINT/);
 });
 
