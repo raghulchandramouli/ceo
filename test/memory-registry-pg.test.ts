@@ -60,7 +60,7 @@ async function startBrain(t: {
       name,
       inputSchema: { type: "object" as const },
     })),
-    clients: { "qm-personal": "personal-secret" },
+    clients: { "cos-personal": "personal-secret" },
     call: (tool, args) => {
       calls.push({ tool, args });
       if (tool === "forget_fact") return { content: [], structuredContent: { ...args, state: "committed" } };
@@ -86,7 +86,7 @@ function personalBrain(secret: { clientSecret?: string } = { clientSecret: "pers
     putBrain(
       record,
       "acme-personal",
-      { preset: "gbrain-v1", url: BRAIN_URL, clientId: "qm-personal", ...secret, label: "Acme personal memory" },
+      { preset: "gbrain-v1", url: BRAIN_URL, clientId: "cos-personal", ...secret, label: "Acme personal memory" },
       change,
     );
 }
@@ -270,7 +270,7 @@ test("a disabled binding gives a problem line and never calls the brain", async 
       [
         "memory_provider_disabled",
         "acme-personal",
-        "Memory provider acme-personal is registered for this scope but not serving it (secret_missing), so QM didn't call it.",
+        "Memory provider acme-personal is registered for this scope but not serving it (secret_missing), so COS didn't call it.",
       ],
     ],
   );
@@ -364,7 +364,7 @@ test("a stored brain whose id an env provider took leaves the env provider servi
       ],
       routes: [{ provider: "acme-personal", scopes: ["personal"], capture: "explicit", manage: false }],
     }),
-    { BRAIN_ID: "qm-personal", BRAIN_SECRET: "personal-secret" },
+    { BRAIN_ID: "cos-personal", BRAIN_SECRET: "personal-secret" },
   )!;
   const registry = stores(url, overlay);
   await registry.update(personalBrain());
@@ -435,7 +435,7 @@ test("org-admin routes: admins only, secrets write-only, env providers read-only
   const brain = {
     preset: "gbrain-v1",
     url: "https://brain2.acme.example/mcp",
-    clientId: "qm-personal",
+    clientId: "cos-personal",
     clientSecret: "never-shown-secret",
     label: "Acme personal memory",
   };
@@ -453,7 +453,7 @@ test("org-admin routes: admins only, secrets write-only, env providers read-only
   const read = await api.call("GET", "/v1/admin/memory-registry/brains/acme-personal", "admin-alice@default-org");
   assert.equal(read.status, 200);
   assert.doesNotMatch(read.text, /never-shown-secret/);
-  assert.deepEqual(JSON.parse(read.text).auth, { clientId: "qm-personal", hasClientSecret: true });
+  assert.deepEqual(JSON.parse(read.text).auth, { clientId: "cos-personal", hasClientSecret: true });
   await built.memoryRegistry.update((record) => ({
     ...record,
     brains: record.brains.map((entry) => ({ ...entry, auth: { ...entry.auth, clientSecret: "older-row-plaintext" } })),
@@ -544,7 +544,7 @@ test("an admin's agent can register and bind a brain but never carries its secre
   const brain = {
     preset: "gbrain-v1",
     url: BRAIN_URL,
-    clientId: "qm-personal",
+    clientId: "cos-personal",
     label: "Acme personal memory",
   };
   const carried = await put({ ...brain, clientSecret: "pasted-in-chat" });
@@ -557,7 +557,7 @@ test("an admin's agent can register and bind a brain but never carries its secre
   assert.equal((await put({ label: "Acme memory" })).status, 200);
   assert.equal((await put(null)).status, 400);
   const stored = (await built.memoryRegistry.current()).record as MemoryRegistry;
-  assert.deepEqual(stored.brains[0]!.auth, { clientId: "qm-personal" });
+  assert.deepEqual(stored.brains[0]!.auth, { clientId: "cos-personal" });
   assert.equal(stored.brains[0]!.url, brain.url);
   assert.equal(stored.brains[0]!.label, "Acme memory");
   const binding = { brain: "acme-personal", scope: personalScope("U1"), capture: "explicit" };
@@ -661,7 +661,7 @@ test("an agent reaches every registry route only where the registry may be shown
     ["DELETE", "/v1/admin/memory-registry/bindings/alice", undefined, 403],
     ["DELETE", "/v1/admin/memory-registry/brains/acme-personal", undefined, 403],
     ["GET", "/v1/memory/brain", undefined, 200],
-    ["PUT", "/v1/memory/brain", { url: "https://brain.alice.example/mcp", clientId: "alice-qm" }, 200],
+    ["PUT", "/v1/memory/brain", { url: "https://brain.alice.example/mcp", clientId: "alice-cos" }, 200],
     ["DELETE", "/v1/memory/brain", undefined, 200],
   ] as const;
   const record = async () => JSON.stringify((await built.memoryRegistry.current()).record);
@@ -675,7 +675,7 @@ test("an agent reaches every registry route only where the registry may be shown
       method === "DELETE" && path.startsWith("/v1/admin/") ? /never goes through the agent/ : /ask the agent in a DM/,
       `${method} ${path}`,
     );
-    assert.doesNotMatch(refused.text, /personal:U1|brain\.acme\.example|qm-personal|alice/, `${method} ${path}`);
+    assert.doesNotMatch(refused.text, /personal:U1|brain\.acme\.example|cos-personal|alice/, `${method} ${path}`);
   }
   assert.equal(await record(), before);
   const dm = await capabilityIn(personalScope("admin-alice"));
@@ -713,7 +713,7 @@ test("blue-green: a binding written through one instance serves turns on the oth
       await blueApi.call("PUT", "/v1/admin/memory-registry/brains/acme-personal", "admin-alice@default-org", {
         preset: "gbrain-v1",
         url: BRAIN_URL,
-        clientId: "qm-personal",
+        clientId: "cos-personal",
         clientSecret: "personal-secret",
         label: "Acme personal memory",
       })
@@ -764,7 +764,7 @@ async function boundToBrain(t: { after(fn: () => Promise<void>): void }, agent?:
     const brainBody = {
       preset: "gbrain-v1",
       url: BRAIN_URL,
-      clientId: "qm-personal",
+      clientId: "cos-personal",
       clientSecret: "personal-secret",
       label: "Acme personal memory",
     };
