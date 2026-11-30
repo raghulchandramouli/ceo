@@ -71,7 +71,7 @@ test("help lists every deploy + develop command and the deploy-wide options", as
 });
 
 test("layer sync exposes deployment-layer reconciliation", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-layer-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-layer-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -93,7 +93,7 @@ test("layer sync exposes deployment-layer reconciliation", async () => {
 });
 
 test("check --json reports failures under a stable contract clause id", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -116,7 +116,7 @@ test("check --json reports failures under a stable contract clause id", async ()
 });
 
 test("check --json treats malformed contract JSON as a contract failure", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(join(dir, CONFIG_FILENAME), "{ not json");
   try {
     const { out, exitCode } = await run(["check", "--json"], dir);
@@ -129,7 +129,7 @@ test("check --json treats malformed contract JSON as a contract failure", async 
 });
 
 test("check --json reserves exit 2 for an unsupported live invocation", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -152,7 +152,7 @@ test("check --json reserves exit 2 for an unsupported live invocation", async ()
 });
 
 test("check flag typos are invocation errors and never print a success first", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -181,7 +181,7 @@ test("check flag typos are invocation errors and never print a success first", a
 });
 
 test("non-JSON check --live fails when the target has no live drift implementation (exit 2, like --json)", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -203,7 +203,7 @@ test("non-JSON check --live fails when the target has no live drift implementati
 });
 
 test("check --live on aws runs live drift checks in plain and JSON modes", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   const aws = join(dir, "aws-fake");
   writeFileSync(
     aws,
@@ -255,7 +255,7 @@ else console.log("{}");
 });
 
 test("successful check --json --live reports the live-drift clause", async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   const aws = join(dir, "aws-fake");
   const digest = `sha256:${"a".repeat(64)}`;
   const raw = {
@@ -384,7 +384,7 @@ test("an unknown command errors (exit 1) and shows help", async () => {
 });
 
 test("--tail must be a non-negative integer", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -406,7 +406,7 @@ test("--tail must be a non-negative integer", async () => {
 });
 
 test("--env-file that does not exist is an error", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -418,7 +418,7 @@ test("--env-file that does not exist is an error", async () => {
       sandbox: { app: "acme-sandboxes" },
     }),
   );
-  const xdg = mkdtempSync(join(tmpdir(), "qm-xdg-"));
+  const xdg = mkdtempSync(join(tmpdir(), "cos-xdg-"));
   const prevXdg = process.env.XDG_CONFIG_HOME;
   process.env.XDG_CONFIG_HOME = xdg;
   try {
@@ -434,7 +434,7 @@ test("--env-file that does not exist is an error", async () => {
 });
 
 test("docker --only is rejected explicitly instead of silently restarting the full stack", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -466,12 +466,12 @@ test("destructive commands reject unknown flags before resolving a deployment", 
     const result = await run(argv);
     assert.equal(result.exitCode, 2, `${argv.join(" ")}: ${result.out}`);
     assert.match(result.out, /unknown option/);
-    assert.doesNotMatch(result.out, /no qm\.config/);
+    assert.doesNotMatch(result.out, /no cos\.config/);
   }
 });
 
 test("infra delete-task-definitions requires explicit destructive confirmation", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -487,9 +487,9 @@ test("infra delete-task-definitions requires explicit destructive confirmation",
       aws: {
         accountId: "123456789012",
         region: "us-west-2",
-        cluster: "acme-qm",
+        cluster: "acme-cos",
         deployRoleArn: "arn:aws:iam::123456789012:role/deploy",
-        secretsPrefix: "acme/qm/",
+        secretsPrefix: "acme/cos/",
         imageLabel: "release",
         networking: { cloudMapNamespace: "acme.internal" },
         services: { core: { ecrRepository: "acme-core", ecsService: "acme-core", cpu: 2048, memory: 4096 } },
@@ -519,7 +519,7 @@ test("destructive commands reject extra positionals and boolean flags never cons
     const result = await run(argv);
     assert.equal(result.exitCode, 2, `${argv.join(" ")}: ${result.out}`);
     assert.match(result.out, /unexpected argument/);
-    assert.doesNotMatch(result.out, /no qm\.config/);
+    assert.doesNotMatch(result.out, /no cos\.config/);
   }
   const valuedBoolean = await run(["sandbox", "build", "--dry-run=false"]);
   assert.equal(valuedBoolean.exitCode, 2, valuedBoolean.out);
@@ -540,9 +540,9 @@ test("unknown dev subcommands validate flags and extra arguments before reportin
 });
 
 test("conformance honors the deploy-wide --config and --sandbox-dir flags", async () => {
-  const deployDir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
-  const sandboxDir = mkdtempSync(join(tmpdir(), "qm-dispatch-sb-"));
-  const elsewhere = mkdtempSync(join(tmpdir(), "qm-dispatch-cwd-"));
+  const deployDir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
+  const sandboxDir = mkdtempSync(join(tmpdir(), "cos-dispatch-sb-"));
+  const elsewhere = mkdtempSync(join(tmpdir(), "cos-dispatch-cwd-"));
   writeFileSync(
     join(deployDir, CONFIG_FILENAME),
     JSON.stringify({
@@ -585,7 +585,7 @@ test("conformance honors the deploy-wide --config and --sandbox-dir flags", asyn
 });
 
 test("config get prints raw scalars and JSON objects, honors --target, and fails loudly on unset paths", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-cfg-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-cfg-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -617,14 +617,14 @@ test("config get prints raw scalars and JSON objects, honors --target, and fails
 
     const usage = await run(["config", "get"], dir);
     assert.equal(usage.exitCode, 2);
-    assert.match(usage.out, /usage: qm config get/);
+    assert.match(usage.out, /usage: cos config get/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("--target revalidates the effective provider config", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-target-validation-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-target-validation-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
@@ -654,11 +654,11 @@ test("check --json routes failures on structured clause data, not message sniffi
     services: ["core"],
     sandbox: { app: "acme-sandboxes" },
   };
-  const sandboxDir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const sandboxDir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(join(sandboxDir, CONFIG_FILENAME), JSON.stringify(base));
   mkdirSync(join(sandboxDir, "sandbox", "tools", "bad"), { recursive: true });
   writeFileSync(join(sandboxDir, "sandbox", "tools", "bad", "tool.json"), "{ nope");
-  const awsDir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const awsDir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(
     join(awsDir, CONFIG_FILENAME),
     JSON.stringify({
@@ -680,7 +680,7 @@ test("check --json routes failures on structured clause data, not message sniffi
       },
     }),
   );
-  const secretDir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const secretDir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(join(secretDir, CONFIG_FILENAME), JSON.stringify({ ...base, env: { core: { MY_API_KEY: "x" } } }));
   try {
     for (const [dir, clause] of [
@@ -699,7 +699,7 @@ test("check --json routes failures on structured clause data, not message sniffi
 });
 
 test("check --json groups a multi-clause failure under each error's own clause, without a header line", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-dispatch-"));
   writeFileSync(
     join(dir, CONFIG_FILENAME),
     JSON.stringify({
