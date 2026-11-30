@@ -45,7 +45,7 @@ async function submitPassword(
     `${h.base}/authorize`,
     form(
       { request, method: "password", email: fields.email, password: fields.password },
-      fields.ip ? { "x-qm-client-ip": fields.ip } : {},
+      fields.ip ? { "x-cos-client-ip": fields.ip } : {},
     ),
   );
   return { response, verifier, state };
@@ -72,7 +72,7 @@ test("password sign-in completes the same authorization-code flow and mints the 
   assert.equal(location.searchParams.get("state"), state);
   assert.match(
     response.headers.get("set-cookie") ?? "",
-    /^qm_idp_session=.*HttpOnly; Secure; SameSite=Lax; Path=\/idp/,
+    /^cos_idp_session=.*HttpOnly; Secure; SameSite=Lax; Path=\/idp/,
   );
   assert.equal(h.remembered.size, 1);
 
@@ -258,6 +258,6 @@ test("the sign-in page shows the harbour scene with the deployment's wordmark an
   assert.match(page.headers.get("content-security-policy") ?? "", /img-src 'self'/);
   const html = await page.text();
   assert.match(html, /<img src="\/auth\/assets\/becalmed-off-halfway-rock\.webp"/);
-  assert.match(html, /<span class="wordmark">QM<\/span>/);
+  assert.match(html, /<span class="wordmark">COS<\/span>/);
   assert.match(html, /<a class="btn" href="\/auth\/trusted\/login">Sign in with Acme SSO<\/a>/);
 });
