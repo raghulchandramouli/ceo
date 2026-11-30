@@ -26,7 +26,7 @@ import { renderClient, streamRenderLogs } from "../src/render-api.ts";
 import { runChecks } from "../src/commands/check.ts";
 
 function deployment(t: TestContext, auth = false) {
-  const dir = mkdtempSync(join(tmpdir(), "qm-render-api-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-render-api-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const bin = join(dir, "bin");
   mkdirSync(bin);
@@ -41,13 +41,13 @@ function deployment(t: TestContext, auth = false) {
     process.env.PATH = originalPath;
   });
   const raw = parseConfigJson(
-    renderScaffold.renderConfig("acme", "anthropic", "resend", { repo: "https://github.com/acme/qm", branch: "main" }),
+    renderScaffold.renderConfig("acme", "anthropic", "resend", { repo: "https://github.com/acme/cos", branch: "main" }),
   ) as Record<string, any>;
   raw.render.workspaceId = "tea-acme";
   raw.services = auth ? ["core", "auth"] : ["core"];
   raw.sandbox = {
     ...raw.sandbox,
-    baseImage: `ghcr.io/yc-software/qm/sandbox-base:${"c".repeat(40)}@sha256:${"d".repeat(64)}`,
+    baseImage: `ghcr.io/yc-software/cos/sandbox-base:${"c".repeat(40)}@sha256:${"d".repeat(64)}`,
   };
   raw.env = {
     ...(auth ? { auth: { ...raw.env.auth, AUTH_ALLOWED_EMAIL_DOMAIN: "example.com" } } : {}),
@@ -55,7 +55,7 @@ function deployment(t: TestContext, auth = false) {
   };
   delete raw.modelProvider;
   delete raw.secretEnv;
-  const configPath = join(dir, "qm.config.jsonc");
+  const configPath = join(dir, "cos.config.jsonc");
   writeFileSync(configPath, JSON.stringify(raw));
   const config = loadConfigAt(configPath).config;
   writeFileSync(
@@ -182,8 +182,8 @@ function cloud(t: TestContext, d: Deployment) {
             .filter((item) => !url.searchParams.has("name") || item.name === url.searchParams.get("name"))
             .map((project) => ({ project, cursor: project.id })),
         );
-      assert.deepEqual(body, { name: "acme-qm", ownerId: "tea-acme", environments: [{ name: "production" }] });
-      assert.deepEqual(d.saved().pendingCreate, { collection: "projects", name: "acme-qm" });
+      assert.deepEqual(body, { name: "acme-cos", ownerId: "tea-acme", environments: [{ name: "production" }] });
+      assert.deepEqual(d.saved().pendingCreate, { collection: "projects", name: "acme-cos" });
       const project = { id: "prj-acme", name: body.name, owner: { id: body.ownerId }, environmentIds: ["evm-acme"] };
       state.projects.set(project.id, project);
       return Response.json(project);
@@ -213,7 +213,7 @@ function cloud(t: TestContext, d: Deployment) {
     }
     if (path === "/postgres/dpg-acme/connection-info")
       return Response.json({
-        internalConnectionString: "postgresql://qm:private-password@pg/qm",
+        internalConnectionString: "postgresql://cos:private-password@pg/cos",
       });
     if (path === "/postgres/dpg-acme") {
       if (!state.database) return missing();
@@ -525,14 +525,14 @@ test("Render creates one project and wires MinIO credentials, URLs, Postgres, an
   assert.equal(d.saved().environmentId, "evm-acme");
   const minio = c.envs.get("srv-acme-minio")!;
   const core = c.envs.get("srv-acme-core")!;
-  assert.equal(core.AWS_SECRET_ACCESS_KEY, minio.QM_STORAGE_SECRET_KEY);
+  assert.equal(core.AWS_SECRET_ACCESS_KEY, minio.COS_STORAGE_SECRET_KEY);
   assert.notEqual(minio.MINIO_ROOT_PASSWORD, core.AWS_SECRET_ACCESS_KEY);
-  assert.equal(core.AWS_ACCESS_KEY_ID, "qm-storage");
+  assert.equal(core.AWS_ACCESS_KEY_ID, "cos-storage");
   assert.equal(core.AWS_ENDPOINT_URL_S3, "https://acme-minio-assigned.onrender.com");
   assert.equal(core.RENDER_PROJECT_ID, "prj-acme");
 
   assert.equal(core.RENDER_ENVIRONMENT_ID, "evm-acme");
-  assert.equal(core.DATABASE_URL, "postgresql://qm:private-password@pg/qm");
+  assert.equal(core.DATABASE_URL, "postgresql://cos:private-password@pg/cos");
   assert.equal(core.PUBLIC_API_URL, "https://acme-core-assigned.onrender.com");
   assert.equal(minio.MINIO_API_CORS_ALLOW_ORIGIN, "https://acme-core-assigned.onrender.com");
   assert.equal(minio.MINIO_BROWSER, "off");
@@ -544,10 +544,10 @@ test("Render creates one project and wires MinIO credentials, URLs, Postgres, an
   for (const [id, env] of c.envs)
     if (id !== "srv-acme-minio") {
       assert.equal(env.MINIO_ROOT_PASSWORD, undefined);
-      assert.equal(env.QM_STORAGE_SECRET_KEY, undefined);
+      assert.equal(env.COS_STORAGE_SECRET_KEY, undefined);
     }
   const disk = readFileSync(join(d.ctx.configDir, "render.resources.json"), "utf8");
-  for (const secret of [minio.MINIO_ROOT_PASSWORD!, minio.QM_STORAGE_SECRET_KEY!, "private-password", "e".repeat(64)])
+  for (const secret of [minio.MINIO_ROOT_PASSWORD!, minio.COS_STORAGE_SECRET_KEY!, "private-password", "e".repeat(64)])
     assert.equal(disk.includes(secret), false);
   const first = c.calls.length;
   await d.backend.up({ dryRun: false });
@@ -584,19 +584,19 @@ test("Render up retains MinIO until its upgrade is explicit", async (t) => {
   assert.equal(c.deploys.get("srv-acme-minio")!.commit!.id, "c".repeat(40));
 });
 
-test("Render retains the MinIO source when the QM repository and branch change", async (t) => {
+test("Render retains the MinIO source when the COS repository and branch change", async (t) => {
   const d = deployment(t);
   const c = cloud(t, d);
   await d.backend.up({ dryRun: false });
   d.setCommit("c".repeat(40));
-  d.ctx.config.render!.source = { repo: "https://github.com/acme/qm-next", branch: "release" };
+  d.ctx.config.render!.source = { repo: "https://github.com/acme/cos-next", branch: "release" };
   await d.backend.up({ dryRun: false });
-  assert.equal(c.services.get("srv-acme-minio")!.repo, "https://github.com/acme/qm");
+  assert.equal(c.services.get("srv-acme-minio")!.repo, "https://github.com/acme/cos");
   assert.equal(c.services.get("srv-acme-minio")!.branch, "main");
-  assert.equal(c.services.get("srv-acme-core")!.repo, "https://github.com/acme/qm-next");
+  assert.equal(c.services.get("srv-acme-core")!.repo, "https://github.com/acme/cos-next");
   assert.equal(c.deploys.get("srv-acme-minio")!.commit!.id, "a".repeat(40));
   await d.backend.up({ dryRun: false, upgradeMinio: true });
-  assert.equal(c.services.get("srv-acme-minio")!.repo, "https://github.com/acme/qm-next");
+  assert.equal(c.services.get("srv-acme-minio")!.repo, "https://github.com/acme/cos-next");
   assert.equal(c.services.get("srv-acme-minio")!.branch, "release");
   assert.equal(c.deploys.get("srv-acme-minio")!.commit!.id, "c".repeat(40));
 });
@@ -607,7 +607,7 @@ for (const failure of ["build", "status"]) {
     const c = cloud(t, d);
     await d.backend.up({ dryRun: false });
     d.setCommit("c".repeat(40));
-    d.ctx.config.render!.source = { repo: "https://github.com/acme/qm-next", branch: "release" };
+    d.ctx.config.render!.source = { repo: "https://github.com/acme/cos-next", branch: "release" };
     if (failure === "build") c.nextDeployStatus = "build_failed";
     else
       c.intercept = ({ path, method }) =>
@@ -618,7 +618,7 @@ for (const failure of ["build", "status"]) {
           : undefined;
     await assert.rejects(d.backend.up({ dryRun: false, upgradeMinio: true }), /build_failed|HTTP 403/);
     assert.deepEqual(d.saved().minioSource, {
-      repo: "https://github.com/acme/qm-next",
+      repo: "https://github.com/acme/cos-next",
       branch: "release",
       commit: "c".repeat(40),
     });
@@ -633,7 +633,7 @@ for (const failure of ["build", "status"]) {
     );
     assert.equal(storageDeploys.length, Number(failure === "build"));
     assert.equal(c.deploys.get("srv-acme-minio")!.commit!.id, "c".repeat(40));
-    assert.equal(c.services.get("srv-acme-minio")!.repo, "https://github.com/acme/qm-next");
+    assert.equal(c.services.get("srv-acme-minio")!.repo, "https://github.com/acme/cos-next");
     assert.equal(c.services.get("srv-acme-minio")!.branch, "release");
     assert.equal(c.deploys.get("srv-acme-core")!.commit!.id, "d".repeat(40));
   });
@@ -693,16 +693,16 @@ test("Render requests wait for an HTTP-date Retry-After before retrying", async 
 });
 
 test("Render config rejects retired compute plan names and names their replacements", (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-render-plans-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-render-plans-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const raw = parseConfigJson(
-    renderScaffold.renderConfig("acme", "anthropic", "resend", { repo: "https://github.com/acme/qm", branch: "main" }),
+    renderScaffold.renderConfig("acme", "anthropic", "resend", { repo: "https://github.com/acme/cos", branch: "main" }),
   ) as Record<string, any>;
   raw.render.workspaceId = "tea-acme";
   raw.render.postgresPlan = "standard";
   delete raw.modelProvider;
   delete raw.secretEnv;
-  const configPath = join(dir, "qm.config.jsonc");
+  const configPath = join(dir, "cos.config.jsonc");
   const load = (render: Record<string, unknown>) => {
     writeFileSync(configPath, JSON.stringify({ ...raw, render: { ...raw.render, ...render } }));
     return loadConfigAt(configPath).config.render!;
@@ -761,7 +761,7 @@ await createRenderBackend(${JSON.stringify(d.ctx)}).up({ dryRun: false });`,
   const expired = new Date(Date.now() - 10_000);
   utimesSync(path, expired, expired);
   hurryLockClock(t);
-  await assert.rejects(async () => d.backend.down({}), /Another qm operation holds/);
+  await assert.rejects(async () => d.backend.down({}), /Another cos operation holds/);
   assert.equal(readFileSync(join(path, owner), "utf8"), String(child.pid));
   child.kill("SIGKILL");
   await exited;
@@ -791,20 +791,20 @@ test("Render waits for MinIO initialization before deploying core and retries a 
   assert.ok(initialized >= 0 && coreDeploy > initialized);
   const command = (writesAfter[initialized]!.body as { startCommand: string }).startCommand;
   const env = c.envs.get("srv-acme-minio")!;
-  for (const secret of [env.MINIO_ROOT_PASSWORD!, env.QM_STORAGE_SECRET_KEY!])
+  for (const secret of [env.MINIO_ROOT_PASSWORD!, env.COS_STORAGE_SECRET_KEY!])
     assert.equal(command.includes(secret), false);
 });
 
-test("Render builds QM services and MinIO from Git", async (t) => {
+test("Render builds COS services and MinIO from Git", async (t) => {
   const d = deployment(t, true);
-  d.ctx.config.render!.source = { repo: "https://github.com/acme/qm", branch: "render-test" };
+  d.ctx.config.render!.source = { repo: "https://github.com/acme/cos", branch: "render-test" };
   const c = cloud(t, d);
   await d.backend.up({ dryRun: false });
   const saved = d.saved();
   assert.equal(c.services.size, 2);
   for (const service of c.services.values()) {
     if (service.id === "srv-acme-minio") continue;
-    assert.equal(service.repo, "https://github.com/acme/qm");
+    assert.equal(service.repo, "https://github.com/acme/cos");
     assert.equal(service.branch, "render-test");
     assert.equal(service.imagePath, undefined);
     assert.equal(service.serviceDetails.runtime, "docker");
@@ -815,13 +815,13 @@ test("Render builds QM services and MinIO from Git", async (t) => {
     "deploy/render-minio/Dockerfile",
   );
   assert.equal(c.services.get("srv-acme-minio")!.serviceDetails.runtime, "docker");
-  assert.equal(c.services.get("srv-acme-minio")!.repo, "https://github.com/acme/qm");
+  assert.equal(c.services.get("srv-acme-minio")!.repo, "https://github.com/acme/cos");
   assert.deepEqual(c.services.get("srv-acme-core")!.serviceDetails.envSpecificDetails, {
     dockerCommand: "env PORT=8080 node src/render/start.ts",
     dockerfilePath: "deploy/core/Dockerfile",
     dockerContext: ".",
   });
-  assert.equal(c.envs.get("srv-acme-core")!.RENDER_DEPLOY_REPO, "https://github.com/acme/qm");
+  assert.equal(c.envs.get("srv-acme-core")!.RENDER_DEPLOY_REPO, "https://github.com/acme/cos");
   assert.equal(c.envs.get("srv-acme-core")!.RENDER_DEPLOY_BRANCH, "render-test");
   c.services.get("srv-acme-minio")!.serviceDetails.plan = "starter";
   c.services.get("srv-acme-core")!.serviceDetails.plan = "pro";
@@ -1034,11 +1034,11 @@ test("Render retains the creation request when its recovery lookup fails", async
     path === "/projects" && method === "GET" ? new Response(null, { status: 503 }) : undefined;
   const mark = c.calls.length;
   await assert.rejects(d.backend.up({ dryRun: false }), /HTTP 503/);
-  assert.deepEqual(d.saved().pendingCreate, { collection: "projects", name: "acme-qm" });
+  assert.deepEqual(d.saved().pendingCreate, { collection: "projects", name: "acme-cos" });
   assert.deepEqual(writes(c.calls.slice(mark)), []);
   c.intercept = undefined;
-  await assert.rejects(d.backend.up({ dryRun: false }), /creation of acme-qm is unresolved/);
-  assert.deepEqual(d.saved().pendingCreate, { collection: "projects", name: "acme-qm" });
+  await assert.rejects(d.backend.up({ dryRun: false }), /creation of acme-cos is unresolved/);
+  assert.deepEqual(d.saved().pendingCreate, { collection: "projects", name: "acme-cos" });
 });
 
 test("Render retains the creation request when its recovery lookup returns an empty body", async (t) => {
@@ -1054,7 +1054,7 @@ test("Render retains the creation request when its recovery lookup returns an em
   const mark = c.calls.length;
   await assert.rejects(d.backend.up({ dryRun: false }), /invalid list response/);
   await assert.rejects(async () => d.backend.down({ purge: true }), /invalid list response/);
-  assert.deepEqual(d.saved().pendingCreate, { collection: "projects", name: "acme-qm" });
+  assert.deepEqual(d.saved().pendingCreate, { collection: "projects", name: "acme-cos" });
   assert.deepEqual(writes(c.calls.slice(mark)), []);
 });
 
@@ -1065,14 +1065,14 @@ test("Render records a resource after its accepted creation response is lost", a
     if (path !== "/projects" || method !== "POST") return undefined;
     c.projects.set("prj-acme", {
       id: "prj-acme",
-      name: "acme-qm",
+      name: "acme-cos",
       owner: { id: "tea-acme" },
       environmentIds: ["evm-acme"],
     });
     throw new TypeError("connection closed");
   };
   await assert.rejects(d.backend.up({ dryRun: false }), /connection closed/);
-  assert.deepEqual(d.saved().pendingCreate, { collection: "projects", name: "acme-qm" });
+  assert.deepEqual(d.saved().pendingCreate, { collection: "projects", name: "acme-cos" });
   c.intercept = undefined;
   const mark = c.calls.length;
   await d.backend.up({ dryRun: false });
@@ -1148,7 +1148,7 @@ test("Render rejects unrecorded same-name resources and changed ownership before
   const c = cloud(t, d);
   c.projects.set("prj-existing", {
     id: "prj-existing",
-    name: "acme-qm",
+    name: "acme-cos",
     owner: { id: "tea-acme" },
     environmentIds: [],
   });
@@ -1188,12 +1188,12 @@ test("Render shutdown ignores app services outside the saved project", async (t)
   const app = {
     ...c.services.get("srv-acme-core")!,
     id: "srv-other-project-app",
-    name: "qm-app-other",
+    name: "cos-app-other",
     type: "private_service",
     environmentId: "evm-other-project",
   };
   c.services.set(app.id, app);
-  c.envs.set(app.id, { QM_DEPLOYMENT_ID: "00000000-0000-4000-8000-000000000002" });
+  c.envs.set(app.id, { COS_DEPLOYMENT_ID: "00000000-0000-4000-8000-000000000002" });
   const mark = c.calls.length;
   await d.backend.down({});
   assert.equal(app.suspended, "not_suspended");
@@ -1207,13 +1207,13 @@ test("Render protects published apps in owner environments before shutdown or pu
   const app = {
     ...c.services.get("srv-acme-core")!,
     id: "srv-published-app",
-    name: "qm-app-a1",
+    name: "cos-app-a1",
     environmentId: "evm-owner",
     type: "web_service",
   };
   c.projects.get("prj-acme")!.environmentIds.push("evm-owner");
   c.services.set(app.id, app);
-  c.envs.set(app.id, { QM_DEPLOYMENT_ID: "00000000-0000-4000-8000-000000000001" });
+  c.envs.set(app.id, { COS_DEPLOYMENT_ID: "00000000-0000-4000-8000-000000000001" });
   for (const environmentId of ["evm-acme", "evm-owner"]) {
     app.environmentId = environmentId;
     for (const purge of [false, true]) {
@@ -1281,18 +1281,18 @@ test("Render rejects disk shrink, plain HTTP URLs, and an apex and www pair", as
   await d.backend.up({ dryRun: false });
   d.ctx.config.render!.storage.diskSizeGB = 1;
   await assert.rejects(d.backend.up({ dryRun: false }), /cannot shrink/);
-  for (const publicUrl of ["http://qm.example.com", "https://qm.example.com:8443"]) {
+  for (const publicUrl of ["http://cos.example.com", "https://cos.example.com:8443"]) {
     d.ctx.config.publicUrl = publicUrl;
     assert.ok(
       renderConfigErrors(d.ctx.config, []).some((error) => /HTTPS origin URLs on port 443/.test(error.message)),
     );
   }
-  d.ctx.config.publicUrl = "https://qm.example.com";
-  d.ctx.config.apiUrl = "https://qm.example.com/";
+  d.ctx.config.publicUrl = "https://cos.example.com";
+  d.ctx.config.apiUrl = "https://cos.example.com/";
   assert.deepEqual(renderConfigErrors(d.ctx.config, []), []);
-  d.ctx.config.apiUrl = "https://www.qm.example.com";
+  d.ctx.config.apiUrl = "https://www.cos.example.com";
   assert.ok(renderConfigErrors(d.ctx.config, []).some((error) => /www subdomain/.test(error.message)));
-  d.ctx.config.apiUrl = "https://api.qm.example.com";
+  d.ctx.config.apiUrl = "https://api.cos.example.com";
   assert.deepEqual(renderConfigErrors(d.ctx.config, []), []);
 });
 
@@ -1365,7 +1365,7 @@ test("Render binds operator custom domains and checks their verification live", 
     "srv-acme-core",
     c.customDomains.get("srv-acme-core")!.filter((domain) => domain.name === "api.acme.example"),
   );
-  await assert.rejects(async () => d.backend.checkLive!(), /acme-core has no custom domain acme\.example; run qm up/);
+  await assert.rejects(async () => d.backend.checkLive!(), /acme-core has no custom domain acme\.example; run cos up/);
   mark = c.calls.length;
   await d.backend.up({ dryRun: false });
   assert.deepEqual(domainWrites(c.calls.slice(mark)), [
@@ -1626,9 +1626,9 @@ test("private Render addresses use the workload port", () => {
   assert.equal(
     renderInternalUrl({
       name: "reports",
-      slug: "qm-web-abcd",
+      slug: "cos-web-abcd",
     }),
-    "http://qm-web-abcd:8080",
+    "http://cos-web-abcd:8080",
   );
   for (const slug of ["", "web.onrender.com", "web:8080", "web/path", "web; command"])
     assert.throws(() => renderInternalUrl({ name: "reports", slug }), /invalid private hostname/);
@@ -1728,7 +1728,7 @@ test("Render rollback deploys the previous commit with current credentials and s
   d.setCommit("c".repeat(40));
   await d.backend.up({ dryRun: false });
   const mark = c.calls.length;
-  const secret = c.envs.get("srv-acme-minio")!.QM_STORAGE_SECRET_KEY;
+  const secret = c.envs.get("srv-acme-minio")!.COS_STORAGE_SECRET_KEY;
   await d.backend.rollback();
   assert.deepEqual(
     writes(c.calls.slice(mark))
@@ -1739,7 +1739,7 @@ test("Render rollback deploys the previous commit with current credentials and s
       ["/services/srv-acme-reports/deploys", { clearCache: "do_not_clear", commitId: release.commit }],
     ],
   );
-  assert.equal(c.envs.get("srv-acme-minio")!.QM_STORAGE_SECRET_KEY, secret);
+  assert.equal(c.envs.get("srv-acme-minio")!.COS_STORAGE_SECRET_KEY, secret);
   assert.equal(c.database?.id, "dpg-acme");
   assert.equal(c.envs.get("srv-acme-core")!.GIT_SHA, d.saved().releases[0].commit);
   assert.equal(c.runtimeEnvs.get("srv-acme-core")!.CORE_SIGNING_SECRET, "f".repeat(64));
@@ -1851,14 +1851,14 @@ test("Render resumes a suspended service with a no-op command and keeps its cred
   };
   await assert.rejects(d.backend.up({ dryRun: false }), /HTTP 500/);
   const recorded = readFileSync(join(d.ctx.configDir, "render.resources.json"), "utf8");
-  for (const value of [storage.MINIO_ROOT_PASSWORD!, storage.QM_STORAGE_SECRET_KEY!, "e".repeat(64)])
+  for (const value of [storage.MINIO_ROOT_PASSWORD!, storage.COS_STORAGE_SECRET_KEY!, "e".repeat(64)])
     assert.ok(!recorded.includes(value));
   const mark = c.calls.length;
   c.intercept = undefined;
   await d.backend.up({ dryRun: false });
   assert.equal(c.calls.slice(mark).filter((call) => call.path === "/services/srv-acme-minio/resume").length, 0);
   assert.equal(c.envs.get("srv-acme-minio")!.MINIO_ROOT_PASSWORD, storage.MINIO_ROOT_PASSWORD);
-  assert.equal(c.envs.get("srv-acme-minio")!.QM_STORAGE_SECRET_KEY, storage.QM_STORAGE_SECRET_KEY);
+  assert.equal(c.envs.get("srv-acme-minio")!.COS_STORAGE_SECRET_KEY, storage.COS_STORAGE_SECRET_KEY);
   assert.equal(c.deploys.get("srv-acme-minio")!.commit!.id, "a".repeat(40));
   assert.equal(c.deploys.get("srv-acme-core")!.commit!.id, "c".repeat(40));
 });
@@ -1978,7 +1978,7 @@ test("Render retries a resume after a lost connection and retains storage creden
   const backend = hostingProvider("render").createBackend(d.ctx);
   await backend.up({ dryRun: false });
   assert.equal(c.envs.get("srv-acme-minio")!.MINIO_ROOT_PASSWORD, storage.MINIO_ROOT_PASSWORD);
-  assert.equal(c.envs.get("srv-acme-minio")!.QM_STORAGE_SECRET_KEY, storage.QM_STORAGE_SECRET_KEY);
+  assert.equal(c.envs.get("srv-acme-minio")!.COS_STORAGE_SECRET_KEY, storage.COS_STORAGE_SECRET_KEY);
   assert.equal(c.calls.filter((call) => call.path === "/services/srv-acme-minio/resume").length, 2);
   await backend.down({ purge: true });
   assert.equal(c.services.size, 0);
