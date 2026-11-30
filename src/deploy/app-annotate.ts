@@ -27,7 +27,7 @@ export const ANNOTATE_JS = String.raw`
   const session = crypto.randomUUID();
   const notifyAnnotations = (text) => { annotationStatus.textContent = text; };
   const postAnnotationToggle = () => {
-    app.contentWindow.postMessage({ type: "qm:devbar-toggle", on: annotating, chatOpen: annotationChatOpen }, location.origin);
+    app.contentWindow.postMessage({ type: "cos:devbar-toggle", on: annotating, chatOpen: annotationChatOpen }, location.origin);
   };
   const loadAnnotations = () => {
     if ((!annotating && !annotationChatOpen) || annotationReady || annotationLoading) return;
@@ -59,7 +59,7 @@ export const ANNOTATE_JS = String.raw`
     e.preventDefault(); setAnnotating(!annotating);
   };
   window.addEventListener("keydown", annotationShortcut);
-  window.addEventListener("qm:shell-bare", () => {
+  window.addEventListener("cos:shell-bare", () => {
     annotating = false; annotationChatOpen = false;
     annotationToggle.dataset.on = "0"; annotationToggle.setAttribute("aria-pressed", "false");
     if (annotationReady) postAnnotationToggle();
@@ -68,7 +68,7 @@ export const ANNOTATE_JS = String.raw`
     try { app.contentWindow.addEventListener("keydown", annotationShortcut); } catch {}
   };
   bindAnnotationShortcut();
-  window.addEventListener("qm:chat-open", (event) => {
+  window.addEventListener("cos:chat-open", (event) => {
     annotationChatOpen = event.detail;
     if (annotationReady) postAnnotationToggle(); else loadAnnotations();
   });
@@ -80,7 +80,7 @@ export const ANNOTATE_JS = String.raw`
     let tries = 0;
     const onAck = (event) => {
       if (event.source !== chat.contentWindow || event.origin !== portalOrigin) return;
-      if (event.data?.type !== "qm:annotations-ack" || event.data.id !== payload.id) return;
+      if (event.data?.type !== "cos:annotations-ack" || event.data.id !== payload.id) return;
       clearInterval(timer); window.removeEventListener("message", onAck); resolve(true);
     };
     window.addEventListener("message", onAck);
@@ -122,7 +122,7 @@ export const ANNOTATE_JS = String.raw`
         const content = changed ? await annotationContent(changed, current) : { text: "", files: [] };
         notifyAnnotations("Adding annotation to chat…");
         setOpen(true);
-        const ok = await deliverAnnotation({ type: "qm:annotations", id: crypto.randomUUID(), annotationId, remove: !changed, ...content });
+        const ok = await deliverAnnotation({ type: "cos:annotations", id: crypto.randomUUID(), annotationId, remove: !changed, ...content });
         if (!ok) {
           notifyAnnotations("Annotation waiting for chat. Free attachment space or reconnect; retrying automatically.");
           retryTimer = setTimeout(drainAnnotations, 5000);
@@ -138,11 +138,11 @@ export const ANNOTATE_JS = String.raw`
   };
   window.addEventListener("message", (event) => {
     if (event.source !== app.contentWindow || event.origin !== location.origin) return;
-    if (event.data?.type === "qm:devbar-ready") {
+    if (event.data?.type === "cos:devbar-ready") {
       annotationReady = true; annotationLoading = false; postAnnotationToggle();
       notifyAnnotations("");
     }
-    if (event.data?.type === "qm:devbar-snapshot" && typeof event.data.payload?.scope === "string" && Array.isArray(event.data.payload.annotations)) {
+    if (event.data?.type === "cos:devbar-snapshot" && typeof event.data.payload?.scope === "string" && Array.isArray(event.data.payload.annotations)) {
       snapshots.set(event.data.payload.scope, event.data.payload);
       void drainAnnotations();
     }
