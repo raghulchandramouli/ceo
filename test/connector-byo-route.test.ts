@@ -74,7 +74,7 @@ test("the slack-installation createUrl adopts the live branding label", async ()
       };
       return manifest.display_information?.name ?? "";
     };
-    assert.equal(await nameFrom(), "qm");
+    assert.equal(await nameFrom(), "cos");
     assert.equal(
       (
         await fetch(`${srv.base}/v1/admin/scopes/org:default-org/branding`, {
@@ -157,7 +157,7 @@ test("admin stores validated Slack tokens without ever returning them", async ()
     assert.doesNotMatch(statusText, /xoxb|xapp|super-secret/);
     const createUrl = new URL((JSON.parse(statusText) as { createUrl: string }).createUrl);
     assert.equal(createUrl.searchParams.get("new_app"), "1");
-    assert.equal(JSON.parse(createUrl.searchParams.get("manifest_json")!).display_information.name, "qm");
+    assert.equal(JSON.parse(createUrl.searchParams.get("manifest_json")!).display_information.name, "cos");
     assert.equal((await srv.built.slackInstallation.get())?.botToken, "xoxb-super-secret");
 
     const del = await fetch(`${srv.base}/v1/admin/slack-installation`, { method: "DELETE", headers: ADMIN });
