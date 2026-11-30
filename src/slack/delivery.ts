@@ -166,9 +166,9 @@ export function channelSurfaceUrl(webUiPublicUrl: string | undefined, channelId:
 
 export function channelWelcomeMessage(surfaceUrl: string | undefined): string {
   if (!surfaceUrl) {
-    return "QM here, ready to assist.";
+    return "COS here, ready to assist.";
   }
-  return `QM here, ready to assist. Access my data and channel settings <${surfaceUrl}|here>.`;
+  return `COS here, ready to assist. Access my data and channel settings <${surfaceUrl}|here>.`;
 }
 
 export function surfaceHeaderText(facts: { modelName?: string }, projectUrl: string | undefined): string | undefined {
@@ -509,7 +509,7 @@ export interface DeliveryMetadata {
 }
 
 export function deliveryMetadata(idempotencyKey: string): DeliveryMetadata {
-  return { event_type: "qm_delivery", event_payload: { idempotency_key: idempotencyKey } };
+  return { event_type: "cos_delivery", event_payload: { idempotency_key: idempotencyKey } };
 }
 export interface PostVerifyClient {
   chat: { postMessage(args: PostMessageArgs): Promise<unknown> };
@@ -562,7 +562,7 @@ export async function findPostedByKey(
       response_metadata?: { next_cursor?: string };
     };
     const hit = (page.messages ?? []).find(
-      (m) => m.metadata?.event_type === "qm_delivery" && m.metadata.event_payload?.idempotency_key === idempotencyKey,
+      (m) => m.metadata?.event_type === "cos_delivery" && m.metadata.event_payload?.idempotency_key === idempotencyKey,
     );
     if (hit?.ts) return { ts: String(hit.ts), channel };
     cursor = page.response_metadata?.next_cursor?.trim() || undefined;
