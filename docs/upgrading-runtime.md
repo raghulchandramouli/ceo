@@ -7,8 +7,8 @@ available until the new revision has passed operational checks.
 
 ## Configuration changes
 
-- `qm sandbox publish` and the `sandbox.image` runtime pin are retired.
-  `qm sandbox build` remains available for validating local layer builds;
+- `cos sandbox publish` and the `sandbox.image` runtime pin are retired.
+  `cos sandbox build` remains available for validating local layer builds;
   `sandbox.baseImage` identifies their build input. Supply sandbox tools through
   deployment layers and configure the selected backend through its supported
   settings.
@@ -32,8 +32,8 @@ available until the new revision has passed operational checks.
 ## Database upgrades and rollback
 
 Run migrations with the schema owner, or with a role that owns
-`qm_schema_migrations` and has `CREATE` on the current schema. This includes
-managed database administrators that own QM's tables but not the provider-owned
+`cos_schema_migrations` and has `CREATE` on the current schema. This includes
+managed database administrators that own COS's tables but not the provider-owned
 `public` schema. Before the ledger exists, `CREATE` on the schema permits
 bootstrap. A role with only application data grants cannot apply pending
 migrations; granting it schema `CREATE` alone does not grant authority over an
@@ -45,7 +45,7 @@ Postgres rejects. They supersede the earlier definitions under new migration IDs
 existing ledger checksums are not changed. `CREATE OR REPLACE FUNCTION` preserves
 existing function privileges. Deployments that revoke default function EXECUTE
 must grant execution to their application role, as with the other tenant lookup
-functions (`qm db grant` grants application access to all functions).
+functions (`cos db grant` grants application access to all functions).
 
 On Fly Managed Postgres, enable the `vector` extension through the provider before
 running migrations: the managed login cannot install superuser-only extensions.
@@ -78,7 +78,7 @@ conversion requires restoring that backup as well as the previous images.
 
 Later releases no longer register the 0.1.15 conversion steps (session migrations `0034`
 through `0046`, run migration `0010`, `surfaces/0003` through `0005`) or
-`sessions/store/0054-session-facts-copy`. Their rows stay in `qm_schema_migrations`, and the
+`sessions/store/0054-session-facts-copy`. Their rows stay in `cos_schema_migrations`, and the
 migration runner ignores recorded IDs it no longer registers. Do not forge ledger entries
 to skip the v0.1.19 step.
 
