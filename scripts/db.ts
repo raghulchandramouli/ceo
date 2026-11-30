@@ -2,7 +2,7 @@ import { grantAppRole } from "../src/persistence/app-role-grants.ts";
 import { createPgPool } from "../src/persistence/pg-pool.ts";
 import { errMessage } from "../src/util/errors.ts";
 
-const USAGE = "usage: qm db grant <role>";
+const USAGE = "usage: cos db grant <role>";
 const [command, role, ...rest] = process.argv.slice(2);
 const url = process.env.DATABASE_URL;
 if (command !== "grant" || !role || rest.length) {
@@ -10,7 +10,7 @@ if (command !== "grant" || !role || rest.length) {
   process.exit(2);
 }
 if (!url) {
-  console.error("qm db needs DATABASE_URL set to the database owner login");
+  console.error("cos db needs DATABASE_URL set to the database owner login");
   process.exit(2);
 }
 const db = createPgPool(url);
