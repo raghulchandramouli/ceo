@@ -7,16 +7,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const cliDir = join(dirname(fileURLToPath(import.meta.url)), "..");
-const bin = join(cliDir, "bin", "qm.ts");
+const bin = join(cliDir, "bin", "cos.ts");
 
 function runCli(args: string[]): { code: number; stderr: string; stdout: string } {
-  const root = mkdtempSync(join(tmpdir(), "qm-ci-routing-"));
+  const root = mkdtempSync(join(tmpdir(), "cos-ci-routing-"));
   execFileSync("git", ["init", "--quiet", root]);
   const env = {
     ...process.env,
     SLACK_BOT_TOKEN: "",
-    QM_DEV_WAIT: "0",
-    QM_POOL_STORE: join(root, "pool"),
+    COS_DEV_WAIT: "0",
+    COS_POOL_STORE: join(root, "pool"),
   };
   try {
     const stdout = execFileSync(process.execPath, [bin, ...args], {
@@ -61,7 +61,7 @@ test("'dev --ci=down' routes to CI teardown (no pool lease)", () => {
 });
 
 test("CI startup builds the connector SDK and stops before spawning services if the build fails", (t) => {
-  const root = mkdtempSync(join(tmpdir(), "qm-ci-build-"));
+  const root = mkdtempSync(join(tmpdir(), "cos-ci-build-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   execFileSync("git", ["init", "--quiet", root]);
   mkdirSync(join(root, "node_modules"));
