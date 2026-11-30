@@ -17,7 +17,7 @@ test("permission view renders checks, reacts to grants, and sends settings and d
   let moved = false;
   dom.window.permissions = {
     status: async () => ({
-      name: "QM-cu",
+      name: "COS-cu",
       accessibility: ready,
       screen_recording: ready,
       input_monitoring: ready,
@@ -41,7 +41,7 @@ test("permission view renders checks, reacts to grants, and sends settings and d
     document.body.append(script);
     await new Promise((resolve) => setImmediate(resolve));
     assert.deepEqual(errors, []);
-    assert.match(document.querySelector("h1").textContent, /QM-cu/);
+    assert.match(document.querySelector("h1").textContent, /COS-cu/);
     assert.equal(document.getElementById("input_monitoring-status").textContent, "Needs access");
     assert.equal(document.getElementById("location").hidden, false);
     document.getElementById("move").click();
