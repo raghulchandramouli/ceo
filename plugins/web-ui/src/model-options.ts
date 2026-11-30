@@ -21,7 +21,7 @@ export interface ModelOption {
 }
 
 const PROVIDER_LABELS: Record<string, string> = {
-  "qm:gateway": "Gateway",
+  "cos:gateway": "Gateway",
   anthropic: "Anthropic",
   openai: "OpenAI",
   openrouter: "OpenRouter",
@@ -48,7 +48,7 @@ function providerLabel(id: string, name: string, provider: string): string {
 }
 
 function gatewayPresentation(id: string, provider: string): { label: string; provider: string } | null {
-  if (provider !== "qm:gateway" || !id.startsWith("gateway/")) return null;
+  if (provider !== "cos:gateway" || !id.startsWith("gateway/")) return null;
   const name = id.split("/").at(-1)!;
   const family = /^(claude|gpt|gemini)-(.+)$/.exec(name);
   if (!family) return null;
