@@ -1,12 +1,12 @@
-.custom-chat-shell .chat-scroll:has(qm-onboarding-welcome) {
+.custom-chat-shell .chat-scroll:has(cos-onboarding-welcome) {
   display: block;
   padding-top: clamp(16px, 3vh, 32px);
   overflow-anchor: none;
 }
-.message-stack.empty-stack:has(qm-onboarding-welcome) {
+.message-stack.empty-stack:has(cos-onboarding-welcome) {
   justify-content: flex-start;
 }
-qm-onboarding-welcome {
+cos-onboarding-welcome {
   display: block;
   width: 100%;
 }
@@ -14,17 +14,17 @@ qm-onboarding-welcome {
   max-width: 560px;
   padding: 12px 0;
 }
-qm-onboarding-welcome.inline-setup > .welcome-content {
+cos-onboarding-welcome.inline-setup > .welcome-content {
   padding-block: 0;
 }
-:is(.streaming-text, .inline-setup) + qm-onboarding-welcome.inline-setup,
-qm-onboarding-welcome.inline-setup + .streaming-text {
+:is(.streaming-text, .inline-setup) + cos-onboarding-welcome.inline-setup,
+cos-onboarding-welcome.inline-setup + .streaming-text {
   margin-top: 1rem;
 }
 .inline-setup :is(.welcome-slack, .slack-connected) {
   margin-bottom: 0;
 }
-.inline-setup qm-slack-account {
+.inline-setup cos-slack-account {
   margin-top: 12px;
 }
 .welcome-content h1 {
