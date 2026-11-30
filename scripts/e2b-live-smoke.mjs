@@ -11,7 +11,7 @@ let sbx;
 try {
   sbx = await Sandbox.create("base", {
     timeoutMs: 5 * 60_000,
-    metadata: { name: "qm-smoke-tester", scratch: "false" },
+    metadata: { name: "cos-smoke-tester", scratch: "false" },
     proxy: PROXY,
   });
   log("create", true, `sandboxId=${sbx.sandboxId} (${el()})`);
@@ -51,7 +51,7 @@ try {
     log(
       "background + native stdin",
       false,
-      `${e.name}: ${String(e.message).slice(0, 100)} (informational — QM sessions are exec-based)`,
+      `${e.name}: ${String(e.message).slice(0, 100)} (informational — COS sessions are exec-based)`,
     );
   }
 
@@ -63,9 +63,9 @@ try {
     await new Promise((res) => setTimeout(res, 500));
     bgOk = (await sbx.files.read("/home/user/workspace/bg.txt").catch(() => null)) === "detached-done\n";
   }
-  log("detached background exec + poll (QM's session model)", det.stdout.trim() === "launched" && bgOk);
+  log("detached background exec + poll (COS's session model)", det.stdout.trim() === "launched" && bgOk);
 
-  const listed = await Sandbox.list({ query: { metadata: { name: "qm-smoke-tester" } }, proxy: PROXY });
+  const listed = await Sandbox.list({ query: { metadata: { name: "cos-smoke-tester" } }, proxy: PROXY });
   const items = listed.items ?? listed;
   const found = (Array.isArray(items) ? items : []).some((s) => s.sandboxId === sbx.sandboxId);
   log("list by metadata", found, `${Array.isArray(items) ? items.length : "?"} match(es)`);
@@ -92,7 +92,7 @@ try {
   }
 
   await resumed.kill();
-  const listedAfter = await Sandbox.list({ query: { metadata: { name: "qm-smoke-tester" } }, proxy: PROXY });
+  const listedAfter = await Sandbox.list({ query: { metadata: { name: "cos-smoke-tester" } }, proxy: PROXY });
   const itemsAfter = listedAfter.items ?? listedAfter;
   const stillRunning = (Array.isArray(itemsAfter) ? itemsAfter : []).some(
     (s) => s.sandboxId === sbx.sandboxId && String(s.state).toLowerCase() === "running",
