@@ -10,7 +10,7 @@ const ids: BotIdentity = {
   botUserId: "UBOT",
   ownBotId: "BBOT",
   ownTeamId: "T1",
-  botHandle: "qm",
+  botHandle: "cos",
   ownWorkspaceUrl: "https://example.slack.com",
   identityMode: "slack-id",
 };
