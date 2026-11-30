@@ -43,14 +43,14 @@ for (const [name, { key, items, api }] of Object.entries(cases))
       await h.boot();
       await h.sessionsReady();
       const cards = () => [
-        ...document.querySelectorAll<Element & { toolkit?: string; returnKey?: string }>("qm-onboarding-welcome"),
+        ...document.querySelectorAll<Element & { toolkit?: string; returnKey?: string }>("cos-onboarding-welcome"),
       ];
       for (let i = 0; i < 300 && !cards().length; i++) await new Promise((resolve) => setTimeout(resolve, 10));
       assert.deepEqual(
         cards().map((card) => [card.toolkit, card.returnKey]),
         [["googledrive", key]],
       );
-      const shown = [...document.querySelectorAll<Element & { content?: string }>("qm-markdown")].map(
+      const shown = [...document.querySelectorAll<Element & { content?: string }>("cos-markdown")].map(
         (el) => el.content,
       );
       assert.ok(shown.includes("Connect Drive first.\n\n"));
