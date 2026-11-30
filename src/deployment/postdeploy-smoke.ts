@@ -166,7 +166,7 @@ export async function checkLiveSession(
   };
 
   const nonce = randomUUID();
-  const expectedReply = "QM deployment canary passed.";
+  const expectedReply = "COS deployment canary passed.";
   const threadRef = `web:${principalId}:deployment-canary-${nonce}`;
   let turn: { status?: string; sessionId?: string; reply?: string } | undefined;
   let failure: unknown;
