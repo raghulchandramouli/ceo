@@ -268,7 +268,7 @@ test("custom provider models live in their own namespace, never the gateway one"
   assert.equal(resolveModel("gateway/future"), undefined);
   setCustomProviders([]);
   assert.throws(
-    () => validateCustomProviderSpec({ ...spec, id: "qm:gateway", models: [{ id: "other" }] }),
+    () => validateCustomProviderSpec({ ...spec, id: "cos:gateway", models: [{ id: "other" }] }),
     /must match/,
   );
 });
