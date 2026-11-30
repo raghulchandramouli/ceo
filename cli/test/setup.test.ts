@@ -9,7 +9,7 @@ import { CliError } from "../src/log.ts";
 import { MINT_JWK, mintLocalSecret } from "../src/secrets.ts";
 
 function configFor(services: string[], extra = "", env = `{}`): ReturnType<typeof loadConfigAt>["config"] {
-  const dir = mkdtempSync(join(tmpdir(), "qm-setup-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-setup-"));
   try {
     writeFileSync(
       join(dir, CONFIG_FILENAME),
