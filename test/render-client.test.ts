@@ -51,7 +51,7 @@ const sandbox = {
 };
 const snapshot = {
   id: "snp-test",
-  name: "qm-test",
+  name: "cos-test",
   sandboxGroupId: "sbg-test",
   sourceSandboxId: "sbx-test",
   kind: "runtime",
@@ -134,7 +134,7 @@ test("Render SDK adapter maps sandbox and snapshot records and forwards the crea
     },
   });
   requests.splice(0);
-  const saved = await client.createSnapshot(info.id, "qm-test", "runtime");
+  const saved = await client.createSnapshot(info.id, "cos-test", "runtime");
   assert.equal(saved.id, snapshot.id);
   assert.equal(saved.sandboxGroupId, snapshot.sandboxGroupId);
   assert.equal(saved.status, "available");
@@ -142,7 +142,7 @@ test("Render SDK adapter maps sandbox and snapshot records and forwards the crea
   assert.equal(saved.expiresAtMs, Date.parse(snapshot.expiresAt));
   assert.deepEqual(await client.getSnapshot(saved), saved);
   await client.deleteSnapshot(saved);
-  assert.deepEqual(requests[0]!.body, { kind: "runtime", name: "qm-test", ttlSeconds: 0 });
+  assert.deepEqual(requests[0]!.body, { kind: "runtime", name: "cos-test", ttlSeconds: 0 });
   assert.deepEqual(requests.slice(1), [
     { method: "GET", path: "/v1/sandbox-groups/sbg-test/snapshots/snp-test" },
     { method: "DELETE", path: "/v1/sandbox-groups/sbg-test/snapshots/snp-test" },
@@ -161,17 +161,17 @@ test("Render SDK adapter imports an image into the default group and starts a sa
     return Response.json({ message: "unavailable" }, { status: 503 });
   });
   const client = createSdkRenderClient({ apiKey: "secret", workspaceId: "tea-test" });
-  const ready = await client.importImage(source, "qm-sandbox-base-0123456");
+  const ready = await client.importImage(source, "cos-sandbox-base-0123456");
   assert.equal(ready.status, "succeeded");
   assert.equal(ready.sourceDigest, `sha256:${"b".repeat(64)}`);
-  assert.deepEqual(fake.imports, [{ source, name: "qm-sandbox-base-0123456" }]);
+  assert.deepEqual(fake.imports, [{ source, name: "cos-sandbox-base-0123456" }]);
   const created = await client.create({ image: ready.id, lifetimeSec: 3600 });
   assert.equal(
     (await client.readFileBytes(created.id, "/root/.base-image"))?.toString().trim(),
     `${source}@sha256:${"b".repeat(64)}`,
   );
   fake.failImport("manifest unknown");
-  const failed = await client.importImage(source, "qm-sandbox-base-other");
+  const failed = await client.importImage(source, "cos-sandbox-base-other");
   assert.deepEqual([failed.status, failed.failureReason], ["failed", "import failed"]);
 });
 
@@ -183,17 +183,17 @@ test("Render SDK adapter creates the default sandbox group of a workspace that h
   const http = serveFakeRenderApi(t, fake);
   http.removeSandboxGroups();
   const client = createSdkRenderClient({ apiKey: "secret", workspaceId: "tea-test" });
-  assert.equal((await client.importImage(source, "qm-sandbox-base-0123456")).status, "succeeded");
-  assert.equal(http.sandboxGroupName(), "qm");
-  assert.equal((await client.importImage(source, "qm-sandbox-base-0123456")).status, "succeeded");
+  assert.equal((await client.importImage(source, "cos-sandbox-base-0123456")).status, "succeeded");
+  assert.equal(http.sandboxGroupName(), "cos");
+  assert.equal((await client.importImage(source, "cos-sandbox-base-0123456")).status, "succeeded");
 
   http.removeSandboxGroups();
-  http.createSandboxGroupDuringNextRequest("qm");
-  assert.equal((await client.importImage(source, "qm-sandbox-base-other")).status, "succeeded");
+  http.createSandboxGroupDuringNextRequest("cos");
+  assert.equal((await client.importImage(source, "cos-sandbox-base-other")).status, "succeeded");
 
   http.keepGroupWithoutDefault();
   const creates = http.groupCreates();
-  await assert.rejects(client.importImage(source, "qm-sandbox-base-third"), /set one in the Render dashboard/);
+  await assert.rejects(client.importImage(source, "cos-sandbox-base-third"), /set one in the Render dashboard/);
   assert.equal(http.groupCreates(), creates);
 });
 
@@ -392,13 +392,13 @@ test("Render SDK adapter retries sandbox and checkpoint creation only on 429", a
   const attempts = scriptedApi(t, failures);
   const client = createSdkRenderClient({ apiKey: "secret", workspaceId: "tea-test" });
   assert.equal((await client.create({ lifetimeSec: 86400 })).id, "sbx-test");
-  assert.equal((await client.createSnapshot("sbx-test", "qm-test", "runtime")).id, "snp-test");
+  assert.equal((await client.createSnapshot("sbx-test", "cos-test", "runtime")).id, "snp-test");
   assert.equal(attempts("POST /v1/sandboxes"), 2);
   assert.equal(attempts("POST /v1/sandboxes/sbx-test/snapshots"), 2);
   failures.set("POST /v1/sandboxes", [503]);
   failures.set("POST /v1/sandboxes/sbx-test/snapshots", [503]);
   await assert.rejects(client.create({ lifetimeSec: 86400 }), /injected 503/);
-  await assert.rejects(client.createSnapshot("sbx-test", "qm-test", "runtime"), /injected 503/);
+  await assert.rejects(client.createSnapshot("sbx-test", "cos-test", "runtime"), /injected 503/);
   assert.equal(attempts("POST /v1/sandboxes"), 3);
   assert.equal(attempts("POST /v1/sandboxes/sbx-test/snapshots"), 3);
 });
@@ -497,7 +497,7 @@ test(
     const client = createSdkRenderClient({ apiKey: "secret", workspaceId: "tea-test" });
     await assert.rejects(client.create({ lifetimeSec: 86400 }), { name: "TimeoutError" });
     await cleaned.sandbox.promise;
-    await assert.rejects(client.createSnapshot("sbx-test", "qm-test", "runtime"), { name: "TimeoutError" });
+    await assert.rejects(client.createSnapshot("sbx-test", "cos-test", "runtime"), { name: "TimeoutError" });
     await cleaned.checkpoint.promise;
     assert.deepEqual(deletes, ["available"]);
   },
@@ -536,7 +536,7 @@ test("Render SDK adapter keeps scripts and secrets out of run token requests and
   const payload = "x".repeat(200 * 1024);
   const result = await client.runScript(
     id,
-    `export QM_TURN_TOKEN='${secret}'\npayload='${payload}'\nprintf '%s:%s' "$QM_TURN_TOKEN" "\${#payload}"`,
+    `export COS_TURN_TOKEN='${secret}'\npayload='${payload}'\nprintf '%s:%s' "$COS_TURN_TOKEN" "\${#payload}"`,
     30,
   );
   assert.deepEqual(result, { stdout: `${secret}:${payload.length}`, stderr: "", exitCode: 0 });
@@ -564,7 +564,7 @@ test("Render SDK adapter removes scripts that an earlier run left behind", async
   mkdirSync(spoolDir, { recursive: true });
   const stale = join(spoolDir, "00000000-0000-0000-0000-000000000000.sh");
   const recent = join(spoolDir, "11111111-1111-1111-1111-111111111111.sh");
-  writeFileSync(stale, "export QM_TURN_TOKEN='left-behind'");
+  writeFileSync(stale, "export COS_TURN_TOKEN='left-behind'");
   writeFileSync(recent, "echo starting");
   const old = new Date(Date.now() - 10 * 60_000);
   utimesSync(stale, old, old);
@@ -609,7 +609,7 @@ test("Render SDK adapter removes an uploaded script when the run cannot start", 
   });
   const client = createSdkRenderClient({ apiKey: "secret", workspaceId: "tea-test" });
   const { id } = await client.create({ lifetimeSec: 86400 });
-  await assert.rejects(client.runScript(id, "export QM_TURN_TOKEN='never-run'; echo ran", 30), /unavailable/);
+  await assert.rejects(client.runScript(id, "export COS_TURN_TOKEN='never-run'; echo ran", 30), /unavailable/);
   assert.equal(http.uploads.length, 1);
   assert.deepEqual(http.proxyCommands, [`rm -f '${http.uploads[0]!.path}'`]);
   assert.equal(existsSync(join(fake.home(id), http.uploads[0]!.path)), false);
