@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadConfig } from "../src/config.ts";
-import { startQm } from "../src/start.ts";
+import { startCos } from "../src/start.ts";
 import { scopeId } from "../src/types.ts";
 import { errMessage } from "../src/util/errors.ts";
 
@@ -13,7 +13,7 @@ if (!process.env.ANTHROPIC_API_KEY) {
 }
 
 const DATA = mkdtempSync(join(tmpdir(), "api-livetest-"));
-const { built, server } = await startQm({
+const { built, server } = await startCos({
   ...loadConfig(),
   port: 0,
   dataDir: DATA,
