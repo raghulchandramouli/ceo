@@ -474,7 +474,7 @@ export async function screenInboundInput(turn: InboundScreenTurn) {
   return { flaggedScreenedInput, inputUnscreened };
 }
 
-export const countSkills = (listed: { skills: readonly unknown[] }) => ({ "qm.skills": listed.skills.length });
+export const countSkills = (listed: { skills: readonly unknown[] }) => ({ "cos.skills": listed.skills.length });
 
 export interface SkillScreenTurn {
   deps: OrchestratorDeps;
