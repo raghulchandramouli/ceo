@@ -130,7 +130,7 @@ export function createAgent37Sandbox(opts: Agent37SandboxOptions): Sandbox {
   if (!opts.apiKey && !opts.fetchImpl) throw new Error("SANDBOX_BACKEND=agent37 requires AGENT37_API_KEY");
   const fetchImpl = opts.fetchImpl ?? fetch;
   const baseUrl = trimTrailingSlashes(opts.baseUrl ?? DEFAULT_AGENT37_BASE_URL);
-  const prefix = opts.namePrefix ?? "qm";
+  const prefix = opts.namePrefix ?? "cos";
   const template = opts.template ?? DEFAULT_TEMPLATE;
   const resources = {
     cpu: opts.cpus ?? DEFAULT_CPUS,
@@ -284,9 +284,9 @@ export function createAgent37Sandbox(opts: Agent37SandboxOptions): Sandbox {
 
   async function execRaw(name: string, script: string, timeoutSec: number): Promise<ExecResult> {
     const uid = randomUUID();
-    const out = `${HOME_DIR}/.qm-exec-${uid}.out`;
-    const err = `${HOME_DIR}/.qm-exec-${uid}.err`;
-    const rcf = `${HOME_DIR}/.qm-exec-${uid}.rc`;
+    const out = `${HOME_DIR}/.cos-exec-${uid}.out`;
+    const err = `${HOME_DIR}/.cos-exec-${uid}.err`;
+    const rcf = `${HOME_DIR}/.cos-exec-${uid}.rc`;
     const envelope =
       `__o=$(wc -c < ${out}); __e=$(wc -c < ${err}); printf '%s %s %s\\n' "$__rc" "$__o" "$__e"; ` +
       `if [ "$__o" -le ${INLINE_LIMIT} ] && [ "$__e" -le ${INLINE_LIMIT} ]; then base64 < ${out}; base64 < ${err}; rm -f ${out} ${err} ${rcf}; fi`;
