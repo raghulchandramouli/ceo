@@ -1,5 +1,5 @@
 locals {
-  qm_scaffold_version  = 4
+  cos_scaffold_version  = 4
   tags                 = { Deployment = var.org_id, ManagedBy = "terraform" }
   azs                  = length(data.aws_availability_zones.available.names) >= 2 ? slice(data.aws_availability_zones.available.names, 0, 2) : []
   subnet_ids           = values(aws_subnet.public)[*].id
@@ -673,7 +673,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "objects" {
   depends_on = [aws_s3_bucket_versioning.objects]
 
   rule {
-    id     = "qm-version-cleanup"
+    id     = "cos-version-cleanup"
     status = "Enabled"
     filter {}
 
@@ -688,7 +688,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "objects" {
   }
 
   rule {
-    id     = "qm-transfer-expiry"
+    id     = "cos-transfer-expiry"
     status = "Enabled"
 
     filter {
