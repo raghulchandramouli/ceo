@@ -247,7 +247,7 @@ class MediaPlayer extends Base {
   private onMetadata = (): void => {
     const media = this.media!;
     if (media instanceof HTMLVideoElement && learn(this.item.src, media.videoWidth, media.videoHeight))
-      this.dispatchEvent(new CustomEvent("qm-media-ratio", { bubbles: true }));
+      this.dispatchEvent(new CustomEvent("cos-media-ratio", { bubbles: true }));
     const length = this.querySelector(".mp-length");
     if (length) length.textContent = formatDuration(media.duration);
     this.querySelector(".mp-track")!.setAttribute("aria-valuemax", String(Math.round(media.duration || 0)));
@@ -306,7 +306,7 @@ class MediaPlayer extends Base {
     }
     const detail = { startAt: media.currentTime, autoplay: !media.paused || this.dataset.state === "idle" };
     media.pause();
-    this.dispatchEvent(new CustomEvent("qm-media-expand", { bubbles: true, detail }));
+    this.dispatchEvent(new CustomEvent("cos-media-expand", { bubbles: true, detail }));
   };
 
   private fraction(event: PointerEvent): number {
@@ -366,8 +366,8 @@ class MediaFeed extends Base {
   }
 
   connectedCallback(): void {
-    this.addEventListener("qm-media-ratio", this.draw);
-    this.addEventListener("qm-media-expand", this.onExpand);
+    this.addEventListener("cos-media-ratio", this.draw);
+    this.addEventListener("cos-media-expand", this.onExpand);
     this.observer = new ResizeObserver(() => {
       const width = Math.round(this.clientWidth);
       if (!width || width === this.width) return;
@@ -414,7 +414,7 @@ class MediaFeed extends Base {
   private tile(item: MediaItem, index: number, ratio: number, more: number): TemplateResult {
     const style = `flex:${Math.round(ratio * 100)} 1 0;aspect-ratio:${ratio}`;
     if (item.kind === "video" && !more)
-      return html`<qm-player class="media-tile" style=${style} .item=${item}></qm-player>`;
+      return html`<cos-player class="media-tile" style=${style} .item=${item}></cos-player>`;
     return html`<button
       type="button"
       class="media-tile"
@@ -457,17 +457,17 @@ class MediaFeed extends Base {
   };
 }
 
-if (typeof customElements !== "undefined" && !customElements.get("qm-player")) {
-  customElements.define("qm-player", MediaPlayer);
-  customElements.define("qm-media-feed", MediaFeed);
+if (typeof customElements !== "undefined" && !customElements.get("cos-player")) {
+  customElements.define("cos-player", MediaPlayer);
+  customElements.define("cos-media-feed", MediaFeed);
 }
 
 export function mediaFeed(items: readonly MediaItem[]): TemplateResult {
-  return html`<qm-media-feed .items=${items}></qm-media-feed>`;
+  return html`<cos-media-feed .items=${items}></cos-media-feed>`;
 }
 
 export function audioPlayer(item: MediaItem): TemplateResult {
-  return html`<qm-player .item=${item}></qm-player>`;
+  return html`<cos-player .item=${item}></cos-player>`;
 }
 
 interface ViewerOptions {
@@ -489,7 +489,7 @@ export function openMediaViewer(all: readonly MediaItem[], start = 0, options: V
   dialog.className = "media-viewer";
   dialog.tabIndex = -1;
 
-  const player = (): MediaPlayer | null => dialog.querySelector<MediaPlayer>("qm-player");
+  const player = (): MediaPlayer | null => dialog.querySelector<MediaPlayer>("cos-player");
   const origin = (): Element | null => options.originOf?.(all.indexOf(items[index]!)) ?? null;
 
   const morph = (opening: boolean): Animation | null => {
@@ -579,14 +579,14 @@ export function openMediaViewer(all: readonly MediaItem[], start = 0, options: V
     const natural = item.kind === "image" ? naturalWidths.get(item.src) : undefined;
     const style = `--ar:${ratios.get(item.src) ?? fallbackRatio(item)};${natural ? `--natural:${natural}px` : ""}`;
     if (item.kind === "video")
-      return html`<qm-player
+      return html`<cos-player
         class="mv-frame"
         style=${style}
         .item=${item}
         .mode=${"viewer"}
         .startAt=${playback.startAt}
         .autoplay=${playback.autoplay}
-      ></qm-player>`;
+      ></cos-player>`;
     return html`<img
       class="mv-frame"
       style=${style}
@@ -699,7 +699,7 @@ export function openMediaViewer(all: readonly MediaItem[], start = 0, options: V
     event.preventDefault();
     close();
   });
-  dialog.addEventListener("qm-media-ratio", draw);
+  dialog.addEventListener("cos-media-ratio", draw);
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
