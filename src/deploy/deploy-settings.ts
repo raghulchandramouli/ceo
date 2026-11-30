@@ -223,7 +223,7 @@ function awsDeployEnv(env: NodeJS.ProcessEnv): AwsDeployEnv {
   return {
     region: env.AWS_DEPLOY_REGION ?? env.AWS_REGION ?? env.AWS_DEFAULT_REGION ?? "us-west-2",
     ...(env.AWS_DEPLOY_PROFILE ? { profile: env.AWS_DEPLOY_PROFILE } : {}),
-    imageIdentifier: env.AWS_DEPLOY_IMAGE ?? "qm-microvm-sandbox",
+    imageIdentifier: env.AWS_DEPLOY_IMAGE ?? "cos-microvm-sandbox",
     ...(env.AWS_DEPLOY_IMAGE_VERSION ? { imageVersion: env.AWS_DEPLOY_IMAGE_VERSION } : {}),
     ...(env.AWS_DEPLOY_EXEC_ROLE_ARN ? { executionRoleArn: env.AWS_DEPLOY_EXEC_ROLE_ARN } : {}),
     ...(ingress ? { ingressConnectorArns: ingress } : {}),
