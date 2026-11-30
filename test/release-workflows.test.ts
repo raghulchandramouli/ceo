@@ -39,7 +39,7 @@ test("the release verifies the sandbox base digest is anonymously pullable", () 
   assert.match(workflow, /platforms: linux\/amd64\s+provenance: false/);
   assert.match(
     workflow,
-    /image='ghcr\.io\/yc-software\/qm\/\$\{\{ matrix\.name \}\}@\$\{\{ steps\.build\.outputs\.digest \}\}'\s+cosign sign --yes "\$image"\s+cosign verify "\$image"/,
+    /image='ghcr\.io\/yc-software\/cos\/\$\{\{ matrix\.name \}\}@\$\{\{ steps\.build\.outputs\.digest \}\}'\s+cosign sign --yes "\$image"\s+cosign verify "\$image"/,
   );
   assert.ok(workflow.indexOf("docker/login-action") < workflow.indexOf("docker/build-push-action"));
   assert.ok(workflow.indexOf("docker/build-push-action") < workflow.indexOf("Sign exact image"));
@@ -56,7 +56,7 @@ test("the CLI package publishes publicly with provenance", () => {
   assert.equal(manifest.private, undefined);
   assert.equal(manifest.publishConfig?.access, "public");
   assert.equal(manifest.publishConfig?.provenance, true);
-  assert.equal(manifest.repository?.url, "git+https://github.com/yc-software/qm.git");
+  assert.equal(manifest.repository?.url, "git+https://github.com/yc-software/cos.git");
   assert.equal(manifest.repository?.directory, "cli");
   assert.equal(manifest.scripts?.["verify:release"], undefined);
   assert.equal(existsSync("cli/scripts/verify-release-manifest.mjs"), false);
@@ -70,7 +70,7 @@ test("publishing the CLI is a separate, attested, main-only operation", () => {
   assert.match(workflow, /^ {2}workflow_call:$/m);
   assert.doesNotMatch(workflow, /^ {2}push:$/m);
   assert.doesNotMatch(workflow, /^ {2}pull_request:$/m);
-  assert.match(workflow, /if: github\.repository == 'yc-software\/qm' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /if: github\.repository == 'yc-software\/cos' && github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /permissions:\s+contents: read\s+id-token: write/);
   assert.match(workflow, /registry-url: https:\/\/registry\.npmjs\.org/);
   assert.match(workflow, /npm publish --provenance --access public/);
@@ -104,7 +104,7 @@ test("the published package pins real image digests, never the checked-in sentin
 test("the release republishes nothing already on npm so a half-finished run can resume", () => {
   const workflow = readFileSync(".github/workflows/publish-cli.yml", "utf8");
 
-  assert.match(workflow, /if npm view "@yc-software\/qm@\$version" version/);
+  assert.match(workflow, /if npm view "@yc-software\/cos@\$version" version/);
   assert.ok(
     workflow.indexOf("npm view") < workflow.indexOf("npm publish --provenance"),
     "the already-published check guards the publish rather than following it",
@@ -152,7 +152,7 @@ test("the release bumps its own version past everything already released", () =>
   assert.match(workflow, /pkg=\$\(jq -r \.version cli\/package\.json\)/);
   assert.match(workflow, /cli\/package\.json version must be semver/);
   assert.match(workflow, /matching-refs\/tags\/v/);
-  assert.match(workflow, /npm view @yc-software\/qm version/);
+  assert.match(workflow, /npm view @yc-software\/cos version/);
   assert.match(workflow, /version="\$major\.\$minor\.\$\(\(patch \+ 1\)\)"/);
   assert.match(workflow, /tag="v\$version"/);
   assert.match(workflow, /already exists; refusing to move it/);
@@ -187,7 +187,7 @@ test("the tag is created atomically at the released commit, never adopted from e
 test("a resumed publish keeps npm only when it already pins the digests being released", () => {
   const workflow = readFileSync(".github/workflows/publish-cli.yml", "utf8");
 
-  assert.match(workflow, /npm pack "@yc-software\/qm@\$version"/);
+  assert.match(workflow, /npm pack "@yc-software\/cos@\$version"/);
   assert.match(workflow, /tar -xzf "\$published\/\$tarball" -C "\$published" package\/manifest\.json/);
   assert.match(workflow, /is on npm pinning different image digests; bump the version/);
   assert.ok(
