@@ -17,7 +17,7 @@ const broker = createServer((req: IncomingMessage, res) => {
     });
     if (req.url?.startsWith("/verify")) {
       res.setHeader("set-cookie", [
-        "qm_idp_session=abc; Path=/idp; HttpOnly; Secure; SameSite=Lax",
+        "cos_idp_session=abc; Path=/idp; HttpOnly; Secure; SameSite=Lax",
         "extra=1; Path=/idp",
       ]);
       res.writeHead(302, { location: "https://portal.test/auth/callback?code=c&state=s" });
@@ -57,12 +57,12 @@ test.after(() => {
 });
 
 test("the broker's sign-in pages are reachable without a session", async () => {
-  const page = await fetch(`${base}/idp/authorize?client_id=qm-portal&state=s`);
+  const page = await fetch(`${base}/idp/authorize?client_id=cos-portal&state=s`);
   assert.equal(page.status, 200);
   assert.equal(await page.text(), "<form>broker</form>");
   assert.equal(
     seen.at(-1)!.url,
-    "/authorize?client_id=qm-portal&state=s",
+    "/authorize?client_id=cos-portal&state=s",
     "the /idp prefix is stripped before the broker sees it",
   );
 });
@@ -71,7 +71,7 @@ test("the verify redirect is relayed back to the browser", async () => {
   const redirect = await fetch(`${base}/idp/verify?token=abc`, { redirect: "manual" });
   assert.equal(redirect.status, 302);
   assert.equal(redirect.headers.getSetCookie().length, 2);
-  assert.match(redirect.headers.getSetCookie()[0]!, /qm_idp_session=abc/);
+  assert.match(redirect.headers.getSetCookie()[0]!, /cos_idp_session=abc/);
   assert.equal(redirect.headers.get("location"), "https://portal.test/auth/callback?code=c&state=s");
 });
 
@@ -114,14 +114,14 @@ test("a same-origin form POST is accepted even though no-referrer makes the brow
 });
 
 test("the portal stamps the client address and refuses to relay a spoofed one", async () => {
-  await fetch(`${base}/idp/authorize?x=1`, { headers: { "x-qm-client-ip": "9.9.9.9" } });
-  const relayed = seen.at(-1)!.headers["x-qm-client-ip"];
+  await fetch(`${base}/idp/authorize?x=1`, { headers: { "x-cos-client-ip": "9.9.9.9" } });
+  const relayed = seen.at(-1)!.headers["x-cos-client-ip"];
   assert.notEqual(relayed, "9.9.9.9", "a client-supplied address must never become the rate-limit key");
   assert.equal(typeof relayed, "string");
 
   await fetch(`${base}/idp/authorize?x=2`, { headers: { "fly-client-ip": "203.0.113.7" } });
   assert.notEqual(
-    seen.at(-1)!.headers["x-qm-client-ip"],
+    seen.at(-1)!.headers["x-cos-client-ip"],
     "203.0.113.7",
     "this portal is not on Fly, so the Fly edge header is just another client-settable header",
   );
@@ -188,8 +188,8 @@ test("clientIpOf ignores a Fly edge header when the portal is not running on Fly
 
 test("isPrivateNetworkUrl admits only unroutable hosts", () => {
   for (const url of [
-    "http://qm-auth.internal:8080",
-    "http://qm-web-ui.flycast",
+    "http://cos-auth.internal:8080",
+    "http://cos-web-ui.flycast",
     "http://localhost:8099",
     "http://127.0.0.1:8099",
     "http://10.1.2.3:8080",
@@ -217,9 +217,9 @@ test("isPrivateNetworkUrl admits only unroutable hosts", () => {
 test("only broker cookies reach the broker", async () => {
   const token = `${"a".repeat(43)}.${"b".repeat(43)}`;
   await fetch(`${base}/idp/authorize`, {
-    headers: { cookie: `portal_session=secret; qm_idp_session=${token}; unrelated=secret` },
+    headers: { cookie: `portal_session=secret; cos_idp_session=${token}; unrelated=secret` },
   });
-  assert.equal(seen.at(-1)!.headers.cookie, `qm_idp_session=${token}`);
+  assert.equal(seen.at(-1)!.headers.cookie, `cos_idp_session=${token}`);
 });
 
 test("logout clears the remembered cookie and everywhere requires an authenticated caller", async () => {
@@ -229,7 +229,7 @@ test("logout clears the remembered cookie and everywhere requires an authenticat
     response.headers
       .getSetCookie()
       .some(
-        (value) => value.startsWith("qm_idp_session=") && value.includes("Path=/idp") && value.includes("Max-Age=0"),
+        (value) => value.startsWith("cos_idp_session=") && value.includes("Path=/idp") && value.includes("Max-Age=0"),
       ),
   );
   const unsigned = await fetch(`${base}/auth/logout?everywhere=1`, { method: "POST", headers: { origin: PUBLIC } });
