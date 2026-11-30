@@ -537,7 +537,7 @@ test("every registered background job records the computer it runs on", async ()
 test("a later run in the same conversation can send input to and stop a job that saves a sign-in", async () => {
   const { broker, registry, sandbox } = await build();
   const source = { credentialId: "c1", ownerId: "U1", service: "aws", writeback: true, fileHashes: {} };
-  const files = { plan: { directory: "/tmp/qm-credentials", credentials: [] }, sources: [source] };
+  const files = { plan: { directory: "/tmp/cos-credentials", credentials: [] }, sources: [source] };
   const { processId } = await broker.start(handle, "login", "Sign in", undefined, { env: {}, secrets: [], files });
   const later = createBackgroundBroker({ sandbox, registry, scopeId: SCOPE, pollMs: 20 });
   assert.equal((await later.write(handle, processId, "x\n")).bytes, 2);
@@ -549,7 +549,7 @@ test("a later run in the same conversation can send input to and stop a job that
 test("a bot's turn cannot send input to or stop a job that saves a sign-in", async () => {
   const { broker, registry, sandbox } = await build();
   const source = { credentialId: "c1", ownerId: "U1", service: "aws", writeback: true, fileHashes: {} };
-  const files = { plan: { directory: "/tmp/qm-credentials", credentials: [] }, sources: [source] };
+  const files = { plan: { directory: "/tmp/cos-credentials", credentials: [] }, sources: [source] };
   const { processId } = await broker.start(handle, "login", "Sign in", undefined, { env: {}, secrets: [], files });
   const starter = { tenant: testTenant, actorId: "B1", botActor: true };
   const bot = createBackgroundBroker({ sandbox, registry, scopeId: SCOPE, pollMs: 20, starter });
