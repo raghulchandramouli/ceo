@@ -41,7 +41,7 @@ test("an open app reloads for each save its chat reports, even one that lands du
   const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
   const chatReports = async (origin = PORTAL) => {
     win.dispatchEvent(
-      new win.MessageEvent("message", { origin, source: chat.contentWindow, data: { type: "qm:app-check" } }),
+      new win.MessageEvent("message", { origin, source: chat.contentWindow, data: { type: "cos:app-check" } }),
     );
     await settle();
   };
@@ -112,10 +112,10 @@ test("a chat embedded beside an app tells the app bar to check for a change once
       new window.MessageEvent("message", {
         source: embedder as unknown as Window,
         origin: APP,
-        data: { type: "qm:theme-request" },
+        data: { type: "cos:theme-request" },
       }),
     );
-    const checks = () => told.filter((message) => message.type === "qm:app-check");
+    const checks = () => told.filter((message) => message.type === "cos:app-check");
     const working = () => document.querySelector(".custom-chat")?.textContent ?? "";
 
     h.releaseSessions();
@@ -126,7 +126,7 @@ test("a chat embedded beside an app tells the app bar to check for a change once
 
     activity.push(step("ToolResult", 3, "c1", "styles.css"));
     await until(() => checks().length === 1);
-    assert.deepEqual(checks(), [{ type: "qm:app-check", origin: APP }]);
+    assert.deepEqual(checks(), [{ type: "cos:app-check", origin: APP }]);
 
     activity.push(step("ToolCall", 4, "c2", "about.html"));
     await until(() => /about\.html/.test(working()));
