@@ -1,4 +1,4 @@
-import { awsWorkloadArchitecture, type QmConfig } from "../config.ts";
+import { awsWorkloadArchitecture, type CosConfig } from "../config.ts";
 import { CliError, errMessage, note } from "../log.ts";
 import type { Target } from "../providers.ts";
 import { syncDeploymentLayer, type DeploymentLayerTransport } from "../deployment-layer.ts";
@@ -49,7 +49,7 @@ import type { Backend, BackendUpOptions } from "./types.ts";
 import { createRenderBackend, renderConfigErrors, renderDeploymentLayerTransport } from "./render.ts";
 
 export interface DeployContext {
-  config: QmConfig;
+  config: CosConfig;
   configPath: string;
   configDir: string;
   sandboxDir: string;
@@ -67,9 +67,9 @@ export interface HostingProvider {
   upFlags: readonly string[];
   upOptions(ctx: DeployContext, flags: Readonly<Record<string, string | boolean>>, dryRun: boolean): BackendUpOptions;
   createBackend(ctx: DeployContext): Backend;
-  coordinates(config: QmConfig): { accountOrOrganization?: string; region?: string };
+  coordinates(config: CosConfig): { accountOrOrganization?: string; region?: string };
   scaffold: ProviderScaffold;
-  validateConfig(config: QmConfig, plugins: readonly ResolvedPlugin[]): Array<{ clause: string; message: string }>;
+  validateConfig(config: CosConfig, plugins: readonly ResolvedPlugin[]): Array<{ clause: string; message: string }>;
 }
 
 const stringFlag = (flags: Readonly<Record<string, string | boolean>>, name: string): string | undefined => {
