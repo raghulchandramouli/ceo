@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { CliError, bold, die, header, note, ok, warn } from "../log.ts";
-import { type QmConfig } from "../config.ts";
+import { type CosConfig } from "../config.ts";
 import { sandboxBaseRef } from "../manifest.ts";
 import { validateSandboxLayer, type SandboxValidation } from "../sandbox-layer.ts";
 
@@ -11,7 +11,7 @@ const SANDBOX_RUNTIME_PLATFORM = "linux/amd64";
 
 export interface SandboxBuildOpts {
   sandboxDir: string;
-  config: QmConfig;
+  config: CosConfig;
   from?: string;
   tag?: string;
   dryRun?: boolean;
@@ -259,7 +259,7 @@ function prepare(opts: SandboxBuildOpts): PreparedBuild {
       .join("\n");
     dockerfileBody = `FROM ${base}\n${copies}\nRUN chmod -R a+rx /usr/local/bin\n${presenceCheck}`;
   }
-  const dockerfilePath = join(mkdtempSync(join(tmpdir(), "qm-sandbox-")), "Dockerfile");
+  const dockerfilePath = join(mkdtempSync(join(tmpdir(), "cos-sandbox-")), "Dockerfile");
   writeFileSync(dockerfilePath, dockerfileBody);
   return { sandboxDir, dockerfilePath, dockerfileBody, base, layer, binaries, hasCustom };
 }
@@ -294,7 +294,7 @@ export function runSandboxBuild(opts: SandboxBuildOpts): void {
     prepared.dockerfilePath,
     prepared.sandboxDir,
   ];
-  header(`qm sandbox build → ${tag}`);
+  header(`cos sandbox build → ${tag}`);
   printBuild(prepared);
   if (opts.dryRun) {
     note(bold("\nDRY RUN — nothing built."));
