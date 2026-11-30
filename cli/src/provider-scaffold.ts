@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { renderSource, type EmailTransport, type ModelProvider, type QmConfig } from "./config.ts";
+import { renderSource, type EmailTransport, type ModelProvider, type CosConfig } from "./config.ts";
 import type { Target } from "./providers.ts";
 import { declaredVariables, terraformVars } from "./terraform.ts";
 
@@ -18,7 +18,7 @@ export interface ProviderScaffold {
   ): string;
   ignores: readonly string[];
   agentsAppendix: string;
-  files(config: QmConfig): ScaffoldFile[];
+  files(config: CosConfig): ScaffoldFile[];
   configurationHint: string;
   finalCommand: string;
   finalWhy: string;
@@ -49,7 +49,7 @@ function renderConfig(orgId: string, values: ConfigValues): string {
   // Optional bot identity. "botName" is what the bot is called everywhere users
   // see it — the Slack app, the prompt identity, sign-in pages — and "orgName"
   // is how the bot refers to your organization. Both default to neutral values
-  // ("qm" / "this organization") and can be changed live from the Admin page.
+  // ("cos" / "this organization") and can be changed live from the Admin page.
   // "botName": "straylight",
   // "orgName": "Acme Corp",
 
@@ -60,8 +60,8 @@ function renderConfig(orgId: string, values: ConfigValues): string {
 
   // The vendor supplying the base model: "anthropic", "openai", or "openrouter"
   // (one key, many models). Naming one makes that vendor's API key a required
-  // deployment secret and points the base model at that vendor: \`qm setup\`
-  // collects the key, \`qm doctor\` proves the provider accepts it, and \`qm up\`
+  // deployment secret and points the base model at that vendor: \`cos setup\`
+  // collects the key, \`cos doctor\` proves the provider accepts it, and \`cos up\`
   // refuses a stack that cannot serve an agent turn. Delete this line to leave
   // the base model unset and have an administrator add the key from the web UI
   // settings after deploy instead.
@@ -82,7 +82,7 @@ ${values.providerFields}
   "services": [${values.services.map((service) => JSON.stringify(service)).join(", ")}],
 
   // Extra plugins to run alongside the services. A prebuilt image runs with
-  // { "name": "linear", "image": "ghcr.io/you/qm-linear:1.0" }. A plugin with a
+  // { "name": "linear", "image": "ghcr.io/you/cos-linear:1.0" }. A plugin with a
   // Dockerfile at plugins/<name>/ in this directory needs no entry here at all.
   "plugins": [],
 
@@ -96,7 +96,7 @@ ${values.providerFields}
 }
 
 function clusterName(orgId: string): string {
-  const full = `${orgId}-qm`;
+  const full = `${orgId}-cos`;
   return full.length <= 49
     ? full
     : `${orgId.slice(0, 40).replace(/-+$/, "")}-${createHash("sha256").update(full).digest("hex").slice(0, 8)}`;
@@ -116,7 +116,7 @@ const AWS_AGENTS_APPENDIX = `
    \`aws iam get-open-id-connect-provider --open-id-connect-provider-arn arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com\`.
    If it is absent, an account administrator creates it once with
    \`aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com --client-id-list sts.amazonaws.com\`.
-2. Run \`npm exec qm -- infra render\`, review the result, then run
+2. Run \`npm exec cos -- infra render\`, review the result, then run
    \`terraform -chdir=infra init && terraform -chdir=infra apply\`. This creates
    inert ECS services, RDS, CloudFront, an ALB origin restricted to CloudFront,
    and the MicroVM roles. Set \`publicUrl\` to
@@ -128,7 +128,7 @@ const AWS_AGENTS_APPENDIX = `
    TLS listener in direct mode.
 3. Sign-in is handled by the built-in \`auth\` broker: set
    \`env.auth.AUTH_ALLOWED_EMAIL_DOMAIN\` (or leave it out and supply
-   \`AUTH_ALLOWED_EMAILS\`), then run \`npm exec qm -- setup\` for the sender address
+   \`AUTH_ALLOWED_EMAILS\`), then run \`npm exec cos -- setup\` for the sender address
    and the Resend or SMTP credentials; the CLI generates the broker's keys and the
    sign-in client credentials and wires \`OIDC_*\` into core itself. To use an external
    identity provider instead, drop \`"auth"\` from \`services\`, configure
@@ -136,20 +136,20 @@ const AWS_AGENTS_APPENDIX = `
    or \`OIDC_ALLOWED_EMAIL_DOMAIN\` tenant gate, and register
    \`<publicUrl>/auth/callback\` with the provider. Add optional services and their
    ECS/ECR entries now, then render and apply once more.
-4. Run \`npm exec qm -- infra build-image\` to build the Lambda MicroVM guest image
+4. Run \`npm exec cos -- infra build-image\` to build the Lambda MicroVM guest image
    and record its immutable version and execution role in the config.
-5. Fill the gitignored \`.env\` and run \`npm exec qm -- secrets push\`.
-6. Run \`npm exec qm -- doctor\`, \`npm exec qm -- plan\`,
-   \`npm exec qm -- up --yes\`, and
-   \`npm exec qm -- check --live\`, in that order.
+5. Fill the gitignored \`.env\` and run \`npm exec cos -- secrets push\`.
+6. Run \`npm exec cos -- doctor\`, \`npm exec cos -- plan\`,
+   \`npm exec cos -- up --yes\`, and
+   \`npm exec cos -- check --live\`, in that order.
 
-To tear down this target, run \`npm exec qm -- down\`, then persist the destructive
+To tear down this target, run \`npm exec cos -- down\`, then persist the destructive
 lifecycle settings in Terraform state with \`terraform -chdir=infra apply
 -var='ecr_force_delete=true' -var='object_store_force_destroy=true'
 -var='db_skip_final_snapshot=true' -var='secret_recovery_window_days=0'\`.
 After that apply completes, run
-\`npm exec qm -- infra delete-task-definitions --yes\`, then
-\`npm exec qm -- infra delete-image --yes\`, then run \`terraform -chdir=infra destroy
+\`npm exec cos -- infra delete-task-definitions --yes\`, then
+\`npm exec cos -- infra delete-image --yes\`, then run \`terraform -chdir=infra destroy
 -var='ecr_force_delete=true' -var='object_store_force_destroy=true'
 -var='db_skip_final_snapshot=true' -var='secret_recovery_window_days=0'\`.
 Applying the settings before destroy lets Terraform remove deployed images,
@@ -173,7 +173,7 @@ export const dockerScaffold: ProviderScaffold = {
       env: `{ "auth": { "AUTH_EMAIL_TRANSPORT": ${JSON.stringify(emailTransport)} } }`,
       secretEnv: `,
 
-  // The initial admin seed is kept in .env, never in config; \`qm admin-login\` prints its sign-in link.
+  // The initial admin seed is kept in .env, never in config; \`cos admin-login\` prints its sign-in link.
   "secretEnv": { "core": { "ADMIN_GRANTS": "ADMIN_GRANTS" } }`,
       sandbox: "",
     }),
@@ -181,7 +181,7 @@ export const dockerScaffold: ProviderScaffold = {
   agentsAppendix: "",
   files: noFiles,
   configurationHint: "docker: confirm the local public port before setup",
-  finalCommand: "npm exec qm -- up",
+  finalCommand: "npm exec cos -- up",
   finalWhy: "pull images, start services, print URLs",
 };
 
@@ -211,7 +211,7 @@ export const flyScaffold: ProviderScaffold = {
   agentsAppendix: "",
   files: noFiles,
   configurationHint: "fly: confirm flyOrg, region, app names, public URL, and identity gate before setup",
-  finalCommand: "npm exec qm -- up",
+  finalCommand: "npm exec cos -- up",
   finalWhy: "pull images, start services, print URLs",
 };
 
@@ -222,7 +222,7 @@ export const awsScaffold: ProviderScaffold = {
       [["core", 2048, 4096]].map(([name, cpu, memory]) => [
         name,
         {
-          ecrRepository: `${orgId}-qm-${name}`,
+          ecrRepository: `${orgId}-cos-${name}`,
           ecsService: `${cluster}-${name}`,
           cpu,
           memory,
@@ -241,7 +241,7 @@ export const awsScaffold: ProviderScaffold = {
     "region": "us-west-2",
     "cluster": ${JSON.stringify(cluster)},
     "deployRoleArn": ${JSON.stringify(`arn:aws:iam::000000000000:role/${cluster}-github-deploy`)},
-    "secretsPrefix": ${JSON.stringify(`${orgId}/qm/`)},
+    "secretsPrefix": ${JSON.stringify(`${orgId}/cos/`)},
     "imageLabel": "latest",
     "networking": { "cloudMapNamespace": ${JSON.stringify(`${orgId}.internal`)} },
     "services": ${JSON.stringify(services, null, 6).replace(/^/gm, "    ").trimStart()}
@@ -256,7 +256,7 @@ export const awsScaffold: ProviderScaffold = {
       sandbox: `
 
   // Where agent sandboxes execute. Omitting "sandbox" entirely runs AWS Lambda MicroVMs
-  // (published by \`qm infra build-image\`). To run Fly Sprites instead, declare it explicitly:
+  // (published by \`cos infra build-image\`). To run Fly Sprites instead, declare it explicitly:
   //   "sandbox": { "backend": "sprites" }`,
     });
   },
@@ -298,7 +298,7 @@ export const renderScaffold: ProviderScaffold = {
       publicUrl: `https://${orgId}-core.onrender.com`,
       providerFields: `
   // The core API address. Core serves it and publicUrl from one Render service,
-  // whose assigned URL qm up writes to both. Set your own HTTPS origins instead to
+  // whose assigned URL cos up writes to both. Set your own HTTPS origins instead to
   // use custom domains; see the Render reference.
   "apiUrl": ${JSON.stringify(`https://${orgId}-core.onrender.com`)},
 
@@ -336,19 +336,19 @@ export const renderScaffold: ProviderScaffold = {
   agentsAppendix: `
 ## Render deployment
 
-Render builds QM services from render.source in Git; no local Docker or image
-publication is involved. qm up creates one project with a production environment
+Render builds COS services from render.source in Git; no local Docker or image
+publication is involved. cos up creates one project with a production environment
 for core (which also serves the web UI and sign-in), Render Postgres, and
-bundled MinIO, then uploads the deployment layer. Later qm up runs retain the selected MinIO
-source commit. Use qm up --upgrade-minio to upgrade MinIO explicitly.
+bundled MinIO, then uploads the deployment layer. Later cos up runs retain the selected MinIO
+source commit. Use cos up --upgrade-minio to upgrade MinIO explicitly.
 Native Render Sandboxes are workspace resources.
 Each published app has a persistent disk at /data and uses SQLite at
 /data/app.db. Litestream backs up the SQLite file to scoped object storage.
-App updates stop the old process before the new process starts. qm down
-retains Postgres and MinIO data, and qm rollback restores the prior QM service
+App updates stop the old process before the new process starts. cos down
+retains Postgres and MinIO data, and cos rollback restores the prior COS service
 builds without reversing database migrations.
 
-.codex/skills/deploy-qm/references/render.md is the Render reference: setup,
+.codex/skills/deploy-cos/references/render.md is the Render reference: setup,
 configuration keys, commands, and the agent-computer proof.
 `,
   files: () => [
@@ -356,7 +356,7 @@ configuration keys, commands, and the agent-computer proof.
       segments: ["sandbox", "skills", "render-platform", "SKILL.md"],
       content: `---
 name: render-platform
-description: Build and publish apps on this QM Render deployment. Use with the publish skill when an app needs persistent data, background work, or a deployment update.
+description: Build and publish apps on this COS Render deployment. Use with the publish skill when an app needs persistent data, background work, or a deployment update.
 ---
 Use the built-in deployment tools to publish, update, archive, and restore apps.
 The platform creates app services in this deployment's Render project,
@@ -378,7 +378,7 @@ Use an S3 client for files with AWS_ENDPOINT_URL_S3, AWS_REGION,
 AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, S3_BUCKET, and S3_PREFIX from the
 environment. Enable path-style requests and prepend S3_PREFIX to every object
 key and list prefix; the credentials reach only that prefix. Keep
-AWS_REQUEST_CHECKSUM_CALCULATION=WHEN_REQUIRED, which QM sets to avoid checksum
+AWS_REQUEST_CHECKSUM_CALCULATION=WHEN_REQUIRED, which COS sets to avoid checksum
 trailers on streaming uploads. For the AWS SDK for JavaScript, set endpoint,
 region, forcePathStyle: true, and requestChecksumCalculation: "WHEN_REQUIRED"
 on S3Client.
@@ -390,7 +390,7 @@ Keep app credentials inside the app environment and never send them to a
 browser. Never give an app the Render API key, the core database URL, or MinIO
 administrator credentials.
 
-Apps build from an immutable QM Git commit. Keep dependency installation in the
+Apps build from an immutable COS Git commit. Keep dependency installation in the
 entrypoint when the app needs packages. Update an app by its existing name.
 Archive suspends the service and revokes its source access. Restore resumes the
 same service with new source access, repaired storage access, its retained disk,
@@ -405,6 +405,6 @@ Do not create infrastructure outside that project or change DNS or Cloudflare ru
     },
   ],
   configurationHint: "render: set workspaceId, region, and the email access gate before setup",
-  finalCommand: "npm exec qm -- up",
-  finalWhy: "provision Render services and upload the QM deployment layer",
+  finalCommand: "npm exec cos -- up",
+  finalWhy: "provision Render services and upload the COS deployment layer",
 };
