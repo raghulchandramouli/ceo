@@ -19,7 +19,7 @@ let target;
 let pendingLogin;
 let loginStatus = "";
 
-app.setName("QM");
+app.setName("COS");
 app.on("open-url", (event, url) => {
   event.preventDefault();
   void finishBrowserSignIn(url);
@@ -27,7 +27,7 @@ app.on("open-url", (event, url) => {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on("second-instance", (_event, argv) => {
-    const callback = argv.find((arg) => arg.startsWith("qm-desktop:"));
+    const callback = argv.find((arg) => arg.startsWith("cos-desktop:"));
     if (callback) void finishBrowserSignIn(callback);
     if (focusComputerPermissions()) return;
     const window = setupWindow ?? mainWindow;
@@ -38,7 +38,7 @@ else {
     .whenReady()
     .then(start)
     .catch((error) => {
-      dialog.showErrorBox("QM could not start", error.message);
+      dialog.showErrorBox("COS could not start", error.message);
       app.quit();
     });
 }
@@ -52,7 +52,7 @@ function openExternal(url) {
 function showSetup() {
   if (setupWindow) return setupWindow.show();
   setupWindow = new BrowserWindow({
-    title: "Welcome to QM",
+    title: "Welcome to COS",
     width: 1040,
     height: 760,
     minWidth: 700,
@@ -90,7 +90,7 @@ function handleComputerReply(reply) {
 }
 
 function instanceSession(url) {
-  return electronSession.fromPartition(`persist:qm-${new URL(url).origin}`);
+  return electronSession.fromPartition(`persist:cos-${new URL(url).origin}`);
 }
 
 async function beginBrowserSignIn(url, loginUrl) {
@@ -101,14 +101,14 @@ async function beginBrowserSignIn(url, loginUrl) {
   loginStatus = "Finish signing in in your browser. This window will open your workspace when you're done.";
   showSetup();
   mainWindow?.destroy();
-  setupWindow.webContents.send("qm:login-status", loginStatus);
+  setupWindow.webContents.send("cos:login-status", loginStatus);
   try {
     await shell.openExternal(attempt.url);
   } catch {
     if (pendingLogin !== attempt) return;
     pendingLogin = undefined;
     loginStatus = "Could not open your browser. Try connecting again.";
-    setupWindow?.webContents.send("qm:login-status", loginStatus);
+    setupWindow?.webContents.send("cos:login-status", loginStatus);
   }
 }
 
@@ -143,7 +143,7 @@ async function finishBrowserSignIn(url) {
     pendingLogin = undefined;
     loginStatus = "Sign-in could not be completed. Please connect again to get a fresh link.";
     showSetup();
-    setupWindow.webContents.send("qm:login-status", loginStatus);
+    setupWindow.webContents.send("cos:login-status", loginStatus);
   }
 }
 
@@ -155,7 +155,7 @@ async function showInstance(url) {
   if (browserLoginUrl(url, new URL(url).origin)) url = loginDestination(url, url);
   if (mainWindow) mainWindow.destroy();
   const window = new BrowserWindow({
-    title: "QM",
+    title: "COS",
     width: 1440,
     height: 960,
     minWidth: 800,
@@ -195,7 +195,7 @@ async function showInstance(url) {
       retryUrl = undefined;
       clearTimeout(retryTimer);
       retryTimer = undefined;
-      void page.loadURL(next).catch((error) => console.error("QM desktop reload failed", next, error));
+      void page.loadURL(next).catch((error) => console.error("COS desktop reload failed", next, error));
     };
     const scheduleRetry = (destination) => {
       if (!active() || quitting || retryTimer) return;
@@ -232,7 +232,7 @@ async function showInstance(url) {
     };
     page.webContents.on("render-process-gone", (_event, details) => {
       stopComputer();
-      console.error("QM desktop renderer gone", details);
+      console.error("COS desktop renderer gone", details);
       if (details?.reason !== "clean-exit") scheduleRetry(page.webContents.getURL());
     });
     page.webContents.on("did-start-navigation", (_event, _url, inPlace, mainFrame) => {
@@ -246,7 +246,7 @@ async function showInstance(url) {
     });
     page.webContents.on("did-fail-load", (_event, errorCode, description, validatedURL, isMainFrame) => {
       if (!isMainFrame || errorCode === -3 || !loaded) return;
-      console.error("QM desktop load failed", errorCode, description, validatedURL);
+      console.error("COS desktop load failed", errorCode, description, validatedURL);
       loadFailed = true;
       scheduleRetry(validatedURL);
     });
@@ -263,7 +263,7 @@ async function showInstance(url) {
       const step = tabStep(input);
       if (!step) return;
       event.preventDefault();
-      page.webContents.send("qm:cycle-tab", step);
+      page.webContents.send("cos:cycle-tab", step);
     });
     page.webContents.setWindowOpenHandler(({ url: destination }) => {
       if (!active()) return { action: "deny" };
@@ -309,9 +309,9 @@ async function showInstance(url) {
     if (window.isDestroyed() || handedOff || error.code === "ERR_ABORTED") return;
     await dialog.showMessageBox(window, {
       type: "error",
-      message: "Could not connect to QM",
+      message: "Could not connect to COS",
       detail:
-        "Check that your instance is running and the URL is correct. You can retry with View → Reload or change the URL with QM → Change Instance.",
+        "Check that your instance is running and the URL is correct. You can retry with View → Reload or change the URL with COS → Change Instance.",
     });
     showSetup();
   }
@@ -319,14 +319,14 @@ async function showInstance(url) {
 
 async function start() {
   registerComputerPermissions();
-  app.setAsDefaultProtocolClient("qm-desktop");
+  app.setAsDefaultProtocolClient("cos-desktop");
   const configPath = path.join(app.getPath("userData"), "instance.json");
   try {
     target = instanceUrl(JSON.parse(await readFile(configPath, "utf8")).url);
   } catch (error) {
-    if (error.code !== "ENOENT") dialog.showErrorBox("QM settings could not be read", error.message);
+    if (error.code !== "ENOENT") dialog.showErrorBox("COS settings could not be read", error.message);
   }
-  if (process.env.QM_DESKTOP_URL) target = instanceUrl(process.env.QM_DESKTOP_URL);
+  if (process.env.COS_DESKTOP_URL) target = instanceUrl(process.env.COS_DESKTOP_URL);
   const saveInstance = async (url) => {
     await writeFile(`${configPath}.tmp`, JSON.stringify({ url }), { mode: 0o600 });
     await rename(`${configPath}.tmp`, configPath);
@@ -337,7 +337,7 @@ async function start() {
       for (const page of workspaceWindows) {
         if (page.isDestroyed()) continue;
         const ready = await page.webContents.executeJavaScript(`(() => {
-        const event = new CustomEvent("qm:prepare-update", { cancelable: true, detail: { ready: false } });
+        const event = new CustomEvent("cos:prepare-update", { cancelable: true, detail: { ready: false } });
         return window.dispatchEvent(event) && event.detail.ready;
       })()`);
         if (!ready) return false;
@@ -375,7 +375,7 @@ async function start() {
       throw new Error("Untrusted workspace request");
     }
   };
-  ipcMain.handle("qm:open-browser", async (event, value) => {
+  ipcMain.handle("cos:open-browser", async (event, value) => {
     assertWorkspace(event);
     if (typeof value !== "string") throw new Error("Untrusted browser request");
     const destination = new URL(value, target);
@@ -392,20 +392,20 @@ async function start() {
     return `${event.sender.id}:${clientId}`;
   };
   registerComputerRuntime(handleComputerReply);
-  ipcMain.handle("qm:computer-stop", (event, clientId) => {
+  ipcMain.handle("cos:computer-stop", (event, clientId) => {
     assertWorkspace(event);
     stopComputer(deskOwner(event, clientId));
   });
-  ipcMain.handle("qm:computer-call", (event, args, clientId, deadline) => {
+  ipcMain.handle("cos:computer-call", (event, args, clientId, deadline) => {
     assertWorkspace(event);
     if (!Number.isFinite(deadline)) throw new Error("Invalid computer deadline");
     return callComputer(args, deskOwner(event, clientId), deadline);
   });
-  ipcMain.handle("qm:current-instance", (event) => {
+  ipcMain.handle("cos:current-instance", (event) => {
     assertSetup(event);
     return { url: target ?? "", status: loginStatus };
   });
-  ipcMain.handle("qm:connect", async (event, value) => {
+  ipcMain.handle("cos:connect", async (event, value) => {
     assertSetup(event);
     try {
       const url = instanceUrl(value);
@@ -421,7 +421,7 @@ async function start() {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       {
-        label: "QM",
+        label: "COS",
         submenu: [
           { role: "about" },
           { label: "Check for Updates", enabled: Boolean(checkForUpdates), click: checkForUpdates },
@@ -457,7 +457,7 @@ async function start() {
               const window = BrowserWindow.getFocusedWindow() ?? mainWindow;
               if (window && !window.isDestroyed() && workspaceWindows.has(window)) {
                 window.show();
-                window.webContents.send("qm:new-session");
+                window.webContents.send("cos:new-session");
               }
             },
           },
