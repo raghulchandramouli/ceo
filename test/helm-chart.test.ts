@@ -46,10 +46,10 @@ type Resource = {
 };
 
 function render(values: object = {}, explicitImages = true): Resource[] {
-  const dir = mkdtempSync(join(tmpdir(), "qm-helm-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-helm-test-"));
   try {
     const baseFile = join(dir, "base.json");
-    writeFileSync(baseFile, JSON.stringify({ publicUrl: "https://qm.example.com" }));
+    writeFileSync(baseFile, JSON.stringify({ publicUrl: "https://cos.example.com" }));
     const valuesFile = join(dir, "values.json");
     writeFileSync(valuesFile, JSON.stringify(values));
     const result = spawnSync(
@@ -86,7 +86,7 @@ function render(values: object = {}, explicitImages = true): Resource[] {
 }
 
 function deployment(resources: Resource[], name = "core") {
-  const resource = resources.find((r) => r.kind === "Deployment" && r.metadata.name === `test-qm-${name}`);
+  const resource = resources.find((r) => r.kind === "Deployment" && r.metadata.name === `test-cos-${name}`);
   assert.ok(resource, `missing ${name} deployment`);
   return resource;
 }
@@ -99,7 +99,7 @@ function container(resources: Resource[], name = "core") {
 
 function env(resources: Resource[], name = "core") {
   return {
-    ...resources.find((r) => r.kind === "Secret" && r.metadata.name === "test-qm-env")?.stringData,
+    ...resources.find((r) => r.kind === "Secret" && r.metadata.name === "test-cos-env")?.stringData,
     ...Object.fromEntries((container(resources, name).env ?? []).map((e) => [e.name, e.value])),
   };
 }
@@ -107,7 +107,7 @@ function env(resources: Resource[], name = "core") {
 test("Helm applies additional labels to all chart resources and preserves their standard labels", options, () => {
   const values = {
     serviceAccount: { create: true },
-    ingress: { enabled: true, hosts: ["qm.example.com"] },
+    ingress: { enabled: true, hosts: ["cos.example.com"] },
     services: { core: { persistence: { enabled: true } } },
     secretEnv: { CORE_SIGNING_SECRET: "fixture" },
   };
@@ -184,13 +184,13 @@ test("Helm includes resource labels in the checksum only when the chart Secret r
 
 test("Helm requires an explicit compatible image and supports full digest references", options, () => {
   assert.throws(() => render({}, false), /imageRef.*image.tag/);
-  const ref = `registry.example.com/qm/core@sha256:${"a".repeat(64)}`;
+  const ref = `registry.example.com/cos/core@sha256:${"a".repeat(64)}`;
   const resources = render({ services: { core: { imageRef: ref }, "egress-proxy": { tag: "proxy-fixture" } } });
   assert.equal(container(resources).image, ref);
-  assert.equal(container(resources, "egress-proxy").image, "ghcr.io/yc-software/qm/egress-proxy:proxy-fixture");
+  assert.equal(container(resources, "egress-proxy").image, "ghcr.io/yc-software/cos/egress-proxy:proxy-fixture");
   assert.deepEqual(
     resources.filter((r) => r.kind === "Deployment").map((r) => r.metadata.name),
-    ["test-qm-core", "test-qm-egress-proxy"],
+    ["test-cos-core", "test-cos-egress-proxy"],
   );
   const byReference = render(
     { services: Object.fromEntries(["core", "egress-proxy"].map((name) => [name, { imageRef: ref }])) },
@@ -199,7 +199,7 @@ test("Helm requires an explicit compatible image and supports full digest refere
   assert.ok(
     byReference
       .filter((r) => r.kind === "Deployment")
-      .every((r) => container(byReference, r.metadata.name.replace("test-qm-", "")).image === ref),
+      .every((r) => container(byReference, r.metadata.name.replace("test-cos-", "")).image === ref),
   );
 });
 
@@ -265,7 +265,7 @@ test("Helm serves core's API and public front door on consistent ports", options
       ["public", 9091],
     ],
   );
-  const service = resources.find((r) => r.kind === "Service" && r.metadata.name === "test-qm-core");
+  const service = resources.find((r) => r.kind === "Service" && r.metadata.name === "test-cos-core");
   assert.deepEqual(
     service?.spec.ports?.map((p) => [p.name, p.port, p.targetPort]),
     [
@@ -274,7 +274,7 @@ test("Helm serves core's API and public front door on consistent ports", options
     ],
   );
   assert.equal(container(resources).readinessProbe.httpGet.port, 9090);
-  assert.equal(env(resources, "egress-proxy").CORE_API_URL, "http://test-qm-core.default.svc.cluster.local:9090");
+  assert.equal(env(resources, "egress-proxy").CORE_API_URL, "http://test-cos-core.default.svc.cluster.local:9090");
   assert.throws(() => render({ services: { core: { env: { PORT: "9999" } } } }), /PORT conflicts/);
   assert.throws(() => render({ env: { PUBLIC_PORT: "9999" } }), /PUBLIC_PORT conflicts/);
   assert.throws(() => render({ services: { core: { publicPort: 8080 } } }), /must differ/);
@@ -314,9 +314,9 @@ test("Helm separates core startup/readiness from liveness and allows probe overr
 });
 
 test("Helm ingress routes the public hosts to core's front door", options, () => {
-  const ingress = render({ ingress: { enabled: true, hosts: ["qm.example.com"] } }).find((r) => r.kind === "Ingress");
+  const ingress = render({ ingress: { enabled: true, hosts: ["cos.example.com"] } }).find((r) => r.kind === "Ingress");
   const backend = ingress?.spec.rules?.[0]?.http.paths[0]?.backend.service;
-  assert.deepEqual(backend, { name: "test-qm-core", port: { number: 8000 } });
+  assert.deepEqual(backend, { name: "test-cos-core", port: { number: 8000 } });
   assert.throws(
     () => render({ ingress: { enabled: true }, services: { core: { enabled: false } } }),
     /enable services.core or disable ingress/,
@@ -337,14 +337,14 @@ test("Helm requires the public URL core's front door derives its addresses from"
 });
 
 test("Helm wires core's front door and embedded sign-in broker from the public URL", options, () => {
-  const wired = env(render({ publicUrl: "https://qm.example.com/" }));
+  const wired = env(render({ publicUrl: "https://cos.example.com/" }));
   for (const key of ["AGENT_API_URL", "PUBLIC_WEB_URL"]) {
-    assert.equal(wired[key], "https://qm.example.com");
+    assert.equal(wired[key], "https://cos.example.com");
   }
-  assert.equal(wired.AUTH_ISSUER, "https://qm.example.com/idp");
+  assert.equal(wired.AUTH_ISSUER, "https://cos.example.com/idp");
   assert.equal(wired.OIDC_ISSUER, wired.AUTH_ISSUER);
   assert.equal(wired.OIDC_AUTH_ENDPOINT, `${wired.AUTH_ISSUER}/authorize`);
-  assert.equal(wired.AUTH_REDIRECT_URI, "https://qm.example.com/auth/callback");
+  assert.equal(wired.AUTH_REDIRECT_URI, "https://cos.example.com/auth/callback");
   const broker = new URL(wired.AUTH_BROKER_UPSTREAM ?? "");
   assert.equal(broker.hostname, "127.0.0.1");
   for (const key of ["OIDC_TOKEN_ENDPOINT", "OIDC_USERINFO_ENDPOINT", "OIDC_JWKS_URI"]) {
@@ -356,7 +356,7 @@ test("Helm wires core's front door and embedded sign-in broker from the public U
     "broker-secret",
   );
   const external = env(render({ auth: { enabled: false }, secretEnv: { OIDC_CLIENT_ID: "external-client" } }));
-  assert.equal(external.PUBLIC_WEB_URL, "https://qm.example.com");
+  assert.equal(external.PUBLIC_WEB_URL, "https://cos.example.com");
   assert.equal(external.OIDC_CLIENT_ID, "external-client");
   const derived = Object.keys(external).filter(
     (key) => (key.startsWith("AUTH_") || key.startsWith("OIDC_")) && key !== "OIDC_CLIENT_ID",
@@ -410,9 +410,9 @@ test("Helm does not shadow an external OIDC allowlist with a derived value", opt
 });
 
 test("Helm points core at Vault, and projects a login token only when the chart names an audience", options, () => {
-  const addr = "http://qm-agent-secrets.qm.svc.cluster.local:8080";
+  const addr = "http://cos-agent-secrets.cos.svc.cluster.local:8080";
   const resources = render({
-    vault: { addr, auth: { method: "kubernetes", role: "qm", tokenAudience: "porter-agent-secrets" } },
+    vault: { addr, auth: { method: "kubernetes", role: "cos", tokenAudience: "porter-agent-secrets" } },
     services: { core: { persistence: { enabled: true } } },
   });
   const pod = deployment(resources).spec.template.spec;
@@ -422,16 +422,16 @@ test("Helm points core at Vault, and projects a login token only when the chart 
   );
   assert.deepEqual(
     container(resources).volumeMounts?.map((m) => m.mountPath),
-    ["/data", "/var/run/secrets/qm-vault"],
+    ["/data", "/var/run/secrets/cos-vault"],
   );
   assert.equal(env(resources).VAULT_ADDR, addr);
   assert.equal(env(resources).VAULT_AUTH_METHOD, "kubernetes");
-  assert.equal(env(resources).VAULT_AUTH_ROLE, "qm");
-  assert.equal(env(resources).VAULT_AUTH_JWT_FILE, "/var/run/secrets/qm-vault/token");
+  assert.equal(env(resources).VAULT_AUTH_ROLE, "cos");
+  assert.equal(env(resources).VAULT_AUTH_JWT_FILE, "/var/run/secrets/cos-vault/token");
   assert.equal(env(resources).VAULT_KV_MOUNT, undefined);
   assert.equal(container(resources, "egress-proxy").volumeMounts, undefined);
 
-  const withoutAudience = render({ vault: { addr, auth: { method: "kubernetes", role: "qm" } } });
+  const withoutAudience = render({ vault: { addr, auth: { method: "kubernetes", role: "cos" } } });
   assert.equal(deployment(withoutAudience).spec.template.spec.volumes, undefined);
   assert.equal(env(withoutAudience).VAULT_AUTH_JWT_FILE, undefined);
 
