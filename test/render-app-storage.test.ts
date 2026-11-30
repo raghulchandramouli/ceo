@@ -32,7 +32,7 @@ function fixture(handle: (call: FakeRenderApiCall) => unknown, extra: Partial<St
     environmentId: "env-test",
     minioServiceId: "srv-minio",
     endpoint: "http://localhost:9000",
-    bucket: "qm-storage",
+    bucket: "cos-storage",
     store,
     keyMaterial: "test-key",
     api,
@@ -42,7 +42,7 @@ function fixture(handle: (call: FakeRenderApiCall) => unknown, extra: Partial<St
 }
 
 test("Render storage jobs retain command failures without logging credentials", async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "qm-render-storage-error-"));
+  const directory = await mkdtemp(join(tmpdir(), "cos-render-storage-error-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   await writeFile(
     join(directory, "timeout"),
@@ -82,12 +82,12 @@ exit 0
 
 test("Render storage policies constrain listing and writes to one app prefix", () => {
   const prefix = `app-data/${randomUUID()}/`;
-  const policy = renderAppStoragePolicy("qm-storage", prefix);
+  const policy = renderAppStoragePolicy("cos-storage", prefix);
   const statement = (action: string) => policy.Statement.find((item) => item.Action.includes(action))!;
   assert.deepEqual(statement("s3:ListBucket").Condition, { StringLike: { "s3:prefix": [`${prefix}*`] } });
-  assert.deepEqual(statement("s3:PutObject").Resource, [`arn:aws:s3:::qm-storage/${prefix}*`]);
+  assert.deepEqual(statement("s3:PutObject").Resource, [`arn:aws:s3:::cos-storage/${prefix}*`]);
   for (const unsafe of ["../", "*", "app-data/*/", "app-data/?/", ""])
-    assert.throws(() => renderAppStoragePolicy("qm-storage", unsafe));
+    assert.throws(() => renderAppStoragePolicy("cos-storage", unsafe));
 });
 
 test("Render app storage keeps one set of credentials per app and only changes its MinIO service", async () => {
@@ -98,7 +98,7 @@ test("Render app storage keeps one set of credentials per app and only changes i
       if (path.startsWith("/services/srv-minio/jobs/job-") && method === "GET") return { status: "succeeded" };
       throw new Error(`Unexpected ${method} ${path}`);
     },
-    { endpoint: "http://qm-minio:9000", keyMaterial: "encryption-key" },
+    { endpoint: "http://cos-minio:9000", keyMaterial: "encryption-key" },
   );
   const id = randomUUID();
   const first = await f.storage.ensure(id);
@@ -122,7 +122,7 @@ test("Render app storage settings send S3 stream bytes without checksum trailers
     endpoint: "https://minio.example.test",
   });
   const env = await f.storage.ensure(randomUUID());
-  const directory = await mkdtemp(join(tmpdir(), "qm-render-s3-"));
+  const directory = await mkdtemp(join(tmpdir(), "cos-render-s3-"));
   const file = join(directory, "part");
   const input = Buffer.from("Render streamed object bytes\n".repeat(1024));
   const previous = process.env.AWS_REQUEST_CHECKSUM_CALCULATION;
