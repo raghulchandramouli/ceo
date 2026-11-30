@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/cos-logo.png" alt="COS" width="120">
+  <img src="docs/images/cos-logo-exclamation.png" alt="COS" width="120">
 </p>
 
 <div align="center">
