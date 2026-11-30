@@ -4,9 +4,9 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deleteAwsTaskDefinitions } from "../src/commands/infra.ts";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 
-const config: QmConfig = {
+const config: CosConfig = {
   contract: 1,
   orgId: "acme",
   publicUrl: "https://agent.acme.example",
@@ -19,9 +19,9 @@ const config: QmConfig = {
   aws: {
     accountId: "123456789012",
     region: "us-west-2",
-    cluster: "acme-qm",
+    cluster: "acme-cos",
     deployRoleArn: "arn:aws:iam::123456789012:role/deploy",
-    secretsPrefix: "acme/qm/",
+    secretsPrefix: "acme/cos/",
     imageLabel: "release",
     networking: { cloudMapNamespace: "acme.internal" },
     services: {
@@ -62,7 +62,7 @@ else if (text.includes("ecs list-task-definitions")) {
   if (${JSON.stringify(failDeletes)}) console.log(JSON.stringify({ failures: [{ arn: arn("acme-core", 1), reason: "TASK_ECS_SERVICE_REFERENCE" }] }));
   else console.log(JSON.stringify({ failures: [] }));
 } else if (text.includes("ecs list-tags-for-resource")) {
-  console.log(JSON.stringify({ tags: [{ key: "ManagedBy", value: "qm-cli" }, { key: "Deployment", value: ${JSON.stringify(deployment)} }] }));
+  console.log(JSON.stringify({ tags: [{ key: "ManagedBy", value: "cos-cli" }, { key: "Deployment", value: ${JSON.stringify(deployment)} }] }));
 } else console.log("{}");
 `,
   );
@@ -71,7 +71,7 @@ else if (text.includes("ecs list-task-definitions")) {
 }
 
 test("infra delete-task-definitions removes every revision of exact configured families in API-sized batches", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-infra-task-definitions-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-infra-task-definitions-"));
   const fake = fakeAws(dir);
   const prior = process.env.AWS_BIN;
   process.env.AWS_BIN = fake.bin;
@@ -103,7 +103,7 @@ test("infra delete-task-definitions removes every revision of exact configured f
 });
 
 test("infra delete-task-definitions surfaces per-revision deletion failures", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-infra-task-definitions-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-infra-task-definitions-"));
   const fake = fakeAws(dir, "123456789012", true);
   const prior = process.env.AWS_BIN;
   process.env.AWS_BIN = fake.bin;
@@ -121,7 +121,7 @@ test("infra delete-task-definitions surfaces per-revision deletion failures", as
 });
 
 test("infra delete-task-definitions checks the exact AWS account before listing or mutating", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-infra-task-definitions-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-infra-task-definitions-"));
   const fake = fakeAws(dir, "999999999999");
   const prior = process.env.AWS_BIN;
   process.env.AWS_BIN = fake.bin;
@@ -138,7 +138,7 @@ test("infra delete-task-definitions checks the exact AWS account before listing 
 });
 
 test("infra delete-task-definitions refuses foreign exact-name families before mutation", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-infra-task-definitions-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-infra-task-definitions-"));
   const fake = fakeAws(dir, "123456789012", false, "other");
   const prior = process.env.AWS_BIN;
   process.env.AWS_BIN = fake.bin;
