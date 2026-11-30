@@ -945,10 +945,10 @@ export function createToolContext(deps: ToolContextDeps): ToolContext {
             const result = await tracePhase("exec.run", () => deps.sandbox.run(commandHandle, script, opts), {
               attributes: (ran) => ({
                 ...execAttributes(handle, false),
-                "qm.exec.exit_code": ran.code,
-                "qm.exec.timed_out": ran.timedOut,
-                "qm.exec.stdout_bytes": Buffer.byteLength(ran.stdout),
-                "qm.exec.stderr_bytes": Buffer.byteLength(ran.stderr),
+                "cos.exec.exit_code": ran.code,
+                "cos.exec.timed_out": ran.timedOut,
+                "cos.exec.stdout_bytes": Buffer.byteLength(ran.stdout),
+                "cos.exec.stderr_bytes": Buffer.byteLength(ran.stderr),
               }),
             });
             const rawBytes = result.stdout.length + result.stderr.length;
@@ -1478,8 +1478,8 @@ function audienceFromGrantees(
 }
 
 const execAttributes = (handle: SandboxHandle, background: boolean) => ({
-  "qm.exec.provider": handle.backend,
-  "qm.exec.background": background,
+  "cos.exec.provider": handle.backend,
+  "cos.exec.background": background,
 });
 
 const COMMAND_PATH_PROBE_TIMEOUT_MS = 10_000;
