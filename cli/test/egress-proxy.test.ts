@@ -7,12 +7,17 @@ import { createServer as createTcpServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { renderTaskDefinition } from "../src/backends/aws.ts";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 import { renderTerraformVars } from "../src/terraform.ts";
 
-const service = (name: string) => ({ ecrRepository: `qm-${name}`, ecsService: `acme-${name}`, cpu: 512, memory: 1024 });
+const service = (name: string) => ({
+  ecrRepository: `cos-${name}`,
+  ecsService: `acme-${name}`,
+  cpu: 512,
+  memory: 1024,
+});
 
-const config: QmConfig = {
+const config: CosConfig = {
   contract: 1,
   orgId: "acme",
   publicUrl: "https://agent.acme.example",
@@ -22,23 +27,23 @@ const config: QmConfig = {
   plugins: [],
   skills: [],
   imageOverrides: {},
-  env: { core: { AWS_DEPLOY_IMAGE: "acme-qm-sandbox" } },
+  env: { core: { AWS_DEPLOY_IMAGE: "acme-cos-sandbox" } },
   aws: {
     accountId: "123456789012",
     region: "us-west-2",
-    cluster: "acme-qm",
+    cluster: "acme-cos",
     deployRoleArn: "arn:aws:iam::123456789012:role/acme-deploy",
     imageLabel: "release",
-    secretsPrefix: "acme/qm/",
+    secretsPrefix: "acme/cos/",
     networking: { cloudMapNamespace: "acme.internal" },
     services: { core: service("core"), "egress-proxy": service("egress-proxy") },
   },
 };
 
-const image = `123456789012.dkr.ecr.us-west-2.amazonaws.com/qm-egress-proxy@sha256:${"a".repeat(64)}`;
+const image = `123456789012.dkr.ecr.us-west-2.amazonaws.com/cos-egress-proxy@sha256:${"a".repeat(64)}`;
 const proxyContainer = (deployment = config) =>
   renderTaskDefinition(deployment, "egress-proxy", image).containerDefinitions[0]!;
-const coreApiUrl = (deployment: QmConfig) =>
+const coreApiUrl = (deployment: CosConfig) =>
   (proxyContainer(deployment).environment as Array<{ name: string; value: string }>).find(
     (entry) => entry.name === "CORE_API_URL",
   )?.value;
@@ -91,7 +96,7 @@ test(
 );
 
 test("a vendored AWS scaffold without the proxy load balancer refuses the egress proxy", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-legacy-egress-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-legacy-egress-"));
   try {
     const infra = join(dir, "infra");
     mkdirSync(infra);
