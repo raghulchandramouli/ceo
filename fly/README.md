@@ -9,12 +9,12 @@ backend — and stays because the Dockerfile is consumed by paths that pin it by
 Where the image is used:
 
 - **Signed releases.** `release-package.yml` builds and signs it as
-  `ghcr.io/<org>/qm-sandbox-base` alongside the service images.
+  `ghcr.io/<org>/cos-sandbox-base` alongside the service images.
 - **Local docker sandboxes.** `scripts/local-sandbox-build.sh` builds it as
-  `qm-sandbox-base:dev`, then stacks `local/Dockerfile` on top to produce
-  `qm-sandbox-local:latest` for `SANDBOX_BACKEND=local`.
+  `cos-sandbox-base:dev`, then stacks `local/Dockerfile` on top to produce
+  `cos-sandbox-local:latest` for `SANDBOX_BACKEND=local`.
 - **Deployment layer builds.** A deployment's `sandbox/Dockerfile` may build FROM a
-  published base via `qm sandbox build` (a local validation build).
+  published base via `cos sandbox build` (a local validation build).
 
 Runtime sandbox backends (sprites, smolmachines, e2b, modal) do **not** boot this
 image. Sprites and smolmachines boot their platform's stock image. E2B boots the
@@ -26,6 +26,6 @@ template named by `E2B_TEMPLATE_ID` (build and publish it from
 arrive through the deployment-layer sync.
 
 Deployment-specific tools are NOT baked here — a deployment stacks them via its
-sandbox layer (`qm sandbox build` over `<deploy dir>/sandbox/`). `fly/tools/x-api` is
+sandbox layer (`cos sandbox build` over `<deploy dir>/sandbox/`). `fly/tools/x-api` is
 copied into the image by the Dockerfile and its file list feeds the local sandbox
 image fingerprint (`src/sandbox/local-sandbox.ts`).
