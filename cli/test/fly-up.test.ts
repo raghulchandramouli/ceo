@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 import { flyUp, mpgClusterId, mpgDirectUrl } from "../src/backends/fly.ts";
 
 test("mpgClusterId matches a whole field regardless of column position or spacing", () => {
@@ -62,11 +62,11 @@ test("mpgDirectUrl selects the direct Managed Postgres endpoint without exposing
 });
 
 test("fly up provisions private object storage before enforcing provider secrets", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-storage-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-storage-"));
   const fly = join(dir, "fly");
   const log = join(dir, "fly.log");
   const state = join(dir, "storage-created");
-  const marker = "QM_OWNER_CD83933C6C53374D";
+  const marker = "COS_OWNER_18D439B4269C779A";
   writeFileSync(
     fly,
     `#!/usr/bin/env node
@@ -109,7 +109,7 @@ else console.log("ok");
   chmodSync(fly, 0o755);
   const prior = process.env.FLY_BIN;
   process.env.FLY_BIN = fly;
-  const config: QmConfig = {
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.fly.dev",
@@ -139,7 +139,7 @@ else console.log("ok");
       JSON.parse(readFileSync(configPath, "utf8")).imageOverrides.core,
       `registry.fly.io/acme-core@sha256:${"b".repeat(64)}`,
     );
-    assert.equal(existsSync(join(dir, "qm.config.jsonc")), false);
+    assert.equal(existsSync(join(dir, "cos.config.jsonc")), false);
   } finally {
     if (prior === undefined) delete process.env.FLY_BIN;
     else process.env.FLY_BIN = prior;
@@ -148,8 +148,8 @@ else console.log("ok");
 });
 
 test('--only "slack" explains the virtual service runs in-process on the core', async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-up-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-up-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme2",
     publicUrl: "https://acme2-core.fly.dev",
@@ -174,7 +174,7 @@ test('--only "slack" explains the virtual service runs in-process on the core', 
 });
 
 test("fly up gives the egress proxy public ingress once, before deploying it", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-egress-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-egress-"));
   const fly = join(dir, "fly");
   const log = join(dir, "fly.log");
   const ipsFile = join(dir, "ips");
@@ -186,7 +186,7 @@ const a = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(log)}, a.join(" ") + "\\n");
 if (a[0] === "apps" && a[1] === "create") console.log("already been taken");
 else if (a[0] === "apps" && a[1] === "list") console.log(JSON.stringify([{ Name: "acme-core" }, { Name: "acme-egress-proxy" }]));
-else if (a[0] === "secrets" && a[1] === "list") console.log("QM_OWNER_CD83933C6C53374D digest\\nCAPABILITY_SECRET digest\\nCORE_SIGNING_SECRET digest");
+else if (a[0] === "secrets" && a[1] === "list") console.log("COS_OWNER_18D439B4269C779A digest\\nCAPABILITY_SECRET digest\\nCORE_SIGNING_SECRET digest");
 else if (a[0] === "ips" && a[1] === "list") console.log(fs.existsSync(${JSON.stringify(ipsFile)}) ? fs.readFileSync(${JSON.stringify(ipsFile)}, "utf8") : "[]");
 else console.log("ok");
 `,
@@ -194,7 +194,7 @@ else console.log("ok");
   chmodSync(fly, 0o755);
   const prior = process.env.FLY_BIN;
   process.env.FLY_BIN = fly;
-  const config: QmConfig = {
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.fly.dev",
