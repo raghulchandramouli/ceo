@@ -36,7 +36,7 @@ export interface FakePorter {
 
 const GUEST_HOME = "/root";
 const GUEST_APP = "/app";
-const PID_FILE = "qm-app.pid";
+const PID_FILE = "cos-app.pid";
 
 interface BodyRecord {
   id: string;
@@ -108,7 +108,7 @@ export function installFakePorter(opts: FakePorterOptions = {}): FakePorter {
     killApp(b);
     rmSync(b.tmp, { recursive: true, force: true });
     rmSync(b.app, { recursive: true, force: true });
-    if (!volumeById(b.tags["qm-volume-id"] ?? "")) rmSync(b.home, { recursive: true, force: true });
+    if (!volumeById(b.tags["cos-volume-id"] ?? "")) rmSync(b.home, { recursive: true, force: true });
     if ((opts.terminateLag ?? 0) > 0) {
       b.phase = "terminating";
       b.terminatingTicks = opts.terminateLag ?? 0;
@@ -170,7 +170,7 @@ export function installFakePorter(opts: FakePorterOptions = {}): FakePorter {
           id: `sb-${++bodySeq}`,
           phase: "running",
           terminatingTicks: 0,
-          tags: { ...spec.tags, ...(homeVolumeId ? { "qm-volume-id": homeVolumeId } : {}) },
+          tags: { ...spec.tags, ...(homeVolumeId ? { "cos-volume-id": homeVolumeId } : {}) },
           home,
           app,
           tmp: join(root, `${spec.name}-tmp`),
