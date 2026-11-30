@@ -8,8 +8,8 @@ import { loadConfigAt } from "../src/config.ts";
 import { terraformVars } from "../src/terraform.ts";
 
 function fixture(paths: unknown = ["/hooks/*"], blueGreen = false, priority = "2", tagKey?: string) {
-  const dir = mkdtempSync(join(tmpdir(), "qm-public-paths-"));
-  const configPath = join(dir, "qm.config.jsonc");
+  const dir = mkdtempSync(join(tmpdir(), "cos-public-paths-"));
+  const configPath = join(dir, "cos.config.jsonc");
   const service = (name: string) => ({
     ecrRepository: name,
     ecsService: name,
@@ -213,7 +213,7 @@ test("the egress proxy may sit behind its own load balancer while other private 
 
 test("routing leaves out only listener rules tagged as operator-managed", () => {
   for (const blueGreen of [false, true]) {
-    for (const tagKey of ["qm:operator-managed", "Name"]) {
+    for (const tagKey of ["cos:operator-managed", "Name"]) {
       const f = fixture(undefined, blueGreen, "2", tagKey);
       try {
         const route = () => assertAwsPublicRouting(loadConfigAt(f.configPath).config, f.services);
