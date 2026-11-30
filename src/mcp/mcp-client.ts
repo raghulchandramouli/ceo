@@ -246,7 +246,7 @@ export function createMcpClient(opts: {
         const target = new URL(url);
         if (endpoint.protocol === "https:" && target.protocol !== "https:")
           throw new Error(
-            `${endpoint.origin} sent QM to ${target.origin}, and an https server's requests stay on https`,
+            `${endpoint.origin} sent COS to ${target.origin}, and an https server's requests stay on https`,
           );
         const response = await fetchFn(url, {
           ...init,
@@ -263,7 +263,7 @@ export function createMcpClient(opts: {
         });
       },
     });
-    const client = new Client({ name: "qm", version: "1.0.0" });
+    const client = new Client({ name: "cos", version: "1.0.0" });
     let opened = false;
     try {
       await client.connect(transport, { signal: stop });
