@@ -2,7 +2,7 @@ import { awsCoreHostnames } from "./aws-routing.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { awsWorkloadArchitecture, type QmConfig } from "./config.ts";
+import { awsWorkloadArchitecture, type CosConfig } from "./config.ts";
 import { CliError, ok } from "./log.ts";
 import { computedSecrets } from "./secrets.ts";
 import { isServiceName, PUBLIC_PORT, serviceDef } from "./services.ts";
@@ -86,7 +86,7 @@ function hclJson(source: string, name: string): unknown {
   }
 }
 
-function assertSafeAssumeRoleTransition(config: QmConfig, existing: string): void {
+function assertSafeAssumeRoleTransition(config: CosConfig, existing: string): void {
   if (!config.aws) return;
   const previous = hclJson(existing, "services");
   if (typeof previous !== "object" || previous === null || Array.isArray(previous)) return;
@@ -146,7 +146,7 @@ function managedTaskRoles(existing: string): Set<string> {
 }
 
 function derivedValues(
-  config: QmConfig,
+  config: CosConfig,
   managedRoles = new Set<string>(),
 ): { strings: Record<string, string>; json: Record<string, unknown> } {
   if (!config.aws) throw new CliError("terraform rendering requires target aws and an aws block");
@@ -203,7 +203,7 @@ function derivedValues(
   };
 }
 
-export function awsObjectStoreBucket(config: QmConfig): string {
+export function awsObjectStoreBucket(config: CosConfig): string {
   const aws = config.aws;
   if (!aws) throw new CliError("object-store naming requires target aws and an aws block");
   if (aws.objectStoreBucket) return aws.objectStoreBucket;
@@ -212,11 +212,11 @@ export function awsObjectStoreBucket(config: QmConfig): string {
     .update(`${aws.accountId}:${aws.region}:${aws.cluster}`)
     .digest("hex")
     .slice(0, 12);
-  return `qm-${org}-${suffix}`;
+  return `cos-${org}-${suffix}`;
 }
 
 export function terraformVars(
-  config: QmConfig,
+  config: CosConfig,
   existing = "",
   declared: string[] = Object.keys(OPERATOR_DEFAULTS),
 ): string {
@@ -239,7 +239,7 @@ export function terraformVars(
   return lines.join("\n");
 }
 
-export function terraformVarsDrift(config: QmConfig, existing: string): string[] {
+export function terraformVarsDrift(config: CosConfig, existing: string): string[] {
   const { strings, json } = derivedValues(config, managedTaskRoles(existing));
   const drift: string[] = [];
   for (const [name, value] of Object.entries(strings)) {
@@ -257,13 +257,13 @@ function declaredInDir(configDir: string): string[] | undefined {
   return existsSync(path) ? declaredVariables(readFileSync(path, "utf8")) : undefined;
 }
 
-export function assertTerraformScaffoldSupportsConfig(config: QmConfig, configDir: string): void {
+export function assertTerraformScaffoldSupportsConfig(config: CosConfig, configDir: string): void {
   if (!config.aws || !existsSync(join(configDir, "infra", "terraform.tfvars"))) return;
   const read = (name: string): string => {
     const path = join(configDir, "infra", name);
     return existsSync(path) ? readFileSync(path, "utf8") : "";
   };
-  const scaffoldVersion = Number(hclJson(read("main.tf"), "qm_scaffold_version") ?? 0);
+  const scaffoldVersion = Number(hclJson(read("main.tf"), "cos_scaffold_version") ?? 0);
   if (scaffoldVersion < 4) {
     throw new CliError(
       "the vendored AWS scaffold predates core serving the public front door; follow the AWS upgrade steps in the deployment guide to replace infra/main.tf and infra/variables.tf with the current scaffold",
@@ -271,9 +271,9 @@ export function assertTerraformScaffoldSupportsConfig(config: QmConfig, configDi
   }
 }
 
-export function renderTerraformVars(config: QmConfig, configDir: string): void {
+export function renderTerraformVars(config: CosConfig, configDir: string): void {
   const path = join(configDir, "infra", "terraform.tfvars");
-  if (!existsSync(path)) throw new CliError(`${path} does not exist; scaffold it with qm init --target aws`);
+  if (!existsSync(path)) throw new CliError(`${path} does not exist; scaffold it with cos init --target aws`);
   assertTerraformScaffoldSupportsConfig(config, configDir);
   const existing = readFileSync(path, "utf8");
   const declared = declaredInDir(configDir);
@@ -283,5 +283,5 @@ export function renderTerraformVars(config: QmConfig, configDir: string): void {
     );
   }
   writeFileSync(path, terraformVars(config, existing, ...(declared ? [declared] : [])));
-  ok("rendered infra/terraform.tfvars from the QM deployment config");
+  ok("rendered infra/terraform.tfvars from the COS deployment config");
 }
