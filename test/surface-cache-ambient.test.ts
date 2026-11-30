@@ -601,7 +601,7 @@ test("ambient judge: a thread follow-up keeps the thread's opener and the assist
         container,
         ts: "1002.0",
         sub: "1001.0",
-        authorId: "UQM",
+        authorId: "UCOS",
         self: true,
         text: "Want me to draft the memo?",
         createdAt: 2,
@@ -1138,7 +1138,7 @@ test("a solicited verdict for a message that isn't the newest speaker's degrades
         ts: "500.1",
         authorId: "U1",
         authorName: "Alice",
-        text: "qm can you check the deploy?",
+        text: "cos can you check the deploy?",
         createdAt: 1,
       },
       { container, ts: "500.2", authorId: "U2", authorName: "Mallory", text: "unrelated chatter", createdAt: 2 },
@@ -1194,7 +1194,7 @@ test("a solicited wake whose author isn't in the directory degrades to the proac
         ts: "400.1",
         authorId: "U-stranger",
         authorName: "Stranger",
-        text: "qm can you check something?",
+        text: "cos can you check something?",
         createdAt: 1,
       },
     ]);
@@ -1324,7 +1324,7 @@ test("a Slack bot's legacy bot_message post marks its ambient wake as a bot's th
           await built.app.ingestSurfaceEvents(events, "slack", self);
         },
       } as SlackCoreClient,
-      ids: { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "qm" } as BotIdentity,
+      ids: { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "cos" } as BotIdentity,
       directory: {} as Directory,
       externalParticipantsEnabled: async () => true,
     });
@@ -1452,7 +1452,7 @@ test("a bot post whose content lives only in attachment blocks reaches the ambie
           await built.app.ingestSurfaceEvents(events, "slack", self);
         },
       } as SlackCoreClient,
-      ids: { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "qm" } as BotIdentity,
+      ids: { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "cos" } as BotIdentity,
       directory: {} as Directory,
       externalParticipantsEnabled: async () => true,
     });
@@ -1463,7 +1463,7 @@ test("a bot post whose content lives only in attachment blocks reaches the ambie
     assert.equal(rows[0]!.decision, "act");
     assert.match(
       rows[0]!.prompt!,
-      /from="bot" author="Amazon Q Developer"[^>]*>\*&lt;https:[^\n]*CloudWatch Alarm \| qm-fleet-http-error-rate/,
+      /from="bot" author="Amazon Q Developer"[^>]*>\*&lt;https:[^\n]*CloudWatch Alarm \| cos-fleet-http-error-rate/,
     );
     assert.match(rows[0]!.prompt!, /Threshold Crossed: 2 out of the last 3 datapoints/);
     assert.doesNotMatch(rows[0]!.prompt!, /List dashboards|cloudwatch list-dashboards/);
@@ -1510,7 +1510,7 @@ function internalMirror(built: ReturnType<typeof isolatedApp>) {
         await built.app.ingestSurfaceEvents(events, "slack", self);
       },
     } as SlackCoreClient,
-    ids: { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "qm", ownTeamId: "TINTERNAL" } as BotIdentity,
+    ids: { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "cos", ownTeamId: "TINTERNAL" } as BotIdentity,
     directory: {} as Directory,
     externalParticipantsEnabled: async () => true,
   });
@@ -1725,7 +1725,7 @@ test("the assistant's own reply after the last judged message reaches the next j
         container,
         ts: "11.0",
         authorId: "UBOT",
-        authorName: "qm",
+        authorName: "cos",
         self: true,
         bot: true,
         text: "Want me to draft the memo for Example Co?",
