@@ -198,7 +198,7 @@ test("canary deletion and connection maintenance do not keep an idle slot alive"
     emitFrame(app, {
       type: "events_api",
       payload: {
-        event: { type: "message", subtype: "message_deleted", previous_message: { text: "qm-canary:probe" } },
+        event: { type: "message", subtype: "message_deleted", previous_message: { text: "cos-canary:probe" } },
       },
     });
     emitFrame(app, { type: "disconnect", reason: "refresh_requested" });
@@ -212,7 +212,7 @@ test("canary deletion and connection maintenance do not keep an idle slot alive"
     });
     assert.equal(dev.state.lastActivityAt, 1000);
     clock = 4000;
-    emitFrame(app, { type: "slash_commands", payload: { command: "/qm" } });
+    emitFrame(app, { type: "slash_commands", payload: { command: "/cos" } });
     assert.equal(dev.state.lastActivityAt, 4000);
   } finally {
     await dev.close();
