@@ -91,7 +91,7 @@ function runtimeRow(key: string, label: string, inheritLabel?: string) {
   </div>`;
 }
 
-const source = (model: Embedding) => (model.provider === "qm:gateway" ? "Model gateway" : "OpenAI");
+const source = (model: Embedding) => (model.provider === "cos:gateway" ? "Model gateway" : "OpenAI");
 
 function recallRow() {
   const s = states.get(RECALL)!;
