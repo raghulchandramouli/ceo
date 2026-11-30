@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO="${1:?usage: scripts/deploy-helm.sh <image-repo-prefix> [tag]   e.g. scripts/deploy-helm.sh ghcr.io/<org>/qm}"
+REPO="${1:?usage: scripts/deploy-helm.sh <image-repo-prefix> [tag]   e.g. scripts/deploy-helm.sh ghcr.io/<org>/cos}"
 TAG="${2:-$(git rev-parse --short HEAD)}"
-RELEASE="${QM_RELEASE:-qm}"
-NAMESPACE="${QM_NAMESPACE:-qm}"
-PLATFORM="${QM_PLATFORM:-linux/amd64}"
-DEPLOY="${QM_DEPLOY:-1}"
+RELEASE="${COS_RELEASE:-cos}"
+NAMESPACE="${COS_NAMESPACE:-cos}"
+PLATFORM="${COS_PLATFORM:-linux/amd64}"
+DEPLOY="${COS_DEPLOY:-1}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CHART="$ROOT/deploy/helm"
@@ -41,7 +41,7 @@ if [ "$DEPLOY" = "1" ]; then
     --set image.repository="$REPO" \
     --set image.tag="$TAG"
 else
-  echo ">> QM_DEPLOY=0, skipping in-cluster deploy (images + chart published)"
+  echo ">> COS_DEPLOY=0, skipping in-cluster deploy (images + chart published)"
 fi
 
 echo ">> done: chart oci://$CHART_NS @ chart $(helm show chart "$CHART" | awk '/^version:/{print $2}'), images @ $TAG"
