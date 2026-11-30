@@ -142,7 +142,7 @@ body {
 }
 
 .sidebar {
-  anchor-name: --qm-sidebar;
+  anchor-name: --cos-sidebar;
   width: var(--sidebar-w);
   flex-shrink: 0;
   box-sizing: border-box;
@@ -285,7 +285,7 @@ body.resizing-sidebar {
 .layout.sidebar-closed .history-btn {
   width: 24px;
 }
-html:not([data-qm-desktop="darwin"]) .layout.sidebar-closed .history-nav {
+html:not([data-cos-desktop="darwin"]) .layout.sidebar-closed .history-nav {
   display: none;
 }
 .brand-lockup {
@@ -1342,7 +1342,7 @@ a.chat-row-open {
 .settings-row:last-child {
   border-bottom: 0;
 }
-.settings-slack-account qm-slack-account {
+.settings-slack-account cos-slack-account {
   width: 100%;
 }
 .settings-slack-account .slack-connected,
@@ -1872,16 +1872,16 @@ a.chat-row-open {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:is(.pinned-strip-peek, .pinned-item-preview) qm-markdown {
+:is(.pinned-strip-peek, .pinned-item-preview) cos-markdown {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:is(.pinned-strip-peek, .pinned-item-preview) qm-markdown > div {
+:is(.pinned-strip-peek, .pinned-item-preview) cos-markdown > div {
   display: inline;
   color: inherit;
 }
-:is(.pinned-strip-peek, .pinned-item-preview) qm-markdown :is(p, ul, ol, li, blockquote, pre, h1, h2, h3, h4, h5, h6) {
+:is(.pinned-strip-peek, .pinned-item-preview) cos-markdown :is(p, ul, ol, li, blockquote, pre, h1, h2, h3, h4, h5, h6) {
   display: inline;
   margin: 0;
   padding: 0;
@@ -1889,25 +1889,25 @@ a.chat-row-open {
   font-size: inherit;
   font-weight: inherit;
 }
-:is(.pinned-strip-peek, .pinned-item-preview) qm-markdown :is(p, li) + :is(p, li) {
+:is(.pinned-strip-peek, .pinned-item-preview) cos-markdown :is(p, li) + :is(p, li) {
   margin-inline-start: 0.4em;
 }
-:is(.pinned-strip-peek, .pinned-item-preview) qm-markdown br {
+:is(.pinned-strip-peek, .pinned-item-preview) cos-markdown br {
   display: none;
 }
-.pinned-item-text qm-markdown > div {
+.pinned-item-text cos-markdown > div {
   color: inherit;
 }
-.pinned-item-text qm-markdown > div > :first-child {
+.pinned-item-text cos-markdown > div > :first-child {
   margin-top: 0;
 }
-.pinned-item-text qm-markdown > div > :last-child {
+.pinned-item-text cos-markdown > div > :last-child {
   margin-bottom: 0;
 }
-.pinned-item-text qm-markdown :is(p, ul, ol, blockquote, pre, h1, h2, h3, h4, h5, h6) {
+.pinned-item-text cos-markdown :is(p, ul, ol, blockquote, pre, h1, h2, h3, h4, h5, h6) {
   margin-block: 0.25em;
 }
-.pinned-item-text qm-markdown :is(h1, h2, h3, h4, h5, h6) {
+.pinned-item-text cos-markdown :is(h1, h2, h3, h4, h5, h6) {
   font-size: 1em;
   font-weight: 600;
 }
@@ -2370,11 +2370,11 @@ button.subagent-chip:hover {
   font-size: max(min(12px, var(--chat-font-size)), calc(var(--chat-font-size) * var(--text-scale)));
   line-height: 1.65;
 }
-.assistant-body :is(markdown-block, qm-markdown),
-.user-bubble :is(markdown-block, qm-markdown) {
+.assistant-body :is(markdown-block, cos-markdown),
+.user-bubble :is(markdown-block, cos-markdown) {
   display: block;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) a {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) a {
   color: var(--markdown-link);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
@@ -2391,24 +2391,24 @@ button.subagent-chip:hover {
   margin-inline-end: 0.25em;
   vertical-align: -0.125em;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) :is(th, td) a {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) :is(th, td) a {
   text-decoration: none;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) a:is(:hover, :focus-visible) {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) a:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-decoration-color: currentColor;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) a:focus-visible {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
   border-radius: 2px;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) .overflow-x-auto:has(> table) {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) .overflow-x-auto:has(> table) {
   margin-block: 1.5em;
   border: 0;
   border-radius: 0;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) :is(th, td) {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) :is(th, td) {
   padding: 0.8em 1em;
   border: 0;
   border-bottom: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
@@ -2416,32 +2416,32 @@ button.subagent-chip:hover {
   vertical-align: top;
   font-variant-numeric: tabular-nums;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) th {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) th {
   border-bottom-color: color-mix(in srgb, var(--foreground) 20%, transparent);
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) :is(th, td):first-child {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) :is(th, td):first-child {
   padding-inline-start: 0;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) :is(th, td):last-child {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) :is(th, td):last-child {
   padding-inline-end: 0;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) :is(th, td)[align="center"] {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) :is(th, td)[align="center"] {
   text-align: center;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) :is(th, td)[align="right"] {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) :is(th, td)[align="right"] {
   text-align: right;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) tr:last-child td {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) tr:last-child td {
   border-bottom: 0;
 }
-:is(.assistant-body, .user-bubble) :is(markdown-block, qm-markdown) :is(h1, h2, h3, h4, h5, h6) {
+:is(.assistant-body, .user-bubble) :is(markdown-block, cos-markdown) :is(h1, h2, h3, h4, h5, h6) {
   margin-block: 1.5em 0.6em;
 }
 .streaming-text {
   position: relative;
 }
 
-qm-markdown .tok-in {
+cos-markdown .tok-in {
   animation: tok-in 0.18s ease-out both;
 }
 @keyframes tok-in {
@@ -2453,29 +2453,29 @@ qm-markdown .tok-in {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  qm-markdown .tok-in {
+  cos-markdown .tok-in {
     animation: none;
   }
 }
-.assistant-body :is(markdown-block, qm-markdown) > *:first-child,
-.user-bubble :is(markdown-block, qm-markdown) > div > :first-child {
+.assistant-body :is(markdown-block, cos-markdown) > *:first-child,
+.user-bubble :is(markdown-block, cos-markdown) > div > :first-child {
   margin-top: 0;
 }
-.assistant-body :is(markdown-block, qm-markdown) > *:last-child,
-.user-bubble :is(markdown-block, qm-markdown) > div > :last-child {
+.assistant-body :is(markdown-block, cos-markdown) > *:last-child,
+.user-bubble :is(markdown-block, cos-markdown) > div > :last-child {
   margin-bottom: 0;
 }
-.assistant-body .streaming-text :is(markdown-block, qm-markdown) + :is(markdown-block, qm-markdown) {
+.assistant-body .streaming-text :is(markdown-block, cos-markdown) + :is(markdown-block, cos-markdown) {
   margin-top: 1rem;
 }
 .assistant-body
   .streaming-text
-  :is(markdown-block, qm-markdown):has(> div > .overflow-x-auto:last-child)
-  + :is(markdown-block, qm-markdown) {
+  :is(markdown-block, cos-markdown):has(> div > .overflow-x-auto:last-child)
+  + :is(markdown-block, cos-markdown) {
   margin-top: 1.5em;
 }
 :is(.assistant-body, .user-bubble)
-  :is(markdown-block, qm-markdown):first-of-type
+  :is(markdown-block, cos-markdown):first-of-type
   > div
   > :is(h1, h2, h3, h4, h5, h6):first-child {
   margin-top: 0;
@@ -2498,7 +2498,7 @@ qm-markdown .tok-in {
 .user-bubble > .pin-content {
   display: flow-root;
 }
-.user-bubble :is(markdown-block, qm-markdown) p {
+.user-bubble :is(markdown-block, cos-markdown) p {
   line-height: inherit;
 }
 .message-stack .user-row.latest-prompt:not(.pin-expanded) .user-bubble > .pin-content {
@@ -3432,14 +3432,14 @@ qm-markdown .tok-in {
   position: relative;
   z-index: 4;
   min-width: 0;
-  anchor-scope: --qm-composer;
+  anchor-scope: --cos-composer;
 }
 .chat-bottom-dock :is(.composer-wrap, .slack-reply-pill) {
-  anchor-name: --qm-composer;
+  anchor-name: --cos-composer;
 }
 .scroll-bottom-btn {
   position: absolute;
-  position-anchor: --qm-composer;
+  position-anchor: --cos-composer;
   right: max(16px, calc((100% - var(--content-w)) / 2));
   right: anchor(right);
   bottom: calc(100% + 8px);
@@ -4096,32 +4096,32 @@ qm-markdown .tok-in {
   transform: rotate(90deg);
 }
 
-.assistant-body :is(markdown-block, qm-markdown).markdown-content :not(pre) > code,
-.user-bubble :is(markdown-block, qm-markdown).markdown-content :not(pre) > code,
-.pinned-strip :is(markdown-block, qm-markdown).markdown-content :not(pre) > code {
+.assistant-body :is(markdown-block, cos-markdown).markdown-content :not(pre) > code,
+.user-bubble :is(markdown-block, cos-markdown).markdown-content :not(pre) > code,
+.pinned-strip :is(markdown-block, cos-markdown).markdown-content :not(pre) > code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.92em;
   padding: 1px 5px;
   border-radius: 5px;
   background: var(--secondary);
 }
-.assistant-body :is(markdown-block, qm-markdown) pre,
-.user-bubble :is(markdown-block, qm-markdown) pre {
+.assistant-body :is(markdown-block, cos-markdown) pre,
+.user-bubble :is(markdown-block, cos-markdown) pre {
   margin: 12px 0;
   padding: 14px 12px;
   border-radius: 8px;
   background: var(--secondary);
   overflow-x: auto;
 }
-.assistant-body :is(markdown-block, qm-markdown) pre code,
-.user-bubble :is(markdown-block, qm-markdown) pre code {
+.assistant-body :is(markdown-block, cos-markdown) pre code,
+.user-bubble :is(markdown-block, cos-markdown) pre code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: max(min(12px, var(--chat-font-size)), calc(var(--chat-font-size) * var(--text-scale)));
   line-height: 1.55;
   background: none;
   padding: 0;
 }
-qm-draft {
+cos-draft {
   display: block;
   margin: 12px 0;
   padding: 10px 16px 16px;
@@ -4129,22 +4129,22 @@ qm-draft {
   border-radius: 14px;
   background: var(--background);
 }
-qm-draft .draft-card-header {
+cos-draft .draft-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 28px;
   margin: 0 -4px 6px 0;
 }
-qm-draft .draft-card-label {
+cos-draft .draft-card-label {
   color: var(--muted-foreground);
   font-size: 0.9em;
 }
-:is(code-block, qm-draft) copy-button {
+:is(code-block, cos-draft) copy-button {
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);
 }
-:is(code-block, qm-draft) copy-button button {
+:is(code-block, cos-draft) copy-button button {
   border-color: transparent;
   box-shadow: none;
   color: var(--muted-foreground);
@@ -4152,10 +4152,10 @@ qm-draft .draft-card-label {
 code-block copy-button button > span {
   display: none;
 }
-qm-draft copy-button svg {
+cos-draft copy-button svg {
   transform: scale(0.8125);
 }
-qm-draft .draft-card-body {
+cos-draft .draft-card-body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -8469,7 +8469,7 @@ h3.ambient-field-label {
   inset: var(--split-gap);
 }
 
-.split-canvas.single-pane > .split-dock .dockview-theme-qm {
+.split-canvas.single-pane > .split-dock .dockview-theme-cos {
   --dv-tabs-and-actions-container-height: 56px;
   --split-tab-h: 34px;
 }
@@ -8479,7 +8479,7 @@ h3.ambient-field-label {
   border-radius: 0;
 }
 
-.split-canvas.single-pane > .split-dock .dockview-theme-qm .dv-groupview .dv-tabs-and-actions-container {
+.split-canvas.single-pane > .split-dock .dockview-theme-cos .dv-groupview .dv-tabs-and-actions-container {
   --split-strip-line: color-mix(in srgb, var(--border) 68%, transparent);
   --split-strip-bg: color-mix(in srgb, var(--background) 94%, var(--secondary));
   padding: 0 16px;
@@ -8511,7 +8511,7 @@ h3.ambient-field-label {
   height: 100%;
 }
 
-.dockview-theme-qm {
+.dockview-theme-cos {
   --dv-active-sash-color: transparent;
   --dv-active-sash-transition-delay: 0s;
   --dv-tabs-and-actions-container-height: 39px;
@@ -8536,7 +8536,7 @@ h3.ambient-field-label {
   --dv-tab-divider-color: transparent;
 }
 
-.dockview-theme-qm .dv-groupview {
+.dockview-theme-cos .dv-groupview {
   box-sizing: border-box;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -8545,7 +8545,7 @@ h3.ambient-field-label {
   container: pane-group / inline-size;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container {
+.dockview-theme-cos .dv-tabs-and-actions-container {
   --split-strip-line: var(--border);
   --split-strip-bg: var(--sidebar-bg);
   --split-strip-pad: 4px;
@@ -8560,8 +8560,8 @@ h3.ambient-field-label {
 }
 
 /* Empty auxiliary action containers must not occupy a flex-gap slot. */
-.dockview-theme-qm .dv-pre-actions-container:empty,
-.dockview-theme-qm .dv-left-actions-container:empty {
+.dockview-theme-cos .dv-pre-actions-container:empty,
+.dockview-theme-cos .dv-left-actions-container:empty {
   display: none;
 }
 
@@ -8569,29 +8569,29 @@ h3.ambient-field-label {
   display: contents;
 }
 
-.dockview-theme-qm .dv-tabs-container {
+.dockview-theme-cos .dv-tabs-container {
   align-items: center;
 }
 
-.dockview-theme-qm .dv-content-container {
+.dockview-theme-cos .dv-content-container {
   background: var(--background);
 }
 
-.dockview-theme-qm .dv-render-overlay {
+.dockview-theme-cos .dv-render-overlay {
   border-radius: 0 0 var(--radius-md) var(--radius-md);
 }
 
-.dockview-theme-qm .dv-void-container {
+.dockview-theme-cos .dv-void-container {
   cursor: default;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) {
   padding-left: var(--split-strip-pad);
   --dv-activegroup-visiblepanel-tab-background-color: var(--conversation-hover);
   --dv-inactivegroup-visiblepanel-tab-background-color: var(--secondary);
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .split-group-session-action {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .split-group-session-action {
   display: none;
 }
 
@@ -8599,7 +8599,7 @@ h3.ambient-field-label {
    per-tab close yields to the group's own close button. dockview pins every tab at
    `flex-shrink: 0`, which in a pane too narrow for its title hard-clips the text mid-word
    against the action buttons — let tabs give way instead so the title ellipsizes. */
-.dockview-theme-qm .dv-tab {
+.dockview-theme-cos .dv-tab {
   padding: 0;
   background: transparent;
   min-width: 0;
@@ -8609,7 +8609,7 @@ h3.ambient-field-label {
   box-sizing: border-box;
 }
 
-.dockview-theme-qm .dv-single-tab .split-tab-actions {
+.dockview-theme-cos .dv-single-tab .split-tab-actions {
   display: none;
 }
 
@@ -8617,7 +8617,7 @@ h3.ambient-field-label {
   display: inline-flex;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .dv-tab {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .dv-tab {
   height: var(--split-tab-h);
   flex: 0 1 auto;
   width: max-content;
@@ -8629,17 +8629,17 @@ h3.ambient-field-label {
   margin-right: 4px;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .dv-tabs-container {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .dv-tabs-container {
   cursor: pointer;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-title {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-title {
   cursor: pointer;
   line-height: 18px;
   font-weight: 500;
 }
 
-.dockview-theme-qm
+.dockview-theme-cos
   .dv-groupview
   > .dv-tabs-and-actions-container:not(.dv-single-tab)
   .dv-tabs-container
@@ -8647,7 +8647,7 @@ h3.ambient-field-label {
   background-color: var(--secondary);
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .split-group-close {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .split-group-close {
   display: none;
 }
 
@@ -8751,14 +8751,14 @@ h3.ambient-field-label {
 }
 
 @media (hover: hover) {
-  .dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-actions {
+  .dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-actions {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.16s ease;
   }
 
-  .dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab):is(:hover, :focus-within) .split-pane-actions,
-  .dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-actions.menu-open {
+  .dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab):is(:hover, :focus-within) .split-pane-actions,
+  .dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-actions.menu-open {
     opacity: 1;
     pointer-events: auto;
   }
@@ -8811,7 +8811,7 @@ h3.ambient-field-label {
 }
 
 /* In the strip the shared hover wash needs to differ from the strip's own background. */
-.dockview-theme-qm .dv-tabs-and-actions-container .icon-btn:hover {
+.dockview-theme-cos .dv-tabs-and-actions-container .icon-btn:hover {
   background: color-mix(in srgb, var(--foreground) 7%, var(--secondary));
 }
 
@@ -8850,7 +8850,7 @@ h3.ambient-field-label {
   font-size: var(--font-21);
 }
 
-.split-canvas:not(.single-pane) .dockview-theme-qm .dv-tabs-and-actions-container .split-pane-actions .icon-btn {
+.split-canvas:not(.single-pane) .dockview-theme-cos .dv-tabs-and-actions-container .split-pane-actions .icon-btn {
   width: 27px;
   height: 27px;
   min-width: 27px;
@@ -8864,13 +8864,13 @@ h3.ambient-field-label {
   user-select: none;
 }
 
-.dockview-theme-qm .dv-sash:not(.dv-disabled)::before {
+.dockview-theme-cos .dv-sash:not(.dv-disabled)::before {
   content: "";
   position: absolute;
   inset: -3px;
 }
 
-.dockview-theme-qm .dv-sash::after {
+.dockview-theme-cos .dv-sash::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -8883,18 +8883,18 @@ h3.ambient-field-label {
   transition: opacity 0.12s ease;
 }
 
-.dockview-theme-qm .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash::after {
+.dockview-theme-cos .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash::after {
   width: 4px;
   height: min(32px, 50%);
 }
 
-.dockview-theme-qm .dv-split-view-container.dv-vertical > .dv-sash-container > .dv-sash::after {
+.dockview-theme-cos .dv-split-view-container.dv-vertical > .dv-sash-container > .dv-sash::after {
   width: min(32px, 50%);
   height: 4px;
 }
 
-.dockview-theme-qm .dv-sash:not(.dv-disabled):hover,
-.dockview-theme-qm .dv-sash.dv-active {
+.dockview-theme-cos .dv-sash:not(.dv-disabled):hover,
+.dockview-theme-cos .dv-sash.dv-active {
   background-image: linear-gradient(
     color-mix(in srgb, var(--primary) 30%, transparent),
     color-mix(in srgb, var(--primary) 30%, transparent)
@@ -8903,24 +8903,24 @@ h3.ambient-field-label {
   background-position: center;
 }
 
-.dockview-theme-qm .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash {
+.dockview-theme-cos .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash {
   background-size: 1px 100%;
 }
 
-.dockview-theme-qm .dv-split-view-container.dv-vertical > .dv-sash-container > .dv-sash {
+.dockview-theme-cos .dv-split-view-container.dv-vertical > .dv-sash-container > .dv-sash {
   background-size: 100% 1px;
 }
 
-.dockview-theme-qm .dv-sash:not(.dv-disabled):hover::after,
-.dockview-theme-qm .dv-sash.dv-active::after {
+.dockview-theme-cos .dv-sash:not(.dv-disabled):hover::after,
+.dockview-theme-cos .dv-sash.dv-active::after {
   opacity: 1;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:has(.dv-drop-target-dropzone) {
+.dockview-theme-cos .dv-tabs-and-actions-container:has(.dv-drop-target-dropzone) {
   background: color-mix(in srgb, var(--primary) 12%, var(--secondary));
 }
 
-.dockview-theme-qm .dv-drop-target-dropzone .dv-drop-target-selection {
+.dockview-theme-cos .dv-drop-target-dropzone .dv-drop-target-selection {
   border: 1px solid color-mix(in srgb, var(--foreground) 35%, var(--border));
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--foreground) 8%, transparent);
@@ -8938,7 +8938,7 @@ h3.ambient-field-label {
 @media (prefers-reduced-motion: reduce) {
   .split-canvas .dv-groupview,
   .split-tab-actions,
-  .dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-actions {
+  .dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-actions {
     transition: none;
   }
 }
@@ -11478,12 +11478,12 @@ h3.ambient-field-label {
     font-size: 16px;
     line-height: 1.55;
   }
-  :where(html:not(.desktop-embed)) .assistant-body :is(markdown-block, qm-markdown) pre code,
-  :where(html:not(.desktop-embed)) .user-bubble :is(markdown-block, qm-markdown) pre code {
+  :where(html:not(.desktop-embed)) .assistant-body :is(markdown-block, cos-markdown) pre code,
+  :where(html:not(.desktop-embed)) .user-bubble :is(markdown-block, cos-markdown) pre code {
     font-size: 13.5px;
   }
-  :where(html:not(.desktop-embed)) .assistant-body :is(markdown-block, qm-markdown) pre,
-  :where(html:not(.desktop-embed)) .user-bubble :is(markdown-block, qm-markdown) pre {
+  :where(html:not(.desktop-embed)) .assistant-body :is(markdown-block, cos-markdown) pre,
+  :where(html:not(.desktop-embed)) .user-bubble :is(markdown-block, cos-markdown) pre {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
   }
@@ -13001,7 +13001,7 @@ body.app-edit-embed .custom-chat-shell.app-edit-chat > .chat-bottom-dock {
   overflow-wrap: anywhere;
 }
 
-:is(markdown-block, qm-markdown).markdown-content table {
+:is(markdown-block, cos-markdown).markdown-content table {
   font-size: max(min(12px, calc(var(--chat-font-size) - 2px)), calc((var(--chat-font-size) - 2px) * var(--text-scale)));
   line-height: 1.65;
 }
@@ -13465,11 +13465,11 @@ body.app-edit-embed .custom-chat-shell.app-edit-chat > .chat-bottom-dock {
   display: none;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) :is(.split-pane-crumb, .split-pane-crumb-sep) {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) :is(.split-pane-crumb, .split-pane-crumb-sep) {
   display: none;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-parent {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-parent {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
@@ -13477,15 +13477,15 @@ body.app-edit-embed .custom-chat-shell.app-edit-chat > .chat-bottom-dock {
   margin-right: 4px;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-parent-icon {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-parent-icon {
   display: inline-flex;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-parent-label {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .split-pane-parent-label {
   display: none;
 }
 
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .bg-chip {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .bg-chip {
   padding: 0;
   background: transparent;
 }
@@ -14045,14 +14045,14 @@ body.app-edit-embed .custom-chat-shell.app-edit-chat > .chat-bottom-dock {
 .session-persona-open:hover {
   text-decoration: underline;
 }
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .session-persona-badge {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .session-persona-badge {
   flex: 0 1 auto;
   min-width: 0;
 }
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .session-persona-open {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .session-persona-open {
   min-width: 0;
 }
-.dockview-theme-qm .dv-tabs-and-actions-container:not(.dv-single-tab) .session-persona-open > span {
+.dockview-theme-cos .dv-tabs-and-actions-container:not(.dv-single-tab) .session-persona-open > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -14296,7 +14296,7 @@ html.dark .settings-card {
 }
 
 /* The one switch (switch.ts): white knob on a quiet track, the accent colour when on. */
-.qm-switch {
+.cos-switch {
   position: relative;
   display: inline-block;
   flex: none;
@@ -14306,7 +14306,7 @@ html.dark .settings-card {
   background: color-mix(in srgb, var(--foreground) 16%, transparent);
   transition: background-color 160ms ease;
 }
-.qm-switch::after {
+.cos-switch::after {
   content: "";
   position: absolute;
   top: 2px;
@@ -14320,26 +14320,26 @@ html.dark .settings-card {
     0 0 0 0.5px rgb(0 0 0 / 0.06);
   transition: transform 180ms cubic-bezier(0.3, 0.7, 0.4, 1);
 }
-.qm-switch.on,
-input:checked + .qm-switch {
+.cos-switch.on,
+input:checked + .cos-switch {
   background: var(--cta);
 }
-.qm-switch.on::after,
-input:checked + .qm-switch::after {
+.cos-switch.on::after,
+input:checked + .cos-switch::after {
   transform: translateX(14px);
 }
-input:focus-visible + .qm-switch,
-button:focus-visible .qm-switch {
+input:focus-visible + .cos-switch,
+button:focus-visible .cos-switch {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-input:disabled + .qm-switch,
-button:disabled .qm-switch {
+input:disabled + .cos-switch,
+button:disabled .cos-switch {
   opacity: 0.5;
 }
 @media (prefers-reduced-motion: reduce) {
-  .qm-switch,
-  .qm-switch::after {
+  .cos-switch,
+  .cos-switch::after {
     transition: none;
   }
 }
