@@ -23,7 +23,7 @@ export function nativeDocumentFormat(
   document: DocumentInput,
 ): "responses" | "anthropic" | "chat" | "google" | undefined {
   const gatewayCapability =
-    model.provider === "qm:gateway" ? resolveGatewayModel(model.id ?? "")?.documentInput : undefined;
+    model.provider === "cos:gateway" ? resolveGatewayModel(model.id ?? "")?.documentInput : undefined;
   const pdf = documentExtension(document) === "pdf";
   const vision = model.input?.includes("image") === true;
   if (model.api === "openai-responses" && (model.provider === "openai" || gatewayCapability === "files")) {
@@ -31,7 +31,7 @@ export function nativeDocumentFormat(
     if (["ods", "odp", "rtf"].includes(documentExtension(document))) return undefined;
     return "responses";
   }
-  if (model.api === "anthropic-messages" && ["anthropic", "qm:gateway"].includes(model.provider ?? "")) {
+  if (model.api === "anthropic-messages" && ["anthropic", "cos:gateway"].includes(model.provider ?? "")) {
     if ((pdf && vision) || isTextDocument(document)) return "anthropic";
   }
   if (model.api === "openai-completions" && pdf && vision) {
