@@ -1036,7 +1036,7 @@ describe("capability-token control plane (crons + webhooks + SOUL)", () => {
     assert.equal((await get("/v1/soul", { "x-agent-capability": await capChannel("U8") })).status, 200);
   });
 
-  it("a live bot QM knows as an app retains private-channel tools without a Slack user principal; others do not", async () => {
+  it("a live bot COS knows as an app retains private-channel tools without a Slack user principal; others do not", async () => {
     await built.directory.replaceChannels(
       [{ channelId: "C", name: "eng", isPrivate: true }],
       ["admin-alice", "U1", "U2"].map((principalId) => ({ channelId: "C", principalId })),
