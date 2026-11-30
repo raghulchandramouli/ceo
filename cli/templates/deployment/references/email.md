@@ -2,13 +2,13 @@
 
 Ordinary sign-in uses the built-in `auth` broker, which emails a one-time link.
 Administrators can start without email: leave the sender and selected transport's
-credentials unset, then run `qm admin-login` after deployment. It prints a private,
+credentials unset, then run `cos admin-login` after deployment. It prints a private,
 single-use login link valid for five minutes. The selected account must already
 have `org_admin` access. Other users need email or an external identity provider.
 
 A deployment can also start with password sign-in: hash a password with
 `node plugins/auth/src/hash-password.ts admin@example.com` and store the result
-with `qm secrets set AUTH_PASSWORD_USERS ...`. The address must also be allowed
+with `cos secrets set AUTH_PASSWORD_USERS ...`. The address must also be allowed
 to sign in. Treat this as an onboarding aid and move to email links or an
 identity provider once the deployment is running (see `plugins/auth/README.md`).
 
@@ -17,11 +17,11 @@ relay works and there is no DNS wait. Pick Resend only when the operator
 prefers it and has DNS control over a domain they are happy to send from.
 
 Set `env.auth.AUTH_EMAIL_TRANSPORT` to `resend` or `smtp` before collecting
-secrets, then run `npm exec qm -- setup` and choose to configure email. It prompts
+secrets, then run `npm exec cos -- setup` and choose to configure email. It prompts
 for exactly the credentials that choice needs and generates every signing key
 itself. Email sign-in activates when the sender and every selected credential
-are present. Missing credentials disable email sign-in without stopping QM or
-`qm admin-login`, even if a sender is still configured.
+are present. Missing credentials disable email sign-in without stopping COS or
+`cos admin-login`, even if a sender is still configured.
 
 ## What you can do, and what only the operator can
 
@@ -32,13 +32,13 @@ are present. Missing credentials disable email sign-in without stopping QM or
 | Mint the Resend API key                             | operator, or you if they hand you console access |
 | **Add the domain's DNS records**                    | **operator — needs DNS control**                 |
 | Obtain SMTP host, username, password                | operator                                         |
-| Enter the values into `.env` through `qm setup`     | you                                              |
+| Enter the values into `.env` through `cos setup`    | you                                              |
 | Confirm a real sign-in link arrives                 | operator, in their inbox                         |
 
 Domain verification is the step most likely to stall an otherwise-autonomous
 deploy: it needs registrar or DNS-provider access you will not have. Raise it
 with the operator early, before you start collecting secrets, rather than
-discovering it at `qm doctor`.
+discovering it at `cos doctor`.
 
 ## Resend
 
@@ -46,13 +46,13 @@ discovering it at `qm doctor`.
 2. Under **Domains**, add the sending domain and publish the DKIM/SPF records
    Resend prints. This requires DNS control and can take minutes to hours to
    verify. Sending from an unverified domain fails at delivery time, not at
-   `qm doctor`.
+   `cos doctor`.
 3. Under **API keys** (<https://resend.com/api-keys>), create a key with send
    access. It starts with `re_`.
-4. `qm setup` collects it as `RESEND_API_KEY` and the verified sender as
+4. `cos setup` collects it as `RESEND_API_KEY` and the verified sender as
    `AUTH_EMAIL_FROM` (for example `Acme <no-reply@acme.com>`).
 
-`qm doctor` calls the Resend API to prove the key is accepted. It cannot prove
+`cos doctor` calls the Resend API to prove the key is accepted. It cannot prove
 the domain is verified — check the Domains page.
 
 ## SMTP
@@ -60,7 +60,7 @@ the domain is verified — check the Domains page.
 Any relay works: Postmark, Amazon SES, SendGrid, Fastmail, Google Workspace, or
 the operator's own mail server. Collect the host, username, and password.
 
-`qm setup` collects `SMTP_HOST`, `SMTP_USERNAME`, and `SMTP_PASSWORD`. Two
+`cos setup` collects `SMTP_HOST`, `SMTP_USERNAME`, and `SMTP_PASSWORD`. Two
 optional settings live in `env.auth`:
 
 - `SMTP_PORT` defaults to `587`.
@@ -68,7 +68,7 @@ optional settings live in `env.auth`:
   otherwise. `none` is refused in production, and a relay that does not
   advertise STARTTLS is refused rather than sent credentials in cleartext.
 
-`qm doctor` proves the relay is reachable and answers. It does not authenticate;
+`cos doctor` proves the relay is reachable and answers. It does not authenticate;
 wrong credentials surface on the first real send.
 
 ### Gmail / Google Workspace app password
@@ -80,7 +80,7 @@ account, no DNS wait.
    passwords with it on.
 2. Operator visits <https://myaccount.google.com/apppasswords>, creates an app
    password, and hands you the 16-character value.
-3. `qm setup` values: `SMTP_HOST` is `smtp.gmail.com`, `SMTP_USERNAME` is the
+3. `cos setup` values: `SMTP_HOST` is `smtp.gmail.com`, `SMTP_USERNAME` is the
    full address of the account that minted the app password, `SMTP_PASSWORD` is
    the app password (spaces optional).
 4. Set `AUTH_EMAIL_FROM` to that same address — Gmail rewrites the From header
@@ -100,7 +100,7 @@ SES works without owning a domain: verify a single email address instead.
    and click the verification link SES sends to it.
 2. Under **SMTP settings**, create SMTP credentials (an IAM user with a
    generated SMTP password — not the AWS access key itself).
-3. `qm setup` values: `SMTP_HOST` is the region endpoint (for example
+3. `cos setup` values: `SMTP_HOST` is the region endpoint (for example
    `email-smtp.us-east-1.amazonaws.com`), `SMTP_USERNAME` and `SMTP_PASSWORD`
    are the generated SMTP credentials, and `AUTH_EMAIL_FROM` is the verified
    address.
@@ -114,7 +114,7 @@ recipient.
 ## Invitation emails for external users
 
 Admins invite people outside the organization from the admin Users tab or by
-chatting with QM. Core emails those invitations through Resend, so the CLI
+chatting with COS. Core emails those invitations through Resend, so the CLI
 delivers `RESEND_API_KEY` and `AUTH_EMAIL_FROM` to core as well as to the
 broker. Both are optional on core: without them the invitation is still created
 and the admin shares the sign-in link by hand. Core also receives
@@ -126,7 +126,7 @@ refused as an external user; those people sign in directly.
 Set one of these, or the broker refuses to start:
 
 - `env.auth.AUTH_ALLOWED_EMAIL_DOMAIN` for a whole domain, or
-- `AUTH_ALLOWED_EMAILS` in `.env` for named addresses — `qm setup` derives it
+- `AUTH_ALLOWED_EMAILS` in `.env` for named addresses — `cos setup` derives it
   from `ADMIN_GRANTS` so the administrator's address is typed once.
 
 ## Using an external identity provider instead
