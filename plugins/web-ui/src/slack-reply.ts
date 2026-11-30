@@ -11,7 +11,7 @@ import { toSlackWire } from "./mention-wire";
 import type { SlackSending } from "./slack-outbox";
 
 const FOCUS_REFRESH_MS = 60_000;
-const KNOWN_KEY = "qm-slack-reply-known";
+const KNOWN_KEY = "cos-slack-reply-known";
 type Known = { user: string; connected: boolean; label: string };
 type Participant = { name: string; id: string };
 const SLACK_USER = /^[UW][A-Z0-9]{6,}$/;
@@ -197,9 +197,9 @@ export class SlackReply extends LitElement {
         ${this.error ? html`<div class="composer-error" role="alert">${this.error}</div>` : nothing}
       </div>`;
     return html`<div class="slack-reply-box">
-      ${this.linkAvailable ? html`<qm-slack-account .user=${this.user} .reply=${true} @slack-linked=${this.refresh}></qm-slack-account>` : nothing}
+      ${this.linkAvailable ? html`<cos-slack-account .user=${this.user} .reply=${true} @slack-linked=${this.refresh}></cos-slack-account>` : nothing}
       ${this.error ? html`<p class="slack-account-error" role="alert">${this.error} <button class="btn" @click=${this.refresh}>Check connection</button></p>` : nothing}
     </div>`;
   }
 }
-if (!customElements.get("qm-slack-reply")) customElements.define("qm-slack-reply", SlackReply);
+if (!customElements.get("cos-slack-reply")) customElements.define("cos-slack-reply", SlackReply);
