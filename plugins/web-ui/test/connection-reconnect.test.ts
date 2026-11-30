@@ -28,12 +28,12 @@ test("a connection missing configured permissions can be reconnected or disconne
     assert.equal(app.getAttribute("aria-label"), "Reconnect Gmail");
     assert.equal(widget.querySelector(".connection-card-status")?.textContent?.trim(), "Needs new permissions");
     app.click();
-    await settle(() => JSON.parse(sessionStorage.getItem("qm-connection-return:test:tester") ?? "{}").accountId);
+    await settle(() => JSON.parse(sessionStorage.getItem("cos-connection-return:test:tester") ?? "{}").accountId);
     assert.deepEqual(
       posts.map((post) => [post.path, post.body.toolkit]),
       [["/api/composio/authorize", "gmail"]],
     );
-    const attempt = JSON.parse(sessionStorage.getItem("qm-connection-return:test:tester")!);
+    const attempt = JSON.parse(sessionStorage.getItem("cos-connection-return:test:tester")!);
     assert.deepEqual([attempt.accountId, attempt.replaces], ["ca_new", "ca_old"]);
 
     await settle(() => !widget.querySelector<HTMLButtonElement>(".connection-card .kc-text-action")?.disabled);
