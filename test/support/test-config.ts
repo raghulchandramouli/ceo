@@ -22,7 +22,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     capabilitySecret: TEST_CAPABILITY_SECRET,
     sandboxBackend: "sprites" as const,
     spritesSandbox: { token: "test-token" },
-    dataDir: overrides.dataDir ?? mkdtempSync(join(tmpdir(), "qm-test-")),
+    dataDir: overrides.dataDir ?? mkdtempSync(join(tmpdir(), "cos-test-")),
     ...overrides,
   };
 }
