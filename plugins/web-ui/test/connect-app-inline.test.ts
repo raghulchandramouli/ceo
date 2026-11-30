@@ -11,7 +11,7 @@ test("a card for one app shows only that app and continues the chat after a veri
   try {
     await h.boot();
     const connected: string[] = [];
-    const other = Object.assign(document.createElement("qm-onboarding-welcome"), {
+    const other = Object.assign(document.createElement("cos-onboarding-welcome"), {
       me: { org: "test", user: "tester" },
       widget: "apps",
       setupOnly: true,
@@ -19,7 +19,7 @@ test("a card for one app shows only that app and continues the chat after a veri
       returnKey: "reply:0:0:0",
       onConnected: (name: string) => connected.push(`other:${name}`),
     });
-    const scoped = Object.assign(document.createElement("qm-onboarding-welcome"), {
+    const scoped = Object.assign(document.createElement("cos-onboarding-welcome"), {
       me: { org: "test", user: "tester" },
       widget: "apps",
       setupOnly: true,
@@ -27,7 +27,7 @@ test("a card for one app shows only that app and continues the chat after a veri
       returnKey: "reply:1:0:0",
       onConnected: (name: string) => connected.push(name),
     });
-    const twin = Object.assign(document.createElement("qm-onboarding-welcome"), {
+    const twin = Object.assign(document.createElement("cos-onboarding-welcome"), {
       me: { org: "test", user: "tester" },
       widget: "apps",
       setupOnly: true,
@@ -35,9 +35,9 @@ test("a card for one app shows only that app and continues the chat after a veri
       returnKey: "reply:1:0:0",
       onConnected: (name: string) => connected.push(`twin:${name}`),
     });
-    const g = Object.assign(document.createElement("qm-onboarding-welcome"), { widget: "apps", toolkit: "granola" });
+    const g = Object.assign(document.createElement("cos-onboarding-welcome"), { widget: "apps", toolkit: "granola" });
     document.querySelector(".message-stack")!.append(other, scoped, twin, g);
-    for (let i = 0; i < 100 && sessionStorage.getItem("qm-connection-return:test:tester"); i++)
+    for (let i = 0; i < 100 && sessionStorage.getItem("cos-connection-return:test:tester"); i++)
       await new Promise((resolve) => setTimeout(resolve, 5));
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.deepEqual(connected, ["Gmail"]);
