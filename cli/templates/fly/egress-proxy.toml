@@ -1,9 +1,9 @@
-app = "qm-egress-proxy"
+app = "cos-egress-proxy"
 primary_region = "sjc"
 
 [env]
-  QM_DEPLOYMENT_ID = "qm-v2:personal:acme:qm"
-  CORE_API_URL = "http://qm-core.internal:8080"
+  COS_DEPLOYMENT_ID = "cos-v2:personal:acme:cos"
+  CORE_API_URL = "http://cos-core.internal:8080"
   CORE_ORG_ID = "acme"
 
 [[services]]
