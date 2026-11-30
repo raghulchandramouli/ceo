@@ -1,84 +1,84 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
-contextBridge.exposeInMainWorld("qmDesktop", {
+contextBridge.exposeInMainWorld("cosDesktop", {
   platform: process.platform,
-  openBrowser: (url) => ipcRenderer.invoke("qm:open-browser", url),
+  openBrowser: (url) => ipcRenderer.invoke("cos:open-browser", url),
   computer: {
-    call: (args, clientId, deadline) => ipcRenderer.invoke("qm:computer-call", args, clientId, deadline),
-    stop: (clientId) => ipcRenderer.invoke("qm:computer-stop", clientId),
+    call: (args, clientId, deadline) => ipcRenderer.invoke("cos:computer-call", args, clientId, deadline),
+    stop: (clientId) => ipcRenderer.invoke("cos:computer-stop", clientId),
   },
 });
 
 window.addEventListener("DOMContentLoaded", () => {
   const root = document.documentElement;
   const mac = process.platform === "darwin";
-  root.dataset.qmDesktop = process.platform;
+  root.dataset.cosDesktop = process.platform;
   const style = document.createElement("style");
   style.textContent = `
-    html[data-qm-desktop="darwin"] body { padding-top: 48px; }
-    html[data-qm-desktop="darwin"] body::before {
+    html[data-cos-desktop="darwin"] body { padding-top: 48px; }
+    html[data-cos-desktop="darwin"] body::before {
       content: ""; position: fixed; inset: 0 0 auto; height: 48px;
       background: var(--background, #f5f4f0); z-index: 100;
       -webkit-app-region: drag;
     }
-    html[data-qm-desktop="darwin"] .layout { height: calc(100dvh - 48px); }
-    html[data-qm-desktop="darwin"] .layout.bannered {
+    html[data-cos-desktop="darwin"] .layout { height: calc(100dvh - 48px); }
+    html[data-cos-desktop="darwin"] .layout.bannered {
       height: calc(100dvh - 86px - env(safe-area-inset-top));
     }
-    html[data-qm-desktop="darwin"] .top-banner { top: 48px; }
-    html[data-qm-desktop="darwin"] header.top { top: 48px; }
-    html[data-qm-desktop="darwin"] #app-view #main .admin-inner { margin-inline: 0; }
+    html[data-cos-desktop="darwin"] .top-banner { top: 48px; }
+    html[data-cos-desktop="darwin"] header.top { top: 48px; }
+    html[data-cos-desktop="darwin"] #app-view #main .admin-inner { margin-inline: 0; }
     @media (min-width: 901px) {
-      html[data-qm-desktop="darwin"]:has(.admin-app:not(.hidden)) body { padding-top: 0; }
-      html[data-qm-desktop="darwin"]:has(.admin-app:not(.hidden)) body::before { display: none; }
-      html[data-qm-desktop="darwin"]:has(.admin-app:not(.hidden)) header.top {
+      html[data-cos-desktop="darwin"]:has(.admin-app:not(.hidden)) body { padding-top: 0; }
+      html[data-cos-desktop="darwin"]:has(.admin-app:not(.hidden)) body::before { display: none; }
+      html[data-cos-desktop="darwin"]:has(.admin-app:not(.hidden)) header.top {
         top: 0; -webkit-app-region: drag;
       }
-      html[data-qm-desktop="darwin"] .admin-sidebar { top: 0; height: 100dvh; }
-      html[data-qm-desktop="darwin"] .admin-sidebar .brand {
+      html[data-cos-desktop="darwin"] .admin-sidebar { top: 0; height: 100dvh; }
+      html[data-cos-desktop="darwin"] .admin-sidebar .brand {
         min-height: 56px; padding-left: 92px; -webkit-app-region: drag; user-select: none;
       }
-      html[data-qm-desktop="darwin"] header.top :is(a, button, input, select) {
+      html[data-cos-desktop="darwin"] header.top :is(a, button, input, select) {
         -webkit-app-region: no-drag;
       }
     }
     @media (max-width: 900px) {
-      html[data-qm-desktop="darwin"] .admin-sidebar { top: calc(48px + var(--header-total-h)); }
+      html[data-cos-desktop="darwin"] .admin-sidebar { top: calc(48px + var(--header-total-h)); }
     }
     @media (max-width: 860px) {
-      html[data-qm-desktop="darwin"] .layout { top: 48px; }
+      html[data-cos-desktop="darwin"] .layout { top: 48px; }
     }
     @media (min-width: 861px) {
-      html[data-qm-desktop="darwin"]:has(.layout:not(.bannered)) body { padding-top: 0; }
-      html[data-qm-desktop="darwin"]:has(.layout:not(.bannered)) body::before { display: none; }
-      html[data-qm-desktop="darwin"] .layout:not(.bannered) { height: 100dvh; --rail-w: 100px; }
-      html[data-qm-desktop="darwin"] .layout:not(.bannered) .sidebar { padding-top: 0; }
-      html[data-qm-desktop="darwin"] .layout:not(.bannered) .brand {
+      html[data-cos-desktop="darwin"]:has(.layout:not(.bannered)) body { padding-top: 0; }
+      html[data-cos-desktop="darwin"]:has(.layout:not(.bannered)) body::before { display: none; }
+      html[data-cos-desktop="darwin"] .layout:not(.bannered) { height: 100dvh; --rail-w: 100px; }
+      html[data-cos-desktop="darwin"] .layout:not(.bannered) .sidebar { padding-top: 0; }
+      html[data-cos-desktop="darwin"] .layout:not(.bannered) .brand {
         height: 56px; min-height: 56px; box-sizing: border-box; padding: 0 8px 0 92px;
         justify-content: flex-end; -webkit-app-region: drag; user-select: none;
       }
-      html[data-qm-desktop="darwin"] .layout:not(.bannered) .brand-lockup { display: none; }
-      html[data-qm-desktop="darwin"] .layout:not(.bannered).sidebar-closed .brand {
+      html[data-cos-desktop="darwin"] .layout:not(.bannered) .brand-lockup { display: none; }
+      html[data-cos-desktop="darwin"] .layout:not(.bannered).sidebar-closed .brand {
         height: 96px; min-height: 96px; padding: 48px 0 8px; justify-content: center;
       }
-      html[data-qm-desktop="darwin"] .brand button { -webkit-app-region: no-drag; }
-      html[data-qm-desktop="darwin"] .single-pane .dv-tabs-and-actions-container,
-      html[data-qm-desktop="darwin"] .chat-topbar { -webkit-app-region: drag; }
-      html[data-qm-desktop="darwin"] .dv-tabs-and-actions-container :is(button, a, input, [role="tab"], .dv-tab, .dv-right-actions-container),
-      html[data-qm-desktop="darwin"] .chat-topbar :is(button, a, input, [role="tab"]) {
+      html[data-cos-desktop="darwin"] .brand button { -webkit-app-region: no-drag; }
+      html[data-cos-desktop="darwin"] .single-pane .dv-tabs-and-actions-container,
+      html[data-cos-desktop="darwin"] .chat-topbar { -webkit-app-region: drag; }
+      html[data-cos-desktop="darwin"] .dv-tabs-and-actions-container :is(button, a, input, [role="tab"], .dv-tab, .dv-right-actions-container),
+      html[data-cos-desktop="darwin"] .chat-topbar :is(button, a, input, [role="tab"]) {
         -webkit-app-region: no-drag;
       }
     }
-    html[data-qm-desktop="darwin"] .single-pane .dv-tabs-and-actions-container .dv-tab {
+    html[data-cos-desktop="darwin"] .single-pane .dv-tabs-and-actions-container .dv-tab {
       -webkit-app-region: drag; user-select: none;
     }
-    html[data-qm-desktop="darwin"] .single-pane .dv-tab :is(button, a, input) {
+    html[data-cos-desktop="darwin"] .single-pane .dv-tab :is(button, a, input) {
       -webkit-app-region: no-drag;
     }
-    [data-qm-shortcut] { position: relative; }
-    html[data-qm-shortcuts] [data-qm-shortcut] { padding-right: 48px !important; }
-    [data-qm-shortcut]::after {
-      content: attr(data-qm-shortcut); display: none; position: absolute; right: 7px;
+    [data-cos-shortcut] { position: relative; }
+    html[data-cos-shortcuts] [data-cos-shortcut] { padding-right: 48px !important; }
+    [data-cos-shortcut]::after {
+      content: attr(data-cos-shortcut); display: none; position: absolute; right: 7px;
       top: 50%; transform: translateY(-50%); min-width: 28px; height: 20px;
       align-items: center; justify-content: center; box-sizing: border-box;
       padding: 0 4px; border: 1px solid var(--border, #ddd); border-radius: 5px;
@@ -86,18 +86,18 @@ window.addEventListener("DOMContentLoaded", () => {
       font: 11px ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums;
       pointer-events: none;
     }
-    html[data-qm-shortcuts] [data-qm-shortcut]::after { display: flex; }
-    html[data-qm-shortcuts] .session-row:has([data-qm-shortcut]) .session-menu { visibility: hidden; }
+    html[data-cos-shortcuts] [data-cos-shortcut]::after { display: flex; }
+    html[data-cos-shortcuts] .session-row:has([data-cos-shortcut]) .session-menu { visibility: hidden; }
   `;
   document.head.append(style);
   let links = [];
   let held = false;
   const clear = () => {
     held = false;
-    delete root.dataset.qmShortcuts;
+    delete root.dataset.cosShortcuts;
   };
   const refresh = () => {
-    for (const link of links) delete link.dataset.qmShortcut;
+    for (const link of links) delete link.dataset.cosShortcut;
     const seen = new Set();
     links = [...document.querySelectorAll("#sidebar-body .session-row[data-session-id] > a.session[href]")]
       .filter((link) => {
@@ -108,16 +108,16 @@ window.addEventListener("DOMContentLoaded", () => {
       })
       .slice(0, 9);
     links.forEach((link, index) => {
-      link.dataset.qmShortcut = `${mac ? "⌘" : "Ctrl "}${index + 1}`;
+      link.dataset.cosShortcut = `${mac ? "⌘" : "Ctrl "}${index + 1}`;
     });
   };
-  ipcRenderer.on("qm:cycle-tab", (_event, step) => {
+  ipcRenderer.on("cos:cycle-tab", (_event, step) => {
     if (document.querySelector('dialog[open], [aria-modal="true"]:not(.sidebar)')) return;
-    window.dispatchEvent(new CustomEvent("qm:cycle-tab", { detail: step }));
+    window.dispatchEvent(new CustomEvent("cos:cycle-tab", { detail: step }));
   });
-  ipcRenderer.on("qm:new-session", () => {
+  ipcRenderer.on("cos:new-session", () => {
     if (document.querySelector('dialog[open], [aria-modal="true"]:not(.sidebar)')) return;
-    window.dispatchEvent(new CustomEvent("qm:new-session"));
+    window.dispatchEvent(new CustomEvent("cos:new-session"));
   });
   window.addEventListener(
     "keydown",
@@ -133,7 +133,7 @@ window.addEventListener("DOMContentLoaded", () => {
       }
       refresh();
       held = true;
-      root.dataset.qmShortcuts = "";
+      root.dataset.cosShortcuts = "";
       const index = /^[1-9]$/.test(event.key) ? Number(event.key) - 1 : -1;
       const link = links[index];
       if (!link) return;
