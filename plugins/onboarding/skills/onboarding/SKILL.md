@@ -97,15 +97,15 @@ The web checklist includes the walkthrough and written instructions. Do not embe
 second GIF alongside it. On other surfaces, use this walkthrough with the admin
 skill's instructions; on surfaces without inline images, share its link:
 
-![Generate and copy a Slack app configuration access token](https://raw.githubusercontent.com/yc-software/qm/main/docs/images/slack-app-config-token-setup.gif)
+![Generate and copy a Slack app configuration access token](https://raw.githubusercontent.com/yc-software/cos/main/docs/images/slack-app-config-token-setup.gif)
 
 The walkthrough uses a demo workspace and shows generation and copying. Have them
-select their own workspace and paste the access token only into QM's secure setup
+select their own workspace and paste the access token only into COS's secure setup
 form, never into chat.
 
 ### Personal connections
 
-Check Composio availability through `GET /v1/composio/toolkits` on the authenticated QM API. When available
+Check Composio availability through `GET /v1/composio/toolkits` on the authenticated COS API. When available
 in web chat, show the `::connect-apps{}` app picker instead of listing apps or links. Write each card
 directive as its own paragraph, outside code fences and quotations; both may share a reply. Keep plain
 links on other surfaces and for apps that connect elsewhere. Load the composio skill with the skills tool
