@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const entry = fileURLToPath(import.meta.resolve("devbar.sh"));
 const version = JSON.parse(await readFile(resolve(dirname(entry), "../package.json"), "utf8")).version;
-if (version !== "1.1.0") throw new Error("Review the QM Devbar adapter before upgrading devbar.sh");
+if (version !== "1.1.0") throw new Error("Review the COS Devbar adapter before upgrading devbar.sh");
 const replaceRequired = (source, search, replacement) => {
   if (!source.includes(search)) throw new Error(`Devbar adapter mismatch: ${search}`);
   return source.replace(search, replacement);
@@ -28,11 +28,11 @@ await build({
   define: { "process.env.NODE_ENV": '"production"' },
   plugins: [
     {
-      name: "qm-devbar",
+      name: "cos-devbar",
       setup(builder) {
         builder.onLoad({ filter: /devbar\.sh\/dist\/index\.js$/ }, async () => {
           let source = await readFile(entry, "utf8");
-          source = `import { flushSync as qmFlushSync } from "react-dom";\nimport { readTextSelection, resolveTextSelection } from ${JSON.stringify(resolve(root, "plugins/web-ui/src/app-text-selection.ts"))};\n${source}`;
+          source = `import { flushSync as cosFlushSync } from "react-dom";\nimport { readTextSelection, resolveTextSelection } from ${JSON.stringify(resolve(root, "plugins/web-ui/src/app-text-selection.ts"))};\n${source}`;
           const selectStart = source.indexOf("function SelectOverlay(");
           const selectEnd = source.indexOf("function DrawOverlay(", selectStart);
           let select = source.slice(selectStart, selectEnd);
@@ -159,7 +159,7 @@ await build({
           source = replaceRequired(
             source,
             'state.activeMode === "select" && /* @__PURE__ */ jsx10(SelectOverlay, {',
-            '(state.activeMode === "select" || (qmChatOpen && !state.activeMode)) && /* @__PURE__ */ jsx10(SelectOverlay, { passive: state.activeMode !== "select",',
+            '(state.activeMode === "select" || (cosChatOpen && !state.activeMode)) && /* @__PURE__ */ jsx10(SelectOverlay, { passive: state.activeMode !== "select",',
           );
           source = replaceBetween(
             source,
@@ -202,7 +202,7 @@ await build({
           source = replaceRequired(
             source,
             "Pick a tool, mark up the page, then export the whole thing as a prompt.",
-            "Pick a tool and mark up the page. Annotations appear automatically as attachments in QM chat.",
+            "Pick a tool and mark up the page. Annotations appear automatically as attachments in COS chat.",
           );
           source = replaceRequired(
             source,
@@ -219,11 +219,11 @@ await build({
             source = source.slice(0, start) + source.slice(end);
           }
           source = replaceRequired(source, "  xpath: false,", "  xpath: true,");
-          source = source.replaceAll('"devbar-settings-v2"', '"qm-app-annotate-settings-v1"');
+          source = source.replaceAll('"devbar-settings-v2"', '"cos-app-annotate-settings-v1"');
           source = replaceRequired(
             source,
             "const [activeMode, setActiveMode] = useState9(null);",
-            'const [activeMode, setActiveMode] = useState9(document.documentElement.dataset.qmAnnotating === "true" ? "select" : null);',
+            'const [activeMode, setActiveMode] = useState9(document.documentElement.dataset.cosAnnotating === "true" ? "select" : null);',
           );
           source = replaceRequired(
             source,
@@ -308,20 +308,20 @@ await build({
           source = replaceRequired(
             source,
             anchor,
-            `const qmAnnotatingRef = useRef10(document.documentElement.dataset.qmAnnotating === "true");
-        const [qmChatOpen, setQmChatOpen] = useState10(document.documentElement.dataset.qmChatOpen === "true");
+            `const cosAnnotatingRef = useRef10(document.documentElement.dataset.cosAnnotating === "true");
+        const [cosChatOpen, setCosChatOpen] = useState10(document.documentElement.dataset.cosChatOpen === "true");
         useEffect11(() => {
           onSubmit?.(buildPayload(state.annotations, promptTemplate, settings, task));
         }, [state.annotations, onSubmit]);
         useEffect11(() => {
           const hide = (event) => {
-            if (event.source === window.parent && event.origin === location.origin && event.data?.type === "qm:devbar-toggle" ) {
-              qmFlushSync(() => {
-                setQmChatOpen(Boolean(event.data.chatOpen));
-                if (event.data.on && !qmAnnotatingRef.current) startTool("select");
-                else if (!event.data.on && qmAnnotatingRef.current) { state.deactivateTool(); setPanelOpen(false); }
+            if (event.source === window.parent && event.origin === location.origin && event.data?.type === "cos:devbar-toggle" ) {
+              cosFlushSync(() => {
+                setCosChatOpen(Boolean(event.data.chatOpen));
+                if (event.data.on && !cosAnnotatingRef.current) startTool("select");
+                else if (!event.data.on && cosAnnotatingRef.current) { state.deactivateTool(); setPanelOpen(false); }
               });
-              qmAnnotatingRef.current = Boolean(event.data.on);
+              cosAnnotatingRef.current = Boolean(event.data.on);
             }
           };
           window.addEventListener("message", hide);
@@ -341,7 +341,7 @@ await build({
           source = source.replaceAll(
             "const onKeyDown = (e) => {",
             `const onKeyDown = (e) => {
-            if (document.documentElement.dataset.qmAnnotating !== 'true' || e.isComposing || e.repeat || e.target.closest?.('input,textarea,select,[contenteditable], [data-devbar="quote"]')) return;`,
+            if (document.documentElement.dataset.cosAnnotating !== 'true' || e.isComposing || e.repeat || e.target.closest?.('input,textarea,select,[contenteditable], [data-devbar="quote"]')) return;`,
           );
           return { contents: source, loader: "js", resolveDir: dirname(entry) };
         });
