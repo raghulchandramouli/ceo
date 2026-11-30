@@ -129,15 +129,15 @@ test("relayRecord falls back to the deployment key when the scope has none", asy
 
 test("relayRecord passes the environment it was given and nothing else", async () => {
   const { bin, marker } = stub(
-    `import { writeFileSync } from "node:fs";\nwriteFileSync(MARKER, process.env.QM_SECRET ?? "<unset>");\n`,
+    `import { writeFileSync } from "node:fs";\nwriteFileSync(MARKER, process.env.COS_SECRET ?? "<unset>");\n`,
   );
-  const before = process.env.QM_SECRET;
-  process.env.QM_SECRET = "leaked";
+  const before = process.env.COS_SECRET;
+  process.env.COS_SECRET = "leaked";
   try {
     await relayRecord(bin, capture, undefined, { env: { PATH: process.env.PATH } });
   } finally {
-    if (before === undefined) delete process.env.QM_SECRET;
-    else process.env.QM_SECRET = before;
+    if (before === undefined) delete process.env.COS_SECRET;
+    else process.env.COS_SECRET = before;
   }
   assert.equal(readFileSync(marker, "utf8"), "<unset>");
 });
