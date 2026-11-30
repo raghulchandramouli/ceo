@@ -3,7 +3,7 @@ import { runTenantCommand, TenantCommandError } from "../src/tenants/operator.ts
 
 const url = process.env.DATABASE_URL;
 if (!url) {
-  console.error("qm tenant needs DATABASE_URL set to the database owner login");
+  console.error("cos tenant needs DATABASE_URL set to the database owner login");
   process.exit(2);
 }
 const db = createPgPool(url);
