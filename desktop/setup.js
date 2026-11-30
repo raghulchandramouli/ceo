@@ -3,12 +3,12 @@ const input = window.document.querySelector("input");
 const button = window.document.querySelector("button");
 const buttonLabel = window.document.querySelector(".button-label");
 const status = window.document.querySelector("#login-status");
-window.qm.onLoginStatus((message) => {
+window.cos.onLoginStatus((message) => {
   status.textContent = message;
 });
 const error = window.document.querySelector("#error");
 
-window.qm
+window.cos
   .currentInstance()
   .then((result) => {
     input.value = result.url;
@@ -24,7 +24,7 @@ form.addEventListener("submit", async (event) => {
   input.removeAttribute("aria-invalid");
   error.textContent = "";
   try {
-    const result = await window.qm.connect(input.value.trim());
+    const result = await window.cos.connect(input.value.trim());
     if (result.error) {
       error.textContent = result.error;
       input.setAttribute("aria-invalid", "true");
@@ -34,6 +34,6 @@ form.addEventListener("submit", async (event) => {
     error.textContent = reason.message;
   } finally {
     button.disabled = false;
-    buttonLabel.textContent = "Open QM";
+    buttonLabel.textContent = "Open COS";
   }
 });
