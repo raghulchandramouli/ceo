@@ -46,7 +46,7 @@ function personalBrain(record: MemoryRegistry = EMPTY_MEMORY_REGISTRY, body: Rec
     {
       preset: "gbrain-v1",
       url: "https://brain.acme.example/mcp",
-      clientId: "qm-personal",
+      clientId: "cos-personal",
       clientSecret: "personal-secret",
       label: "Acme personal memory",
       ...body,
@@ -185,7 +185,7 @@ test("the registry refuses a brain on a loopback or private address", () => {
     refused(
       () => personalBrain(EMPTY_MEMORY_REGISTRY, { url }),
       400,
-      /public address: QM never calls a registry brain on a private network/,
+      /public address: COS never calls a registry brain on a private network/,
     );
   assert.equal(personalBrain().brains[0]!.url, "https://brain.acme.example/mcp");
 });
@@ -218,7 +218,7 @@ test("the env validator's rules apply to registry brains", () => {
   );
 });
 
-test("each binding QM can't serve names its reason", () => {
+test("each binding COS can't serve names its reason", () => {
   let record = personalBrain();
   record = putBinding(record, "alice", { brain: "acme-personal", scope: personalScope("U1") }, change);
   record = putBrain(record, "acme-personal", { url: "https://brain2.acme.example/mcp" }, change);
@@ -262,14 +262,14 @@ test("each binding QM can't serve names its reason", () => {
 
 test("a brain keeps its client credentials exactly as sent", () => {
   const record = putBinding(
-    personalBrain(EMPTY_MEMORY_REGISTRY, { clientId: " qm-personal ", clientSecret: "\tpadded secret " }),
+    personalBrain(EMPTY_MEMORY_REGISTRY, { clientId: " cos-personal ", clientSecret: "\tpadded secret " }),
     "everyone",
     { brain: "acme-personal", scope: "personal" },
     change,
   );
   const [provider] = resolveMemoryRegistry(record, change).config.providers;
   assert.ok(provider?.type === "mcp");
-  assert.deepEqual(provider.read.auth, { clientId: " qm-personal ", clientSecret: "\tpadded secret " });
+  assert.deepEqual(provider.read.auth, { clientId: " cos-personal ", clientSecret: "\tpadded secret " });
   refused(
     () => personalBrain(EMPTY_MEMORY_REGISTRY, { clientSecret: " \t " }),
     400,
@@ -292,7 +292,7 @@ test("moving a brain drops its secret, and a brain with bindings can't be delete
 
 const ALICE_BRAIN = memberBrainId("U1");
 const aliceBrain = (record: MemoryRegistry = EMPTY_MEMORY_REGISTRY, body: Record<string, unknown> = {}) =>
-  putMemberBrain(record, "U1", { url: "https://brain.alice.example/mcp", clientId: "alice-qm", ...body }, change);
+  putMemberBrain(record, "U1", { url: "https://brain.alice.example/mcp", clientId: "alice-cos", ...body }, change);
 
 test("a member's own brain serves only their personal scope, as them, and names no other owner", () => {
   const record = aliceBrain();
