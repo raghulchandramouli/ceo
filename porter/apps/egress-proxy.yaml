@@ -1,5 +1,5 @@
 version: v2
-name: qm-egress-proxy
+name: cos-egress-proxy
 build:
   method: docker
   context: .
