@@ -8,7 +8,7 @@ import { flyLogs } from "../src/backends/fly.ts";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const configDir = join(repoRoot, "deploy", "stacks", "acme");
-const { config } = loadConfigAt(join(configDir, "qm.config.jsonc"));
+const { config } = loadConfigAt(join(configDir, "cos.config.jsonc"));
 
 function captureFlyLogs(service: string | undefined, opts: { follow?: boolean; tail?: number }): string {
   const prevBin = process.env.FLY_BIN;
@@ -29,18 +29,18 @@ function captureFlyLogs(service: string | undefined, opts: { follow?: boolean; t
 test("no <service> prints a per-app tail for every service (the interleaved-all promise)", () => {
   const out = captureFlyLogs(undefined, {});
   for (const svc of runnableServices(config.services)) {
-    assert.match(out, new RegExp(`logs -a qm-${svc} --no-tail`), `missing tail for ${svc}`);
+    assert.match(out, new RegExp(`logs -a cos-${svc} --no-tail`), `missing tail for ${svc}`);
   }
 });
 
 test("without --follow the command exits: --no-tail is passed", () => {
   const out = captureFlyLogs("core", {});
-  assert.match(out, /logs -a qm-core --no-tail/);
+  assert.match(out, /logs -a cos-core --no-tail/);
 });
 
 test("with --follow the command streams: --no-tail is NOT passed", () => {
   const out = captureFlyLogs("core", { follow: true });
-  assert.match(out, /logs -a qm-core/);
+  assert.match(out, /logs -a cos-core/);
   assert.doesNotMatch(out, /--no-tail/);
 });
 
