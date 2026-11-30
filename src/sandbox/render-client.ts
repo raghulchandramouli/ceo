@@ -13,7 +13,7 @@ import { retryOperation, withAbort } from "../util/async.ts";
 import { swallowAs } from "../util/errors.ts";
 import { shq } from "../util/shell.ts";
 
-export const RENDER_SCRIPT_DIR = "/dev/.qm-run";
+export const RENDER_SCRIPT_DIR = "/dev/.cos-run";
 const RENDER_SANDBOX_PLAN = "2c-4g";
 const CONTROL_TIMEOUT_MS = 30_000;
 const SUBMIT_TIMEOUT_MS = 60_000;
@@ -266,7 +266,7 @@ export function createSdkRenderClient(opts: SdkRenderClientOptions): RenderClien
       if (!listed.length) {
         await retryOperation(
           () =>
-            api.createGroup({ name: "qm" }).catch((error: unknown) => {
+            api.createGroup({ name: "cos" }).catch((error: unknown) => {
               if (!(error instanceof ClientError && error.statusCode === 409)) throw error;
             }),
           "idempotent",
