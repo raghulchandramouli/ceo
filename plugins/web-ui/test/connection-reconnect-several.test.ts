@@ -23,7 +23,7 @@ test("with several accounts for one app, each is reconnected from its own row", 
     assert.equal(widget.querySelector(".connection-card-status")?.textContent?.trim(), "Needs new permissions");
     assert.equal(widget.querySelector(".connection-card button"), null);
     rows()[1]!.querySelector<HTMLButtonElement>(".kc-text-action")!.click();
-    const attempt = () => JSON.parse(sessionStorage.getItem("qm-connection-return:test:tester") ?? "{}");
+    const attempt = () => JSON.parse(sessionStorage.getItem("cos-connection-return:test:tester") ?? "{}");
     await settle(() => attempt().accountId);
     assert.deepEqual([attempt().accountId, attempt().replaces], ["ca_new", "ca_home"]);
   } finally {
