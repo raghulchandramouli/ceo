@@ -14,7 +14,7 @@ async function waitFor(read) {
   throw new Error("Timed out waiting for desktop navigation");
 }
 (async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "qm-navigation-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "cos-navigation-"));
   app.setPath("userData", directory);
   app.setPath("sessionData", directory);
   const opened = [];
@@ -23,20 +23,20 @@ async function waitFor(read) {
   };
   const server = createServer((req, res) => {
     res.setHeader("content-type", "text/html");
-    if (req.url === "/") res.setHeader("set-cookie", "qm_navigation_test=yes; Path=/; HttpOnly");
+    if (req.url === "/") res.setHeader("set-cookie", "cos_navigation_test=yes; Path=/; HttpOnly");
     res.end(
-      `<title>Navigation fixture</title><main>${req.method}:${req.headers.cookie?.includes("qm_navigation_test=yes") ? "session" : "initial"}</main>`,
+      `<title>Navigation fixture</title><main>${req.method}:${req.headers.cookie?.includes("cos_navigation_test=yes") ? "session" : "initial"}</main>`,
     );
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  process.env.QM_DESKTOP_URL = origin;
+  process.env.COS_DESKTOP_URL = origin;
   try {
     await import("../main.mjs");
     const main = await waitFor(() =>
       BrowserWindow.getAllWindows().find((w) => w.webContents.getURL() === origin + "/"),
     );
-    await waitFor(() => main.webContents.executeJavaScript("!!window.qmDesktop"));
+    await waitFor(() => main.webContents.executeJavaScript("!!window.cosDesktop"));
     await main.webContents.executeJavaScript('window.open("/preview", "_blank"); void 0');
     const preview = await waitFor(() =>
       BrowserWindow.getAllWindows().find((w) => w !== main && w.webContents.getURL() === origin + "/preview"),
@@ -76,10 +76,10 @@ async function waitFor(read) {
       await posted.webContents.executeJavaScript('document.querySelector("main").textContent'),
       "POST:session",
     );
-    await main.webContents.executeJavaScript('window.qmDesktop.openBrowser("/settings")');
+    await main.webContents.executeJavaScript('window.cosDesktop.openBrowser("/settings")');
     assert.deepEqual(opened, [origin + "/settings"]);
     const refused = await main.webContents.executeJavaScript(
-      'window.qmDesktop.openBrowser("https://evil.example/").then(()=>false,()=>true)',
+      'window.cosDesktop.openBrowser("https://evil.example/").then(()=>false,()=>true)',
     );
     assert.equal(refused, true);
     assert.equal(opened.length, 1);
