@@ -74,7 +74,7 @@ export const settle = async (done: () => boolean): Promise<void> => {
 };
 
 export function connectWidget(): HTMLElement {
-  const widget = Object.assign(document.createElement("qm-onboarding-welcome"), {
+  const widget = Object.assign(document.createElement("cos-onboarding-welcome"), {
     me: { org: "test", user: "tester" },
     widget: "apps",
     setupOnly: true,
@@ -116,7 +116,7 @@ export async function harness(opts: HarnessOptions): Promise<Harness> {
     );
   if (opts.slackReturn)
     dom.window.sessionStorage.setItem(
-      "qm-slack-account",
+      "cos-slack-account",
       JSON.stringify({
         user: opts.slackReturn === "wrong-account" ? "test:other" : "test:tester",
         state: "qa-slack-nonce",
@@ -128,7 +128,7 @@ export async function harness(opts: HarnessOptions): Promise<Harness> {
   let connectedStatus = 200;
   if (opts.connectionReturn)
     dom.window.sessionStorage.setItem(
-      "qm-connection-return:test:tester",
+      "cos-connection-return:test:tester",
       JSON.stringify({
         state: "return-nonce",
         user: "test:tester",
