@@ -41,14 +41,14 @@ test("Slack composer posts to the Slack endpoint and retains text after a reject
     await h.boot();
     h.releaseTranscript();
     await h.openSession(session);
-    await until(() => !!document.querySelector("qm-slack-reply textarea"));
-    const widget = document.querySelector("qm-slack-reply")!;
+    await until(() => !!document.querySelector("cos-slack-reply textarea"));
+    const widget = document.querySelector("cos-slack-reply")!;
     widget.addEventListener("slack-sent", (e) => e.stopPropagation());
     const field = widget.querySelector("textarea")!;
     field.value = "Hello Slack";
     field.dispatchEvent(new window.Event("input", { bubbles: true }));
     await h.openSession(session);
-    assert.equal(document.querySelector("qm-slack-reply"), widget);
+    assert.equal(document.querySelector("cos-slack-reply"), widget);
     assert.equal(field.value, "Hello Slack");
     field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", shiftKey: true, cancelable: true }));
     field.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", isComposing: true, cancelable: true }));
