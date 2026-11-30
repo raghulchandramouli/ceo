@@ -42,14 +42,14 @@ test("Local scope deletion fails a refused core disconnect only while the core i
   const fake = installFakeDocker(0);
   const network = localNetworkName(localContainerName("scope"));
   const sandbox = createLocalSandbox({
-    coreContainer: "qm-core",
+    coreContainer: "cos-core",
     dockerExec: async (args) =>
       args[1] === "disconnect" ? { code: 1, stdout: "", stderr: "is not connected" } : fake.dockerExec(args),
   });
-  fake.connections.add(`other-net|qm-core`);
+  fake.connections.add(`other-net|cos-core`);
   await sandbox.destroyScope!("scope");
   fake.networks.add(network);
-  fake.connections.add(`${network}|qm-core`);
+  fake.connections.add(`${network}|cos-core`);
   await assert.rejects(sandbox.destroyScope!("scope"), /network disconnect .*: is not connected/);
   assert.equal(fake.networks.has(network), true);
 });
@@ -74,7 +74,7 @@ test("Sprites scope deletion sends only DELETE, retries provider errors, and acc
     await sandbox.destroyScope!("scope");
     assert.deepEqual(
       fake.calls.map((c) => `${c.method} ${c.path}`),
-      Array(6).fill(`DELETE /v1/sprites/${sandboxScopeName("qm", "scope")}`),
+      Array(6).fill(`DELETE /v1/sprites/${sandboxScopeName("cos", "scope")}`),
     );
   } finally {
     fake.cleanup();
@@ -97,7 +97,7 @@ for (const [name, create, resource] of [
         const path = new URL(String(input)).pathname;
         calls.push(`${init?.method} ${path}`);
         if (init?.method === "GET") {
-          const rows = exists ? [{ id: "existing", name: sandboxScopeName("qm", "scope"), status: "stopped" }] : [];
+          const rows = exists ? [{ id: "existing", name: sandboxScopeName("cos", "scope"), status: "stopped" }] : [];
           return Response.json(resource === "instances" ? { data: rows } : rows);
         }
         return new Response(null, { status, headers: { "retry-after": "0" } });
