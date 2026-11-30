@@ -1575,7 +1575,7 @@ fn permissions(prompt: bool) -> Reply {
     let input_monitoring = if prompt { CGRequestListenEventAccess() } else { CGPreflightListenEventAccess() };
     let binary = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_default();
     let help = "System Settings > Privacy & Security > Accessibility, > Screen Recording and > Input Monitoring: \
-add the app that launches desk (QM, or your terminal when run alone) with +, switch it on, then quit and reopen that app. \
+add the app that launches desk (COS, or your terminal when run alone) with +, switch it on, then quit and reopen that app. \
 `desk permissions --prompt` raises the system prompts."
         .to_string();
     Reply::Permissions { accessibility, screen_recording, input_monitoring, binary, help }
