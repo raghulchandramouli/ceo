@@ -1,6 +1,6 @@
-# qm
+# cos
 
-**Read [`docs/SPEC.md`](./docs/SPEC.md) first.** It is the short source of truth for QM's north stars, subsystems and past mistakes. Where another doc disagrees, the spec wins.
+**Read [`docs/SPEC.md`](./docs/SPEC.md) first.** It is the short source of truth for COS's north stars, subsystems and past mistakes. Where another doc disagrees, the spec wins.
 
 To run and test, see [`README.md`](./README.md).
 
@@ -64,7 +64,7 @@ Two habits that keep task-focused changes from scarring the rest of the repo:
     reusing its components.
   - **Over-indexing on YC:** architecture bent around YC's own usage.
   - **Regex:** reaching for regular expressions.
-  - **YC info leaking into public qm:** organization-specific names, details or
+  - **YC info leaking into public cos:** organization-specific names, details or
     references in the public repository.
   - **Discarded error evidence:** replacing or swallowing a failure so it cannot be
     diagnosed.
@@ -169,9 +169,9 @@ Two habits that keep task-focused changes from scarring the rest of the repo:
 ## Deployment repositories and source forks
 
 Before acting, run `git remote -v` and inspect the checkout. `origin` pointing at
-`yc-software/qm` identifies upstream. Another origin alone does not identify a source
-fork: a package deployment has its own `qm.config.jsonc` and pinned `@yc-software/qm`
-dependency, while a source fork carries the QM source tree and upstream ancestry.
+`yc-software/cos` identifies upstream. Another origin alone does not identify a source
+fork: a package deployment has its own `cos.config.jsonc` and pinned `@yc-software/cos`
+dependency, while a source fork carries the COS source tree and upstream ancestry.
 
 Package deployments customize config, tools, skills, and services without copying core.
 Source forks may modify core freely, including runtime, plugins, CLI, docs, and CI;
@@ -182,7 +182,7 @@ repository for public source checkouts. Secrets never enter Git. The README sect
 
 Create private source forks as standalone repositories outside GitHub's fork network.
 Seed only `main` and set the default branch explicitly; never use `git push --mirror`.
-Use `update-qm` to merge source updates without rebasing published history or discarding
+Use `update-cos` to merge source updates without rebasing published history or discarding
 intentional local changes. Land source-sync PRs without squashing or rebasing away their
 upstream ancestry. Package deployments update their dependency instead.
 
