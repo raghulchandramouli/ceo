@@ -4,9 +4,9 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discoverPlugins } from "../src/plugins.ts";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 
-function makeConfig(plugins: QmConfig["plugins"]): QmConfig {
+function makeConfig(plugins: CosConfig["plugins"]): CosConfig {
   return {
     contract: 1,
     orgId: "acme",
@@ -22,7 +22,7 @@ function makeConfig(plugins: QmConfig["plugins"]): QmConfig {
 }
 
 function deployment(setup: (dir: string) => void): string {
-  const dir = mkdtempSync(join(tmpdir(), "qm-plugins-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-plugins-"));
   setup(dir);
   return dir;
 }
