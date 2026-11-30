@@ -1,7 +1,7 @@
 import { isObj } from "../util/objects.ts";
 import { LRUCache } from "lru-cache";
 
-export const SLACK_STATUS_TASK_PREFIX = "qm_status:";
+export const SLACK_STATUS_TASK_PREFIX = "cos_status:";
 
 export function isOwnSlackMessage(
   message: { user?: string; bot_id?: string },
