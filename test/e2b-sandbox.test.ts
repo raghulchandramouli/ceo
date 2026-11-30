@@ -20,7 +20,7 @@ import { testAdvisoryLock, testMap } from "./support/test-database.ts";
 let fake: FakeE2b;
 let sandbox: Sandbox;
 const scope = scopeId("personal", "tester");
-const scopeName = (): string => sandboxScopeName("qmt", scope);
+const scopeName = (): string => sandboxScopeName("cost", scope);
 
 function make(extra: Record<string, unknown> = {}): Sandbox {
   return createE2bSandbox({
@@ -28,7 +28,7 @@ function make(extra: Record<string, unknown> = {}): Sandbox {
     store: testMap(),
     ...singleProcessDeps(),
     client: fake.client,
-    namePrefix: "qmt",
+    namePrefix: "cost",
     ...extra,
   });
 }
