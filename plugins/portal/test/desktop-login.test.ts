@@ -68,7 +68,7 @@ async function issue(sessionCookie = cookie) {
   const response = await fetch(`${base}${requestPath}`, { method: "POST", headers: { origin, cookie: sessionCookie } });
   assert.equal(response.status, 200);
   const html = await response.text();
-  const match = html.match(/href="(qm-desktop:[^"]+)"/);
+  const match = html.match(/href="(cos-desktop:[^"]+)"/);
   assert.ok(match);
   const callback = new URL(match[1]!.replaceAll("&amp;", "&"));
   assert.equal(callback.searchParams.get("state"), state);
@@ -94,7 +94,7 @@ test("GET requires explicit confirmation and cannot mint a code", async () => {
   assert.equal(response.status, 200);
   assert.match(html, /person@example.test/);
   assert.match(html, /method="post"/);
-  assert.doesNotMatch(html, /qm-desktop:\/\//);
+  assert.doesNotMatch(html, /cos-desktop:\/\//);
   assert.equal(response.headers.get("set-cookie"), null);
   assert.equal(response.headers.get("cache-control"), "no-store");
 });
@@ -104,7 +104,7 @@ test("confirmed sign-in launches the app with a CSP-authorized script and retain
   const html = await response.text();
   const callback = html.match(/id="desktop-launch"[^>]+href="([^"]+)"/)?.[1]?.replaceAll("&amp;", "&");
   const script = html.match(/<script>([\s\S]*?)<\/script>/i)?.[1];
-  assert.ok(callback?.startsWith("qm-desktop://auth/callback?"));
+  assert.ok(callback?.startsWith("cos-desktop://auth/callback?"));
   assert.ok(script);
   const hash = createHash("sha256").update(script).digest("base64");
   assert.ok(response.headers.get("content-security-policy")?.includes(`script-src 'sha256-${hash}'`));
