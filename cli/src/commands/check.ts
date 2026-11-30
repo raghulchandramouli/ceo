@@ -5,7 +5,7 @@ import { readEnvFile } from "../util.ts";
 import { CliError, errMessage, header, note, ok, step, warn } from "../log.ts";
 import { validateSandboxLayer, type SandboxValidation } from "../sandbox-layer.ts";
 import { discoverPlugins, type ResolvedPlugin } from "../plugins.ts";
-import type { QmConfig } from "../config.ts";
+import type { CosConfig } from "../config.ts";
 import { computedSecrets, runtimeSecretNames, type ComputedSecret } from "../secrets.ts";
 import { hostedServiceEnv, isVirtualService, runnableServices } from "../services.ts";
 import { serviceEnvironment } from "../backends/aws.ts";
@@ -18,7 +18,7 @@ export interface ChecksResult {
 }
 
 export function runChecks(
-  config: QmConfig,
+  config: CosConfig,
   configDir: string,
   sandboxDir: string,
   opts: { report?: boolean } = {},
@@ -162,13 +162,13 @@ export function runChecks(
 }
 
 export async function runCheckCommand(
-  config: QmConfig,
+  config: CosConfig,
   configDir: string,
   sandboxDir: string,
   envFile?: string,
   report = true,
 ): Promise<ChecksResult> {
-  if (report) header(`qm check — ${config.orgId}`);
+  if (report) header(`cos check — ${config.orgId}`);
   assertNodeEngine(configDir);
   const result = runChecks(config, configDir, sandboxDir, { report });
   const secrets = readEnvFile(envFile ?? join(configDir, ".env"));
