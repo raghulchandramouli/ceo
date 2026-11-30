@@ -55,7 +55,7 @@ import type {
 
 const HOME_DIR = "/home/user";
 const WORKSPACE_BASENAME = "workspace";
-const HOME_TAR = `${HOME_DIR}/.qm-home.tar`;
+const HOME_TAR = `${HOME_DIR}/.cos-home.tar`;
 
 const SNAPSHOT_PRUNE = HOME_SNAPSHOT_PRUNE;
 const DEFAULT_KEEP_WARM_SEC = 3600;
@@ -94,7 +94,7 @@ export interface E2bSandboxOptions extends BlobStagingOptions {
 
 export function createE2bSandbox(opts: E2bSandboxOptions): Sandbox {
   const client = opts.client;
-  const prefix = opts.namePrefix ?? "qm";
+  const prefix = opts.namePrefix ?? "cos";
   const defaultTimeoutSec = opts.defaultTimeoutSec ?? 600;
   const keepWarmMs = (opts.keepWarmSec ?? DEFAULT_KEEP_WARM_SEC) * 1000;
   const snapshotIntervalMs = opts.snapshotIntervalMs ?? 0;
