@@ -99,7 +99,7 @@ function appReturn(ctx: BaseCtx): void {
   ].map(([key, value]) => `${key}=${encodeURIComponent(value)}`);
   const path = `${target.pathname}${kept.length ? `?${kept.join("&")}` : ""}`;
   ctx.res.writeHead(303, {
-    location: `qm://connection/callback?state=${encodeURIComponent(state)}&returnTo=${encodeURIComponent(path)}`,
+    location: `cos://connection/callback?state=${encodeURIComponent(state)}&returnTo=${encodeURIComponent(path)}`,
   });
   ctx.res.end();
 }
