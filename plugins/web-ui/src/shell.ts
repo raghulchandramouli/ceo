@@ -394,7 +394,7 @@ function gateShell(body: unknown) {
   `;
 }
 
-const PORTAL_ATTEMPT_KEY = "qm.portal.signin.attempt";
+const PORTAL_ATTEMPT_KEY = "cos.portal.signin.attempt";
 const PORTAL_ATTEMPT_WINDOW_MS = 20_000;
 
 function portalAttemptedRecently(): boolean {
@@ -1061,7 +1061,7 @@ onPhoneChange((phone) => {
 });
 
 function setSidebarOpen(open: boolean, moveFocus = true): void {
-  if (open && isPhone()) document.dispatchEvent(new CustomEvent("qm:close-overlays"));
+  if (open && isPhone()) document.dispatchEvent(new CustomEvent("cos:close-overlays"));
   if (!open) closeFormMenus();
   sidebarOpen = open;
   (appEl as HTMLElement).querySelector(".layout")?.classList.toggle("sidebar-closed", !sidebarOpen);
@@ -1389,12 +1389,12 @@ export async function boot(): Promise<void> {
   }
 }
 
-window.addEventListener("qm:new-session", () => {
+window.addEventListener("cos:new-session", () => {
   if (!appState.me) return;
   hideTooltip();
   startNewChat();
 });
 
-window.addEventListener("qm:prepare-update", (event) => {
+window.addEventListener("cos:prepare-update", (event) => {
   (event as CustomEvent<{ ready: boolean }>).detail.ready = true;
 });
