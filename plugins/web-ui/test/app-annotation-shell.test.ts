@@ -21,7 +21,7 @@ function fixture(t: TestContext) {
         new w.MessageEvent("message", {
           source: chat.contentWindow,
           origin: "https://portal.example.com",
-          data: { type: "qm:annotations-ack", id: data.id },
+          data: { type: "cos:annotations-ack", id: data.id },
         }),
       );
   };
@@ -39,7 +39,7 @@ function fixture(t: TestContext) {
         source: source as Window,
         origin,
         data: {
-          type: "qm:devbar-snapshot",
+          type: "cos:devbar-snapshot",
           payload: {
             scope,
             url: "https://demo.apps.example.com/reports",
@@ -113,7 +113,7 @@ test("delivery is single flight while waiting for chat and preserves latest edit
     new f.w.MessageEvent("message", {
       source: f.chat.contentWindow,
       origin: "https://portal.example.com",
-      data: { type: "qm:annotations-ack", id: f.posts[0]!.id },
+      data: { type: "cos:annotations-ack", id: f.posts[0]!.id },
     }),
   );
   await tick();
@@ -133,7 +133,7 @@ test("navigation drains every pending page after delayed chat acknowledgement", 
     new f.w.MessageEvent("message", {
       source: f.chat.contentWindow,
       origin: "https://portal.example.com",
-      data: { type: "qm:annotations-ack", id: f.posts[0]!.id },
+      data: { type: "cos:annotations-ack", id: f.posts[0]!.id },
     }),
   );
   await tick();
@@ -172,7 +172,7 @@ test("bundled Devbar mounts original controls without Copy, Export or Agent", as
       new w.MessageEvent("message", {
         source: w as unknown as Window,
         origin: w.location.origin,
-        data: { type: "qm:devbar-toggle", on, chatOpen },
+        data: { type: "cos:devbar-toggle", on, chatOpen },
       }),
     );
   toggle(true);
@@ -184,7 +184,7 @@ test("bundled Devbar mounts original controls without Copy, Export or Agent", as
   );
   const snapshots: any[] = [];
   w.addEventListener("message", (event) => {
-    if (event.data?.type === "qm:devbar-snapshot") snapshots.push(event.data.payload);
+    if (event.data?.type === "cos:devbar-snapshot") snapshots.push(event.data.payload);
   });
   toggle(false, true);
   let quoteRect = new w.DOMRect(10, 10, 90, 20);
