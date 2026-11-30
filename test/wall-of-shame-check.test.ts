@@ -82,11 +82,11 @@ test("over-testing is counted from the diff, whatever the report says", () => {
     "10\t4\tsrc/a.ts",
     "500\t0\tplugins/web-ui/package-lock.json",
     "500\t0\tdesktop/desk/Cargo.lock",
-    "500\t0\tios/QM.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+    "500\t0\tios/COS.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
     "300\t0\tdocs/notes.md",
     "-\t-\tdocs/logo.png",
   ];
-  const tests = ["3\t0\tsrc/a.test.ts", "3\t0\ttest/helpers/a.ts", "3\t0\tios/QMTests/A.swift"];
+  const tests = ["3\t0\tsrc/a.test.ts", "3\t0\ttest/helpers/a.ts", "3\t0\tios/COSTests/A.swift"];
   const moved = ["2\t0\t", "src/old.ts", "desktop/desk/tests/new.rs"];
   assert.deepEqual(problems(accepted, diff(...source, ...tests, ...moved)), [overTested(11, 10)]);
   assert.deepEqual(problems(accepted, diff(...source, "1\t0\tsrc/b.ts", ...tests, ...moved)), []);
