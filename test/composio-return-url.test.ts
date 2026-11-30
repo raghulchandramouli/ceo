@@ -7,16 +7,16 @@ import type { ApiCtx } from "../src/api/routes/route.ts";
 const state = "00000000-0000-4000-8000-000000000000";
 test("callbacks stay on the configured public origin and preserve the conversation", () => {
   assert.equal(
-    composioCallbackUrl("https://qm.example", "/s/chat?layout=single", state),
-    `https://qm.example/s/chat?layout=single&composioReturn=${state}`,
+    composioCallbackUrl("https://cos.example", "/s/chat?layout=single", state),
+    `https://cos.example/s/chat?layout=single&composioReturn=${state}`,
   );
   assert.equal(
-    composioCallbackUrl("https://qm.example/web-ui", "/web-ui/s/chat", state),
-    `https://qm.example/web-ui/s/chat?composioReturn=${state}`,
+    composioCallbackUrl("https://cos.example/web-ui", "/web-ui/s/chat", state),
+    `https://cos.example/web-ui/s/chat?composioReturn=${state}`,
   );
   assert.equal(
-    composioCallbackUrl("https://qm.example/web-ui", "/web-ui/settings", state),
-    `https://qm.example/web-ui/settings?composioReturn=${state}`,
+    composioCallbackUrl("https://cos.example/web-ui", "/web-ui/settings", state),
+    `https://cos.example/web-ui/settings?composioReturn=${state}`,
   );
   for (const path of [
     "https://evil.example/",
@@ -26,9 +26,9 @@ test("callbacks stay on the configured public origin and preserve the conversati
     "/s/chat/../../auth/logout",
     "/s/chat\n",
   ]) {
-    assert.equal(composioCallbackUrl("https://qm.example", path, state), null);
+    assert.equal(composioCallbackUrl("https://cos.example", path, state), null);
   }
-  assert.equal(composioCallbackUrl("https://qm.example", "/", "bad"), null);
+  assert.equal(composioCallbackUrl("https://cos.example", "/", "bad"), null);
 });
 
 test("a signed-in browser's invalid return page is refused before any app connection starts", async () => {
@@ -52,7 +52,7 @@ test("a signed-in browser's invalid return page is refused before any app connec
     const ctx = {
       res,
       body,
-      deps: { portalUrl: "https://qm.example" },
+      deps: { portalUrl: "https://cos.example" },
       actor: { p: "alice", exp: Date.now() + 60_000 },
     };
     const route = composioAuthorizeRoutes.find((r) => "path" in r && r.path === path)!;
