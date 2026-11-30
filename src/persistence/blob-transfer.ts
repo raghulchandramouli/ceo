@@ -320,7 +320,7 @@ export function createS3BlobTransferStore(options: S3BlobTransferOptions): BlobT
     },
 
     async ensureExpiry(maxAgeDays) {
-      const RULE_ID = "qm-transfer-expiry";
+      const RULE_ID = "cos-transfer-expiry";
       let rules: LifecycleRule[] = [];
       try {
         const cfg = (await client.send(new GetBucketLifecycleConfigurationCommand({ Bucket: bucket }))) as {
