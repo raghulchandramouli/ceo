@@ -31,8 +31,8 @@
         "scripts/skills-materialize-smoke.ts",
         "scripts/slack-user-token.ts",
         "scripts/tenant.ts",
-        "superserve/templates/qm-agent.ts",
-        "superserve/templates/verify-qm-agent.ts",
+        "superserve/templates/cos-agent.ts",
+        "superserve/templates/verify-cos-agent.ts",
         "docs/qa/resource-search-demo.mjs",
         "src/deploy/vendor/devbar.js",
         "apps-seed/*/server.mjs",
@@ -53,7 +53,7 @@
       ]
     },
     "cli": {
-      "entry": ["bin/qm.ts", "src/contract.ts"]
+      "entry": ["bin/cos.ts", "src/contract.ts"]
     },
     "plugins/*": {},
     "plugins/portal": {
