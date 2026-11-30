@@ -222,7 +222,7 @@ test("spend: ?format=csv exports the same numbers for the same window", async ()
     assert.equal(r.status, 200);
     assert.equal(r.headers.get("content-type"), "text/csv; charset=utf-8");
     assert.equal(r.headers.get("x-content-type-options"), "nosniff");
-    assert.match(r.headers.get("content-disposition")!, /^attachment; filename="qm-spend-2026-01-05-2026-01-06\.csv"/);
+    assert.match(r.headers.get("content-disposition")!, /^attachment; filename="cos-spend-2026-01-05-2026-01-06\.csv"/);
     const body = await r.text();
     assert.equal(Number(r.headers.get("content-length")), Buffer.byteLength(body));
 
@@ -337,7 +337,7 @@ test("spend: cron JSON and CSV name each billed cron, giving admins the task an 
     assert.equal(r.status, 200);
     assert.match(
       r.headers.get("content-disposition")!,
-      /^attachment; filename="qm-spend-crons-2026-01-05-2026-01-06\.csv"/,
+      /^attachment; filename="cos-spend-crons-2026-01-05-2026-01-06\.csv"/,
     );
     const [header, line, ...rest] = (await r.text()).trimEnd().split("\r\n");
     assert.match(
@@ -384,7 +384,7 @@ test("spend: model CSV selects the model breakdown with its own filename", async
     assert.equal(r.status, 200);
     assert.match(
       r.headers.get("content-disposition")!,
-      /^attachment; filename="qm-spend-models-2026-01-05-2026-01-06\.csv"/,
+      /^attachment; filename="cos-spend-models-2026-01-05-2026-01-06\.csv"/,
     );
     const body = await r.text();
     assert.equal(Number(r.headers.get("content-length")), Buffer.byteLength(body));
