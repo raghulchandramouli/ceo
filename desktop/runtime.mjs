@@ -37,7 +37,7 @@ export function stopComputer(client) {
 }
 
 export function registerComputerRuntime(onReply) {
-  ipcMain.handle("qm:runtime-desk", (event, cmd) => {
+  ipcMain.handle("cos:runtime-desk", (event, cmd) => {
     const active = execution;
     if (
       !window ||
@@ -61,7 +61,7 @@ export function registerComputerRuntime(onReply) {
 
 function open() {
   if (window && !window.isDestroyed()) return ready;
-  const isolated = session.fromPartition("qm-computer");
+  const isolated = session.fromPartition("cos-computer");
   isolated.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !details.url.startsWith("file:") }));
   isolated.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   window = new BrowserWindow({
