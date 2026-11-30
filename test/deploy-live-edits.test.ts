@@ -155,7 +155,7 @@ test("a git push to a running app is saved live like a republish", async () => {
   const work = mkdtempSync(join(tmpdir(), "live-push-"));
   execFileSync("git", ["clone", "--quiet", await h.deployStore.repoUrl(d.id), work]);
   writeFileSync(join(work, "src/App.jsx"), "pushed");
-  execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@t", "commit", "-aqm", "edit"], { cwd: work });
+  execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@t", "commit", "-acos", "edit"], { cwd: work });
   const pushed = execFileSync("git", ["rev-parse", "HEAD"], { cwd: work }).toString().trim();
 
   await h.deploy.pushGit(
