@@ -238,14 +238,14 @@ test("Modal exec deadlines are whole seconds with a single grace margin, even ne
   const client = createSdkModalClient({ tokenId: "id", tokenSecret: "secret", appName: "test", image: "ubuntu" });
   const session = await client.create({});
   modalExecs.length = 0;
-  await session.runCommand("wc -c < /root/.qm-home.tar", { timeoutMs: 12_345 });
+  await session.runCommand("wc -c < /root/.cos-home.tar", { timeoutMs: 12_345 });
   await session.runCommand("true", { timeoutMs: 7 });
   await session.runCommand("true");
   assert.deepEqual(
     modalExecs.map((call) => call.params.timeoutMs),
     [13_000 + MODAL_EXEC_GRACE_MS, 1000 + MODAL_EXEC_GRACE_MS, 3600_000 + MODAL_EXEC_GRACE_MS],
   );
-  assert.deepEqual(modalExecs[0]!.args, ["timeout", "13", "sh", "-c", "wc -c < /root/.qm-home.tar"]);
+  assert.deepEqual(modalExecs[0]!.args, ["timeout", "13", "sh", "-c", "wc -c < /root/.cos-home.tar"]);
 });
 
 test("Modal passes command env through exec and spools oversized commands through the filesystem", async () => {
@@ -262,7 +262,7 @@ test("Modal passes command env through exec and spools oversized commands throug
   await session.runCommand(huge);
   assert.equal(modalWrites.length, 1);
   assert.equal(modalWrites[0]!.bytes, Buffer.byteLength(huge));
-  assert.match(modalWrites[0]!.path, /^\/tmp\/\.qm-exec-[0-9a-f-]{36}\.sh$/);
+  assert.match(modalWrites[0]!.path, /^\/tmp\/\.cos-exec-[0-9a-f-]{36}\.sh$/);
   assert.equal(
     modalExecs[2]!.args[2],
     `timeout 3600 sh ${modalWrites[0]!.path}; rc=$?; rm -f ${modalWrites[0]!.path}; exit $rc`,
@@ -273,10 +273,10 @@ test("Modal passes command env through exec and spools oversized commands throug
 test("Modal creates sandboxes with a real reservation, an idle backstop, tags and the egress allowlist", async () => {
   modalCreateParams.length = 0;
   const bare = createSdkModalClient({ tokenId: "id", tokenSecret: "secret", appName: "test", image: "ubuntu" });
-  await bare.create({ name: "qm-scope", tags: { "qm-kind": "scope" } });
+  await bare.create({ name: "cos-scope", tags: { "cos-kind": "scope" } });
   assert.deepEqual(modalCreateParams[0], {
-    name: "qm-scope",
-    tags: { "qm-kind": "scope" },
+    name: "cos-scope",
+    tags: { "cos-kind": "scope" },
     timeoutMs: 24 * 3600_000,
     idleTimeoutMs: 12 * 3600_000,
     cpu: 1,
@@ -314,9 +314,9 @@ test("Modal lists running tagged sandboxes within the app and reports oversized 
   modalRunning.set("sb-done", false);
   modalCalls.length = 0;
   const ids: string[] = [];
-  for await (const id of client.listRunning!({ "qm-kind": "scope" })) ids.push(id);
+  for await (const id of client.listRunning!({ "cos-kind": "scope" })) ids.push(id);
   assert.deepEqual(ids, ["sb-live"]);
-  assert.deepEqual(modalCalls[0], ["list", { appId: "ap-1", tags: { "qm-kind": "scope" } }]);
+  assert.deepEqual(modalCalls[0], ["list", { appId: "ap-1", tags: { "cos-kind": "scope" } }]);
   const session = await client.create({});
   assert.deepEqual(await session.readFileBytes("/root/small.bin"), new Uint8Array([1]));
   await assert.rejects(session.readFileBytes("/root/huge.bin"), /exceeds Modal's filesystem read limit/);
@@ -534,7 +534,7 @@ test("Modal executes a one-megabyte payload through the sandbox and SDK without 
   const map = (value: string) =>
     value
       .replaceAll("/root", home)
-      .replaceAll("/tmp/.qm-exec-", `${root}/.qm-exec-`)
+      .replaceAll("/tmp/.cos-exec-", `${root}/.cos-exec-`)
       .replaceAll("exec setsid ", process.platform === "darwin" ? "exec " : "exec setsid ");
   const originalExec = modalSandbox.exec;
   const originalWrite = modalSandbox.filesystem.writeBytes;
