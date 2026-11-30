@@ -83,7 +83,7 @@ function fakeBroker(google: (method: string, url: URL, body?: unknown) => { stat
     const r = google(req.method, url, body);
     return Response.json({ status: r.status, body: JSON.stringify(r.body ?? {}) });
   }) as typeof fetch;
-  return { google: brokerClient({ apiUrl: "https://qm.example.com", token: "t", fetchImpl }), calls };
+  return { google: brokerClient({ apiUrl: "https://cos.example.com", token: "t", fetchImpl }), calls };
 }
 
 test("the app lists selected calendars' events and RSVPs through the publisher's Google connection", async () => {
@@ -124,7 +124,7 @@ test("a missing loan asks to connect and a revoked grant asks to reconnect", asy
   await assert.rejects(listEvents(revoked, "2026-11-15", "2026-11-22"), { status: 409, extra: { reconnect: true } });
   const fetchImpl = (async () =>
     Response.json({ error: "connector_unavailable" }, { status: 409 })) as unknown as typeof fetch;
-  const unlent = brokerClient({ apiUrl: "https://qm.example.com", token: "t", fetchImpl });
+  const unlent = brokerClient({ apiUrl: "https://cos.example.com", token: "t", fetchImpl });
   await assert.rejects(listEvents(unlent, "2026-11-15", "2026-11-22"), { status: 409, code: "not_connected" });
 });
 
