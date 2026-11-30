@@ -65,8 +65,8 @@ const sb = createSpritesSandbox({
 });
 if (!supportsProcessSessions(sb)) throw new Error("Sprites sandbox does not advertise process sessions");
 
-const scope = scopeId("personal", "qm-monitor-smoke");
-const owner = "qm-monitor-smoke";
+const scope = scopeId("personal", "cos-monitor-smoke");
+const owner = "cos-monitor-smoke";
 const threadRef = "monitor-smoke-thread";
 const destination = { type: "smoke", target: "smoke-dm", audienceScopeId: scope };
 
