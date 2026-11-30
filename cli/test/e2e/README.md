@@ -1,6 +1,6 @@
-# `qm` CLI end-to-end tests
+# `cos` CLI end-to-end tests
 
-These drive the **real** `qm` binary as a subprocess and verify each command's
+These drive the **real** `cos` binary as a subprocess and verify each command's
 _objective_ — files actually scaffolded, containers actually running, the right `flyctl`
 actually issued, the deployment actually torn down — not just that something was printed.
 
@@ -37,14 +37,14 @@ They load the repo's `./.env` into the child environment (so `ANTHROPIC_API_KEY`
   the heavyweight (and not-yet-published) service images. Skips when no daemon is reachable.
 - **Fly is never really deployed.** A fake `flyctl` (`FLY_BIN`) answers the read/list verbs and
   logs every invocation; real Fly deploys are outward-facing and create apps.
-- **Isolation.** Every deployment uses a unique org `qm-e2e-<label>-<pid>` (so it never collides
-  with a real `acme` stack); dev tests set `QM_POOL_STORE` to a temp dir. Everything is
+- **Isolation.** Every deployment uses a unique org `cos-e2e-<label>-<pid>` (so it never collides
+  with a real `acme` stack); dev tests set `COS_POOL_STORE` to a temp dir. Everything is
   torn down in `finally`/`after`.
 
 ## Note: `--env-file` and node's same-named flag
 
 Node (≥24, incl. the repo's pinned 24.13.0) treats `--env-file` as its **own** flag and pre-scans
-the whole command line for it — even after the script — so a naive `node bin/qm.ts … --env-file X`
+the whole command line for it — even after the script — so a naive `node bin/cos.ts … --env-file X`
 lets node hijack the flag before the CLI runs (loading it into node's env, or exiting on a missing
 file). The bin's shebang therefore ends node's option parsing with `--` (`#!/usr/bin/env -S node --`),
 so the user's `--env-file` reaches the CLI. `runCli` mirrors that by spawning `node -- <bin> …`, and
