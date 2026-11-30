@@ -86,10 +86,10 @@ test("a finished reply shows the retracted draft as a collapsed stub above the n
     const stub = document.querySelector<HTMLDetailsElement>("details.retracted-reply")!;
     assert.equal(stub.open, false);
     assert.match(stub.querySelector("summary")!.textContent!, /Retracted: em dash/);
-    const body = stub.querySelector(".thinking-body qm-markdown") as (Element & { content?: string }) | null;
+    const body = stub.querySelector(".thinking-body cos-markdown") as (Element & { content?: string }) | null;
     assert.match(body?.content ?? "", /a draft/);
     assert.equal(document.querySelectorAll("details.retracted-reply").length, 1);
-    const rendered = [...document.querySelectorAll("details.retracted-reply, qm-markdown")].filter(
+    const rendered = [...document.querySelectorAll("details.retracted-reply, cos-markdown")].filter(
       (el) => !el.closest(".retracted-reply") && !el.closest("details.work"),
     );
     const answerAt = rendered.findIndex((el) =>
@@ -178,7 +178,7 @@ test("a finished prodded turn keeps the first reply as its own message, marked a
     assert.equal(document.querySelectorAll(".continuing-note").length, 1);
     assert.match(document.querySelector(".continuing-note")!.textContent!, /Continuing: unfinished/);
     assert.equal(document.querySelectorAll("details.retracted-reply").length, 0);
-    const replies = [...document.querySelectorAll("qm-markdown")]
+    const replies = [...document.querySelectorAll("cos-markdown")]
       .map((el) => (el as Element & { content?: string }).content ?? "")
       .filter((c) => /traced|Traced/.test(c));
     assert.deepEqual(replies, ["Core is busy. I haven't traced why.", "Traced it: the sync loop holds the CPU."]);
