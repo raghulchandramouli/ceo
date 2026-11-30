@@ -81,7 +81,7 @@ test("configured provider runs OAuth MCP recall and explicit capture end to end"
 test("a registry brain is called only through the guarded fetch, which refuses private addresses", async (t) => {
   const brain = await startMcpTestServer(t, {
     tools: [{ name: "memory_recall", inputSchema: { type: "object" as const } }],
-    clients: { "qm-personal": "personal-secret" },
+    clients: { "cos-personal": "personal-secret" },
     call: () => ({ content: [{ type: "text", text: "Alice keeps bees." }] }),
   });
   const change = {
@@ -96,7 +96,7 @@ test("a registry brain is called only through the guarded fetch, which refuses p
     {
       preset: "gbrain-v1",
       url: "https://brain.acme.example/mcp",
-      clientId: "qm-personal",
+      clientId: "cos-personal",
       clientSecret: "personal-secret",
       label: "Acme personal memory",
     },
