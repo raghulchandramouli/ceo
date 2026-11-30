@@ -21,7 +21,7 @@ import { sleep } from "../src/util/async.ts";
 let fake: FakeModal;
 let sandbox: Sandbox;
 const scope = scopeId("personal", "tester");
-const scopeName = (): string => sandboxScopeName("qmt", scope);
+const scopeName = (): string => sandboxScopeName("cost", scope);
 
 function make(extra: Record<string, unknown> = {}): Sandbox {
   return createModalSandbox({
@@ -29,7 +29,7 @@ function make(extra: Record<string, unknown> = {}): Sandbox {
     store: testMap(),
     ...singleProcessDeps(),
     client: fake.client,
-    namePrefix: "qmt",
+    namePrefix: "cost",
     ...extra,
   });
 }
@@ -202,7 +202,7 @@ test("a create race with another core instance adopts the winner instead of erro
     store: testMap(),
     ...singleProcessDeps(),
     client: racing,
-    namePrefix: "qmt",
+    namePrefix: "cost",
   });
   const h = await s.provision(scope);
   assert.equal(h.coldStart, false);
@@ -993,7 +993,7 @@ test("failed native checkpoints wait for the interval across cleanup and mainten
 test("a live sandbox that lost its hydration marker reports the refused checkpoint once", async () => {
   const codes: string[] = [];
   const s = make({ snapshotIntervalMs: 1, onError: (e: { code: string }) => codes.push(e.code) });
-  await s.run(await s.provision(scope), "rm -f ~/.qm-hydrated");
+  await s.run(await s.provision(scope), "rm -f ~/.cos-hydrated");
   for (const wait of [5, 5, 5]) await sleep(wait).then(() => s.reapDeepIdle!(72 * 3600_000));
   assert.deepEqual(codes, ["periodic_snapshot_failed"]);
 });
@@ -1108,15 +1108,15 @@ test("turn env reaches commands through the exec env parameter, never as inlined
 test("scope and scratch sandboxes carry ownership tags", async () => {
   const h = await sandbox.provision(scope);
   assert.deepEqual(fake.tagsOf(fake.current(h.id)!.sandboxId), {
-    "qm-org": orgId(),
-    "qm-prefix": "qmt",
-    "qm-kind": "scope",
+    "cos-org": orgId(),
+    "cos-prefix": "cost",
+    "cos-kind": "scope",
   });
   const scratch = await sandbox.provision(scope, { scratch: { key: "worker-1" } });
   const scratchIds: string[] = [];
-  for await (const id of fake.client.listRunning!({ "qm-kind": "scratch" })) scratchIds.push(id);
+  for await (const id of fake.client.listRunning!({ "cos-kind": "scratch" })) scratchIds.push(id);
   assert.equal(scratchIds.length, 1);
-  assert.deepEqual(fake.tagsOf(scratchIds[0]!), { "qm-org": orgId(), "qm-prefix": "qmt", "qm-kind": "scratch" });
+  assert.deepEqual(fake.tagsOf(scratchIds[0]!), { "cos-org": orgId(), "cos-prefix": "cost", "cos-kind": "scratch" });
   await sandbox.teardown(scratch);
 });
 
@@ -1186,9 +1186,9 @@ test("untracked scope sandboxes are terminated after a grace period while scratc
   const s = make({ store, orphanGraceMs: 40 });
   const handle = await s.provision(scope);
   const tracked = fake.current(handle.id)!.sandboxId;
-  const orphan = fake.createUntracked({ "qm-org": orgId(), "qm-prefix": "qmt", "qm-kind": "scope" });
-  const scratch = fake.createUntracked({ "qm-org": orgId(), "qm-prefix": "qmt", "qm-kind": "scratch" });
-  const foreign = fake.createUntracked({ "qm-org": orgId(), "qm-prefix": "other", "qm-kind": "scope" });
+  const orphan = fake.createUntracked({ "cos-org": orgId(), "cos-prefix": "cost", "cos-kind": "scope" });
+  const scratch = fake.createUntracked({ "cos-org": orgId(), "cos-prefix": "cost", "cos-kind": "scratch" });
+  const foreign = fake.createUntracked({ "cos-org": orgId(), "cos-prefix": "other", "cos-kind": "scope" });
   assert.equal((await s.reapDeepIdle!(72 * 3600_000)).reaped, 0, "first sighting starts the grace period");
   assert.equal(fake.runningCount(), 4);
   await new Promise((resolve) => setTimeout(resolve, 60));
