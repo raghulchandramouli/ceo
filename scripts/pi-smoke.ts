@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadConfig } from "../src/config.ts";
 import { DEFAULT_AGENT_MODEL_ID } from "../src/model/pi-models.ts";
-import { startQm } from "../src/start.ts";
+import { startCos } from "../src/start.ts";
 import type { TurnRequest } from "../src/types.ts";
 
 if (!process.env.ANTHROPIC_API_KEY) {
@@ -12,7 +12,7 @@ if (!process.env.ANTHROPIC_API_KEY) {
   process.exit(1);
 }
 
-const qm = await startQm({
+const cos = await startCos({
   ...loadConfig(),
   port: 0,
   signingSecret: randomBytes(32).toString("hex"),
@@ -28,7 +28,7 @@ async function run(label: string, req: TurnRequest): Promise<void> {
   const started = Date.now();
   console.log(`\n=== ${label} ===`);
   console.log(`> ${req.text}`);
-  const r = await qm.built.app.turn(req);
+  const r = await cos.built.app.turn(req);
   const ms = Date.now() - started;
   console.log(`STATUS: ${r.status}  (${ms}ms)`);
   console.log(`REPLY : ${(r.reply ?? r.reason ?? "").slice(0, 600)}`);
