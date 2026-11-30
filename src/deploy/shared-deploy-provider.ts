@@ -15,10 +15,10 @@ const REPORT_CONTEXT_LINES = 40;
 const READY_EXEC_WINDOW_SEC = 45;
 const READY_EXEC_GRACE_SEC = 15;
 const APP_PROBE_TIMEOUT_SEC = 5;
-const EXITED_MARK = "qm: entrypoint exited";
+const EXITED_MARK = "cos: entrypoint exited";
 const APP_CHECK_CACHE_MS = 15_000;
-const APP_PID_PATH = "/tmp/qm-app.pid";
-const APP_LOG_PATH = "/tmp/qm-app.log";
+const APP_PID_PATH = "/tmp/cos-app.pid";
+const APP_LOG_PATH = "/tmp/cos-app.log";
 
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -97,7 +97,7 @@ function supervised(inner: string, appPort: number): string {
     `rm -f ${EXITED} ${REPORTED}`,
     "n=1",
     `while :; do s=$(date +%s); sh -c ${shq(inner)}; rc=$?; echo "$rc" >> ${EXITED}`,
-    'echo "qm: entrypoint exited with status $rc, restarting"',
+    'echo "cos: entrypoint exited with status $rc, restarting"',
     "while listening; do sleep 5; done",
     `[ $(( $(date +%s) - s )) -lt 60 ] || n=1; sleep "$n"; [ "$n" -ge 30 ] || n=$((n * 2)); done`,
   ].join("; ");
