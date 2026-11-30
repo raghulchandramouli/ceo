@@ -42,7 +42,7 @@ async function runSql(database: string, sql: string): Promise<string> {
 }
 
 async function createDatabase({
-  template = process.env.QM_TEST_TEMPLATE_DATABASE ?? "",
+  template = process.env.COS_TEST_TEMPLATE_DATABASE ?? "",
   bare = false,
 }: Request): Promise<string> {
   const name = `${prefix}_${randomBytes(6).toString("hex")}`;
