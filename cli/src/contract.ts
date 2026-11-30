@@ -11,7 +11,7 @@ export type {
   SandboxConfig,
   SecurityScreenConfig,
   Target,
-  QmConfig,
+  CosConfig,
 } from "./config.ts";
 export type { SandboxValidation, SkillFrontmatter } from "./sandbox-layer.ts";
 export type {
