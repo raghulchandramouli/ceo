@@ -11,9 +11,9 @@ import {
 } from "../src/backends/doctor.ts";
 import { flyDoctor, verifyLocalFlyTokens } from "../src/backends/fly.ts";
 import { dockerDoctor } from "../src/backends/docker.ts";
-import { validatePortalTrust, type QmConfig } from "../src/config.ts";
+import { validatePortalTrust, type CosConfig } from "../src/config.ts";
 
-const config: QmConfig = {
+const config: CosConfig = {
   contract: 1,
   orgId: "acme",
   publicUrl: "http://localhost:8082",
@@ -29,7 +29,7 @@ const config: QmConfig = {
 const SIGN_IN = { OIDC_CLIENT_ID: "real-client-id", OIDC_ALLOWED_EMAIL_DOMAIN: "example.com" };
 
 test("Docker doctor rejects missing and placeholder required secrets before external probes", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-doctor-required-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-doctor-required-"));
   writeFileSync(join(dir, ".env"), "CORE_SIGNING_SECRET=replace-me\n");
   const prior = process.env.ANTHROPIC_API_KEY;
   process.env.ANTHROPIC_API_KEY = "";
@@ -48,7 +48,7 @@ test("Docker doctor rejects missing and placeholder required secrets before exte
 test("doctor allows deferred Slack setup but rejects a partial token pair", async () => {
   const { sandbox: _sandbox, ...withoutSandbox } = config;
   void _sandbox;
-  const deferredConfig: QmConfig = {
+  const deferredConfig: CosConfig = {
     ...withoutSandbox,
     services: ["core", "slack"],
     env: { core: SIGN_IN },
@@ -71,7 +71,7 @@ test("doctor allows deferred Slack setup but rejects a partial token pair", asyn
 test("doctor rejects missing and placeholder sign-in OIDC client ids and tenant gates", async () => {
   const { sandbox: _sandbox, ...withoutSandbox } = config;
   void _sandbox;
-  const signInConfig: QmConfig = {
+  const signInConfig: CosConfig = {
     ...withoutSandbox,
     services: ["core"],
     env: { core: { OIDC_CLIENT_ID: "replace-me" } },
@@ -119,7 +119,7 @@ test("doctor rejects missing and placeholder sign-in OIDC client ids and tenant 
 });
 
 test("remote doctor keeps missing local email values distinct from disabled email", async () => {
-  const brokerConfig: QmConfig = {
+  const brokerConfig: CosConfig = {
     ...config,
     sandbox: undefined,
     services: ["core", "auth"],
@@ -188,7 +188,7 @@ test("doctor requires sign-in identity and email sender values by default", asyn
 });
 
 test("Fly doctor requires the signing secret for source plugins absent from config", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-doctor-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-doctor-"));
   const bin = join(dir, "fake-fly.cjs");
   const prior = process.env.FLY_BIN;
   mkdirSync(join(dir, "plugins", "linear"), { recursive: true });
@@ -216,7 +216,7 @@ if (app === "acme-core") process.stdout.write("CAPABILITY_SECRET\\nCONNECTOR_SEC
 });
 
 test("Fly doctor rejects persisted core access on coreless plugins", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-doctor-coreless-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-doctor-coreless-"));
   const bin = join(dir, "fake-fly.cjs");
   const prior = process.env.FLY_BIN;
   writeFileSync(
@@ -253,7 +253,7 @@ if (app === "acme-signer") process.stdout.write("CORE_API_URL\\nCORE_SIGNING_SEC
 });
 
 test("Fly doctor demands the plain name too for a dual-role (core + sandbox) secret", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-doctor-dual-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-doctor-dual-"));
   const bin = join(dir, "fake-fly.cjs");
   const prior = process.env.FLY_BIN;
   writeFileSync(
@@ -289,7 +289,7 @@ if (app === "acme-core") process.stdout.write("CAPABILITY_SECRET\\nCONNECTOR_SEC
 });
 
 test("Fly doctor reports apps that are not created yet as pending, not missing secrets", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-doctor-predeploy-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-doctor-predeploy-"));
   const bin = join(dir, "fake-fly.cjs");
   const prior = process.env.FLY_BIN;
   writeFileSync(
@@ -326,7 +326,7 @@ process.exit(0);
 });
 
 test("doctor reads the deployment's slack-app-manifest.yml scopes, falling back to the template", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-doctor-manifest-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-doctor-manifest-"));
   try {
     const templateScopes = requiredSlackScopes();
     assert.ok(templateScopes.includes("chat:write"), "template scopes parse");
@@ -352,7 +352,7 @@ test("doctor reads the deployment's slack-app-manifest.yml scopes, falling back 
 });
 
 test("requiredSlackScopes warns when the deployment manifest lags the template's scopes, and stays quiet on a superset", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-doctor-stale-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-doctor-stale-"));
   const lines: string[] = [];
   const priorWarn = console.warn;
   console.warn = (...args: unknown[]): void => void lines.push(args.join(" "));
@@ -412,7 +412,7 @@ test("slackManifestBotScopes does not truncate on comments inside a block list",
 });
 
 test("requiredSlackScopes throws when a manifest exists but zero scopes parse", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-doctor-zeroscope-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-doctor-zeroscope-"));
   try {
     writeFileSync(join(dir, "slack-app-manifest.yml"), "display_information:\n  name: acme Agent\n");
     assert.throws(() => requiredSlackScopes(dir), /no bot scopes parse/);
@@ -426,14 +426,14 @@ const SLACK_TOKENS = new Map([
   ["SLACK_APP_TOKEN", "xapp-test"],
 ]);
 
-function slackConfig(): QmConfig {
+function slackConfig(): CosConfig {
   const { sandbox: _sandbox, ...rest } = config;
   void _sandbox;
   return { ...rest, services: ["core", "slack"], env: { core: SIGN_IN } };
 }
 
 function manifestDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "qm-doctor-fetch-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-doctor-fetch-"));
   writeFileSync(
     join(dir, "slack-app-manifest.yml"),
     "oauth_config:\n  scopes:\n    bot:\n      - chat:write\n      - users:read\n",
@@ -608,7 +608,7 @@ test("slackCheck rejects a bad Socket Mode app token even when the bot token pas
 test("doctor treats a missing sandbox block as info (no Fly checks), not a failure", async () => {
   const { sandbox: _sandbox, ...rest } = config;
   void _sandbox;
-  const noSandbox: QmConfig = { ...rest, env: { core: SIGN_IN } };
+  const noSandbox: CosConfig = { ...rest, env: { core: SIGN_IN } };
   const priorFly = process.env.FLY_BIN;
   process.env.FLY_BIN = "/nonexistent/fly-should-never-run";
   const log = console.log;
@@ -638,7 +638,7 @@ test("doctor treats a missing sandbox block as info (no Fly checks), not a failu
 });
 
 test("an explicitly named --env-file that does not exist is a bad-path error, not 'secrets missing'", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-doctor-envfile-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-doctor-envfile-"));
   try {
     assert.throws(() => localDoctorSecrets(dir, join(dir, "nope.env")), /--env-file not found/);
     assert.deepEqual(localDoctorSecrets(dir), new Map(), "a missing default ./.env is still fine");
@@ -648,7 +648,7 @@ test("an explicitly named --env-file that does not exist is a bad-path error, no
 });
 
 test("fly doctor reports a missing flyctl before trying `fly secrets list`", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-doctor-nofly-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-doctor-nofly-"));
   const prior = process.env.FLY_BIN;
   process.env.FLY_BIN = "/nonexistent/flyctl";
   try {
@@ -664,7 +664,7 @@ test("fly doctor reports a missing flyctl before trying `fly secrets list`", asy
 });
 
 test("Fly doctor token probes reject expired scoped tokens without exposing them", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-doctor-fly-token-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-doctor-fly-token-"));
   const bin = join(dir, "fake-fly.cjs");
   writeFileSync(
     bin,
@@ -677,7 +677,7 @@ process.exit(1);
   chmodSync(bin, 0o755);
   const prior = process.env.FLY_BIN;
   process.env.FLY_BIN = bin;
-  const flyConfig: QmConfig = {
+  const flyConfig: CosConfig = {
     ...config,
     target: "fly",
     appPrefix: "acme",
@@ -709,7 +709,7 @@ process.exit(1);
 });
 
 test("doctor without required local values warns-and-skips the live Slack check (fly path)", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-doctor-skip-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-doctor-skip-"));
   const bin = join(dir, "fake-fly.cjs");
   writeFileSync(bin, "#!/usr/bin/env node\nprocess.exit(0);\n");
   chmodSync(bin, 0o755);
