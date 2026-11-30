@@ -70,7 +70,7 @@ test("parseRenderSandboxImage requires a tag and a digest", () => {
     ref: REF_A,
     source: `ghcr.io/acme/sandbox-base:${SHA_A}`,
     digest: DIGEST_A,
-    name: "qm-sandbox-base-0123456",
+    name: "cos-sandbox-base-0123456",
   });
   assert.equal(parseRenderSandboxImage(`localhost:5000/base:v1@${DIGEST_A}`).source, "localhost:5000/base:v1");
   for (const ref of [
@@ -87,7 +87,7 @@ test("Render base imports the tagged image, snapshots a builder, and does nothin
   const base = make(REF_A);
   await prepare(base);
   assert.deepEqual(errors, []);
-  assert.deepEqual(fake.imports, [{ source: `ghcr.io/acme/sandbox-base:${SHA_A}`, name: "qm-sandbox-base-0123456" }]);
+  assert.deepEqual(fake.imports, [{ source: `ghcr.io/acme/sandbox-base:${SHA_A}`, name: "cos-sandbox-base-0123456" }]);
   const record = (await store.get(DIGEST_A))!;
   assert.equal(record.ref, REF_A);
   assert.equal(record.snapshot?.status, "available");
