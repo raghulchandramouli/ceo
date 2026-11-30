@@ -94,7 +94,7 @@ test("chat preference rows persist to per-user ui-state", async (t) => {
         "people who aren't admins see their own spend next to General",
       );
       assert.deepEqual(checked("Pin my last message"), ["Pinned"]);
-      assert.deepEqual(checked("Sending while QM is working"), ["Queue"]);
+      assert.deepEqual(checked("Sending while COS is working"), ["Queue"]);
       assert.equal(prefs.pinLatestPrompt(), true);
       assert.equal(prefs.alwaysSteer(), false);
     });
@@ -105,7 +105,7 @@ test("chat preference rows persist to per-user ui-state", async (t) => {
       let release!: () => void;
       holdReads = new Promise((resolve) => (release = resolve));
       const loading = prefs.loadChatPrefs();
-      choice("Sending while QM is working", "Steer").click();
+      choice("Sending while COS is working", "Steer").click();
       release();
       await loading;
       assert.equal(prefs.pinLatestPrompt(), false);
@@ -113,7 +113,7 @@ test("chat preference rows persist to per-user ui-state", async (t) => {
       assert.equal(prefs.alwaysSteer(), true);
       renderSettings();
       assert.deepEqual(checked("Pin my last message"), ["Off"]);
-      assert.deepEqual(checked("Sending while QM is working"), ["Steer"]);
+      assert.deepEqual(checked("Sending while COS is working"), ["Steer"]);
       assert.equal(changes, 2);
     });
 
@@ -121,14 +121,14 @@ test("chat preference rows persist to per-user ui-state", async (t) => {
       saved.length = 0;
       changes = 0;
       choice("Pin my last message", "Pinned").click();
-      choice("Sending while QM is working", "Queue").click();
+      choice("Sending while COS is working", "Queue").click();
       await new Promise((resolve) => setTimeout(resolve, 0));
       assert.deepEqual(saved, [
         { key: "pin-latest-prompt", value: true },
         { key: "always-steer", value: false },
       ]);
       assert.deepEqual(checked("Pin my last message"), ["Pinned"]);
-      assert.deepEqual(checked("Sending while QM is working"), ["Queue"]);
+      assert.deepEqual(checked("Sending while COS is working"), ["Queue"]);
       assert.equal(prefs.pinLatestPrompt(), true);
       assert.equal(prefs.alwaysSteer(), false);
       assert.equal(changes, 2);
