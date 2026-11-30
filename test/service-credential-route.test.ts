@@ -792,7 +792,7 @@ test("credential capability grammar rejects malformed headers, methods, and path
   try {
     const base = { slug: "k", name: "K", secret: "s", host: "h.example" };
     assert.equal((await putCred(srv.base, { ...base, injection: { header: "Bad Header" } })).status, 400);
-    assert.equal((await putCred(srv.base, { ...base, injection: { header: "X-QM-Actor" } })).status, 400);
+    assert.equal((await putCred(srv.base, { ...base, injection: { header: "X-COS-Actor" } })).status, 400);
     assert.equal((await putCred(srv.base, { ...base, injection: { actor: "true" } })).status, 400);
     assert.equal((await putCred(srv.base, { ...base, allowedMethods: ["GET /oops"] })).status, 400);
     assert.equal((await putCred(srv.base, { ...base, allowedPathPrefixes: ["relative/path"] })).status, 400);
