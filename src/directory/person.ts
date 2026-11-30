@@ -24,7 +24,7 @@ export class UnattestableActor extends Error {
 export class OutsideAudience extends Error {
   readonly code = "private_only";
   constructor(callee: string) {
-    super(`${callee} acts as the person, so it answers only to them in their own private conversation with QM`);
+    super(`${callee} acts as the person, so it answers only to them in their own private conversation with COS`);
   }
 }
 
@@ -69,7 +69,7 @@ export function attestsInAudience(
 export function attestedPerson(id: string | undefined, callee: string): string {
   const actor = attestableActor(id && canonicalPerson(id));
   if (!actor)
-    throw new UnattestableActor(`${callee} needs a signed-in person QM can attest. ${UNATTESTABLE_ACTOR_FIX}`);
+    throw new UnattestableActor(`${callee} needs a signed-in person COS can attest. ${UNATTESTABLE_ACTOR_FIX}`);
   return actor;
 }
 
@@ -80,11 +80,11 @@ export function personIds(id: string): string[] {
   return [canonical, ...(principalLinks()?.aliases(foldPrincipalId(canonical)) ?? [])];
 }
 
-export const ACTOR_HEADERS: readonly string[] = ["x-qm-actor", "x-qm-actor-aliases"];
+export const ACTOR_HEADERS: readonly string[] = ["x-cos-actor", "x-cos-actor-aliases"];
 
 export function attestedActorHeaders(actor: string): Record<string, string> {
   const aliases = [...new Set(personIds(actor))].filter((id) => id !== actor && attestableActor(id));
-  return { "x-qm-actor": actor, "x-qm-actor-aliases": JSON.stringify(aliases) };
+  return { "x-cos-actor": actor, "x-cos-actor-aliases": JSON.stringify(aliases) };
 }
 
 export function ownsWebThread(threadRef: string, id: string): boolean {
