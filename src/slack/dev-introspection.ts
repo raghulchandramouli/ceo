@@ -4,7 +4,7 @@ import { errMessage, swallowAs } from "../util/errors.ts";
 import { json, readBody } from "../../plugins/chassis/src/http.ts";
 import { sleep } from "./lib.ts";
 
-const CANARY_PREFIX = "qm-canary:";
+const CANARY_PREFIX = "cos-canary:";
 
 interface DevIntrospectionState {
   startedAt: number;
