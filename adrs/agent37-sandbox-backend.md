@@ -1,8 +1,8 @@
 # Agent37 as an agent-computer backend
 
-Vishnu from Agent37 here. You asked whether we could host qm. The honest answer is that the part of qm that wants hosting is the agent computer, so this is a fifth sandbox backend, next to Sprites, smolmachines, Porter and AWS.
+Vishnu from Agent37 here. You asked whether we could host cos. The honest answer is that the part of cos that wants hosting is the agent computer, so this is a fifth sandbox backend, next to Sprites, smolmachines, Porter and AWS.
 
-Agent37 rents isolated Linux machines over a small REST API: create, exec, start, stop, delete. Each one keeps its disk across stop and start, which is the lifecycle your Sprites and smolmachines backends already assume, so the mapping is direct: one Agent37 instance per qm scope, created on first use, named after the scope so an operator can recognise it in their Agent37 dashboard, deleted when qm tears the scope down.
+Agent37 rents isolated Linux machines over a small REST API: create, exec, start, stop, delete. Each one keeps its disk across stop and start, which is the lifecycle your Sprites and smolmachines backends already assume, so the mapping is direct: one Agent37 instance per cos scope, created on first use, named after the scope so an operator can recognise it in their Agent37 dashboard, deleted when cos tears the scope down.
 
 What the PR adds
 
@@ -16,6 +16,6 @@ What it does not do
 
 - No idle reaping and no snapshot to the workspace. The instance stays running until destroy; the disk is the machine's own and survives stop and start.
 - No image plumbing. The default uses Agent37's `agent37-codex` system template. Any other Agent37 template can be named with `AGENT37_TEMPLATE`.
-- No new CLI target. `qm init` still deploys the core to Docker, Fly or AWS; this only changes where the computers live.
+- No new CLI target. `cos init` still deploys the core to Docker, Fly or AWS; this only changes where the computers live.
 
 Tests run against an in-process fake of our API, so CI needs no Agent37 account. We would rather this live upstream than in a fork, and we will keep it green as the sandbox contract moves.
