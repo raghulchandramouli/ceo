@@ -38,26 +38,26 @@ const KEPT_TRACE_DATA = new Set([
   "messaging.message.id",
   "messaging.message.retry.count",
   "messaging.message.receive.latency",
-  "qm.surface",
-  "qm.origin",
-  "qm.tenant",
-  "qm.started_by",
-  "qm.cancelled",
-  "qm.facts",
-  "qm.recalled",
-  "qm.skills",
-  "qm.exec.provider",
-  "qm.exec.background",
-  "qm.exec.exit_code",
-  "qm.exec.timed_out",
-  "qm.exec.stdout_bytes",
-  "qm.exec.stderr_bytes",
+  "cos.surface",
+  "cos.origin",
+  "cos.tenant",
+  "cos.started_by",
+  "cos.cancelled",
+  "cos.facts",
+  "cos.recalled",
+  "cos.skills",
+  "cos.exec.provider",
+  "cos.exec.background",
+  "cos.exec.exit_code",
+  "cos.exec.timed_out",
+  "cos.exec.stdout_bytes",
+  "cos.exec.stderr_bytes",
   "service.name",
   "deployment",
   "time_to_model_request",
   "time_to_first_text",
 ]);
-const RUN_TAGS = ["messaging.message.id", "qm.surface", "qm.origin", "qm.tenant"];
+const RUN_TAGS = ["messaging.message.id", "cos.surface", "cos.origin", "cos.tenant"];
 const SENT_ROOTS = new Set(["http.server", "queue.process"]);
 const SQL_VERBS = new Set(
   "SELECT INSERT UPDATE DELETE WITH BEGIN COMMIT ROLLBACK SAVEPOINT RELEASE CREATE ALTER DROP TRUNCATE SET RESET SHOW LISTEN UNLISTEN NOTIFY COPY LOCK VACUUM ANALYZE EXPLAIN DO CALL PREPARE EXECUTE DEALLOCATE DISCARD".split(
@@ -185,7 +185,7 @@ function internalTraceTargets(env: NodeJS.ProcessEnv): RegExp[] {
 function sampler(rate: number) {
   return ({ attributes, inheritOrSampleWith }: SamplingContext): number => {
     if (!SENT_ROOTS.has(String(attributes?.["sentry.op"]))) return 0;
-    return attributes?.["qm.origin"] === "human" ? 1 : inheritOrSampleWith(rate);
+    return attributes?.["cos.origin"] === "human" ? 1 : inheritOrSampleWith(rate);
   };
 }
 
@@ -252,7 +252,7 @@ export function initializeErrorReporting(
   process.on("unhandledRejection", (reason: unknown) => {
     sdk.captureException(reason, {
       captureContext: { level: "fatal" },
-      mechanism: { handled: false, type: "qm.unhandled_rejection" },
+      mechanism: { handled: false, type: "cos.unhandled_rejection" },
     });
     if (process.listenerCount("unhandledRejection") === 1) {
       process.exitCode = 1;
@@ -350,7 +350,7 @@ export function traceQueued<T>(
       for (const key of RUN_TAGS) if (attributes[key] !== undefined) scope.setTag(key, attributes[key]);
       return sdk.startSpan({ op: "queue.process", name, forceTransaction: true, attributes }, async (span) => {
         const result = await work();
-        if (cancelled(result)) span.setAttribute("qm.cancelled", true);
+        if (cancelled(result)) span.setAttribute("cos.cancelled", true);
         return result;
       });
     });
