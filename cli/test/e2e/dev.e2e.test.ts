@@ -20,17 +20,17 @@ test("dev service names map, dedupe, and reject unknown targets before side effe
 
   const result = runCli(["dev", "logs", "core", "core"], {
     cwd: repoRoot,
-    env: { QM_POOL_STORE: store },
+    env: { COS_POOL_STORE: store },
   });
   assert.equal(result.code, 0);
   assert.match(result.out, /core ready/);
   assert.equal(result.out.match(/core ready/g)?.length, 1);
 
-  const unknownLog = runCli(["dev", "logs", "core", "typo"], { cwd: repoRoot, env: { QM_POOL_STORE: store } });
+  const unknownLog = runCli(["dev", "logs", "core", "typo"], { cwd: repoRoot, env: { COS_POOL_STORE: store } });
   assert.equal(unknownLog.code, 2);
   assert.match(unknownLog.out, /unknown service "typo"/);
 
-  const invalidRestart = runCli(["dev", "restart", "supervisor"], { cwd: repoRoot, env: { QM_POOL_STORE: store } });
+  const invalidRestart = runCli(["dev", "restart", "supervisor"], { cwd: repoRoot, env: { COS_POOL_STORE: store } });
   assert.equal(invalidRestart.code, 2);
   assert.match(invalidRestart.out, /unknown service "supervisor"/);
 });
@@ -58,7 +58,7 @@ test("dev up forwards a Slack surface and org override to the canonical pool pat
   t.after(() => rmDir(store));
   const result = runCli(["dev", "up", "--surface", "slack", "--org", "beta"], {
     cwd: repoRoot,
-    env: { QM_POOL_STORE: store, DEV_INSTANCE_WAIT: "0" },
+    env: { COS_POOL_STORE: store, DEV_INSTANCE_WAIT: "0" },
   });
   assert.notEqual(result.code, 0);
   assert.match(result.out, /no free pool app/);
@@ -66,7 +66,7 @@ test("dev up forwards a Slack surface and org override to the canonical pool pat
 
   const invalid = runCli(["dev", "up", "--org", "beta\nINJECTED=1"], {
     cwd: repoRoot,
-    env: { QM_POOL_STORE: store, DEV_INSTANCE_WAIT: "0" },
+    env: { COS_POOL_STORE: store, DEV_INSTANCE_WAIT: "0" },
   });
   assert.equal(invalid.code, 2);
   assert.match(invalid.out, /--org must be a lowercase DNS label/);
@@ -74,7 +74,7 @@ test("dev up forwards a Slack surface and org override to the canonical pool pat
 
   const empty = runCli(["dev", "up", "--org="], {
     cwd: repoRoot,
-    env: { QM_POOL_STORE: store, DEV_INSTANCE_WAIT: "0" },
+    env: { COS_POOL_STORE: store, DEV_INSTANCE_WAIT: "0" },
   });
   assert.equal(empty.code, 2);
   assert.match(empty.out, /--org must be a lowercase DNS label/);
@@ -95,7 +95,7 @@ test("delegated dev resolves org overrides, config, and fallback", (t) => {
   }
   writeConfig(withConfig, { orgId: "configured", target: "docker" });
   writeFileSync(
-    join(withInvalidConfig, "qm.config.jsonc"),
+    join(withInvalidConfig, "cos.config.jsonc"),
     '{ // deploy config may be broken\n  "orgId": "configured",\n  "target": "k8s"\n}\n',
   );
 
