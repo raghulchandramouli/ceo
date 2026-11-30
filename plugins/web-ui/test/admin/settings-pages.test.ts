@@ -364,7 +364,7 @@ test("the models view saves runtime rows chosen in the composer picker", async (
       subagentRuntime: null,
       fallbackRuntime: null,
       memoryEmbeddingModel: null,
-      memoryEmbeddingOptions: [{ id: "gateway/embed", name: "embed", provider: "qm:gateway" }],
+      memoryEmbeddingOptions: [{ id: "gateway/embed", name: "embed", provider: "cos:gateway" }],
       compactionKeepPercent: null,
       compactionKeepPercentDefault: 40,
       historyBudgetTokens: null,
