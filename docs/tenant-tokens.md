@@ -4,13 +4,13 @@ Tenant separation is moving from an implicit binding to an explicit argument. Po
 
 ## Today
 
-`withTenant(id, fn)` binds a tenant id in `AsyncLocalStorage` for the duration of `fn`. `PgPool.q` and `PgPool.query` read that binding and set `qm.tenant_id` on each transaction, and every tenanted table's `tenant_isolation` policy filters on `qm_bound_tenant()`. Nothing in a function signature says that it needs a tenant, and a query that runs with the wrong binding is caught only by row security.
+`withTenant(id, fn)` binds a tenant id in `AsyncLocalStorage` for the duration of `fn`. `PgPool.q` and `PgPool.query` read that binding and set `cos.tenant_id` on each transaction, and every tenanted table's `tenant_isolation` policy filters on `cos_bound_tenant()`. Nothing in a function signature says that it needs a tenant, and a query that runs with the wrong binding is caught only by row security.
 
 ## Target
 
 - `Tenant` is a token minted only by `withTenant`, which hands it to its callback: `withTenant(id, (tenant) => …)`. Its constructor is private and refuses any caller but the tenant module, so a token in hand was produced by a `withTenant` call. `withTenant` checks only that the id is well formed. The ratchet counts its direct call sites; helpers that wrap it, such as `inTenant` and `inBootTenant`, count once, so reviewers check what reaches them.
 - Stores take the token as their first argument and query through `pool.forTenant(tenant)`. Every tenant-scoped statement carries an explicit `tenant_id = $n` predicate or insert value, so the store is correct even for a login that bypasses row security.
-- `forTenant` still sets `qm.tenant_id`, from the token rather than the ambient binding, so row security keeps checking.
+- `forTenant` still sets `cos.tenant_id`, from the token rather than the ambient binding, so row security keeps checking.
 
 ## Transition rules
 
