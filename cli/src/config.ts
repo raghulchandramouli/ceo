@@ -29,7 +29,7 @@ import { envNum, isEnvVarName, isMissingOrPlaceholder } from "./util.ts";
 
 export const FARGATE_MAX_STOP_TIMEOUT_S = 120;
 
-export const CONFIG_FILENAME = "qm.config.jsonc";
+export const CONFIG_FILENAME = "cos.config.jsonc";
 
 export const CONTRACT_VERSION = 1 as const;
 
@@ -121,7 +121,7 @@ export interface AwsConfig {
   services: Record<string, AwsServiceConfig>;
 }
 
-export function awsWorkloadArchitecture(config: QmConfig, workload: string): "arm64" | "amd64" {
+export function awsWorkloadArchitecture(config: CosConfig, workload: string): "arm64" | "amd64" {
   const service = config.aws?.services[workload];
   if (!service) throw new CliError(`aws.services.${workload} is missing`);
   const externalImage =
@@ -153,7 +153,7 @@ export type EmailTransport = (typeof EMAIL_TRANSPORTS)[number];
 export const isEmailTransport = (value: unknown): value is EmailTransport =>
   typeof value === "string" && (EMAIL_TRANSPORTS as readonly string[]).includes(value);
 
-export interface QmConfig {
+export interface CosConfig {
   contract: typeof CONTRACT_VERSION;
   orgId: string;
   publicUrl: string;
@@ -182,7 +182,7 @@ export interface QmConfig {
   render?: RenderConfig;
 }
 
-export function securityScreenEnv(config: Pick<QmConfig, "securityScreen">): Record<string, string> {
+export function securityScreenEnv(config: Pick<CosConfig, "securityScreen">): Record<string, string> {
   const screen = config.securityScreen;
   const base = { SECURITY_SCREEN: screen?.mode ?? "off" };
   if (screen?.classifier !== "proxy") return base;
@@ -210,31 +210,31 @@ export function findConfigPath(start = process.cwd()): string | undefined {
   }
 }
 
-export function loadConfigInDir(dir: string, overrides?: { target?: Target }): { config: QmConfig; path: string } {
+export function loadConfigInDir(dir: string, overrides?: { target?: Target }): { config: CosConfig; path: string } {
   const path = configPathInDir(dir);
   if (!path) {
-    die(`no ${CONFIG_FILENAME} in ${resolve(dir)} — run \`qm init\` there, or pass --config <path>.`);
+    die(`no ${CONFIG_FILENAME} in ${resolve(dir)} — run \`cos init\` there, or pass --config <path>.`);
   }
   return loadConfigAt(path, overrides);
 }
 
-export const appPrefixOf = (config: QmConfig): string => config.appPrefix ?? config.orgId;
+export const appPrefixOf = (config: CosConfig): string => config.appPrefix ?? config.orgId;
 
-export const dockerBasePort = (config: QmConfig): number => envNum("QM_BASE_PORT", config.basePort ?? 8080);
+export const dockerBasePort = (config: CosConfig): number => envNum("COS_BASE_PORT", config.basePort ?? 8080);
 
 export const isDigestPinned = (ref: string): boolean => /@sha256:[0-9a-f]{64}$/.test(ref);
 
-const effectiveSandboxBackend = (config: Pick<QmConfig, "env" | "sandbox">): string | undefined =>
+const effectiveSandboxBackend = (config: Pick<CosConfig, "env" | "sandbox">): string | undefined =>
   config.env.core?.SANDBOX_BACKEND?.trim() || config.sandbox?.backend;
 
-export const localSandboxActive = (config: QmConfig): boolean =>
+export const localSandboxActive = (config: CosConfig): boolean =>
   config.target === "docker" &&
   (config.sandbox?.backend === "superserve"
     ? effectiveSandboxBackend(config) === "local"
     : config.sandbox?.backend === "local" && effectiveSandboxBackend(config) !== "superserve");
 
 export function sandboxCoreEnv(
-  config: QmConfig,
+  config: CosConfig,
   lookup?: (name: string) => string | undefined,
 ): { env: Record<string, string>; missingSecrets: string[] } {
   const env: Record<string, string> = {};
@@ -431,7 +431,7 @@ export function updateConfigCoreEnv(raw: string, updates: Record<string, string>
   return applyEdits(raw, edits);
 }
 
-export function loadConfigAt(path: string, overrides?: { target?: Target }): { config: QmConfig; path: string } {
+export function loadConfigAt(path: string, overrides?: { target?: Target }): { config: CosConfig; path: string } {
   const abs = resolve(path);
   if (!existsSync(abs)) throw new CliError(`config file not found: ${path}`);
   let raw: unknown;
@@ -549,7 +549,7 @@ const VALID_TOP_LEVEL_KEYS: ReadonlySet<string> = new Set([
   "render",
 ]);
 
-function validate(raw: unknown, path: string): QmConfig {
+function validate(raw: unknown, path: string): CosConfig {
   if (!isPlainObject(raw)) throw new CliError(`${path}: expected a JSON object`);
   const o = raw;
 
@@ -723,11 +723,11 @@ function validate(raw: unknown, path: string): QmConfig {
   }
   if (effectiveSandboxBackend({ env, sandbox }) === "superserve" && !env.core?.SUPERSERVE_TEMPLATE?.trim()) {
     throw new CliError(
-      `${path}: the superserve sandbox backend requires env.core.SUPERSERVE_TEMPLATE (the ready qm-agent-<release> template); core refuses to start without it`,
+      `${path}: the superserve sandbox backend requires env.core.SUPERSERVE_TEMPLATE (the ready cos-agent-<release> template); core refuses to start without it`,
     );
   }
 
-  const out: QmConfig = {
+  const out: CosConfig = {
     contract,
     orgId,
     publicUrl: publicUrl.replace(/\/$/, ""),
@@ -830,12 +830,12 @@ function validate(raw: unknown, path: string): QmConfig {
   return out;
 }
 
-export function effectiveModelProvider(config: QmConfig): ModelProvider | undefined {
+export function effectiveModelProvider(config: CosConfig): ModelProvider | undefined {
   const override = config.env.core?.MODEL_PROVIDER?.trim();
   return isModelProvider(override) ? override : config.modelProvider;
 }
 
-function validateModelProvider(config: QmConfig, path: string): void {
+function validateModelProvider(config: CosConfig, path: string): void {
   const override = config.env.core?.MODEL_PROVIDER?.trim();
   if (override === "") delete config.env.core!.MODEL_PROVIDER;
   if (override !== undefined && override !== "" && !isModelProvider(override)) {
@@ -856,7 +856,7 @@ const validEmailDomain = (value: string): boolean => {
 
 const DERIVED_AUTH_ENV_KEYS = ["AUTH_ISSUER", "AUTH_CLIENT_ID", "AUTH_REDIRECT_URI"] as const;
 
-function validateBrokerTrust(config: QmConfig, path: string, secrets?: ReadonlyMap<string, string>): void {
+function validateBrokerTrust(config: CosConfig, path: string, secrets?: ReadonlyMap<string, string>): void {
   const coreEnv = config.env.core ?? {};
   const authEnv = config.env.auth ?? {};
   const overriddenCore = AUTH_BROKER_ENV_KEYS.find((key) => coreEnv[key] !== undefined);
@@ -913,7 +913,7 @@ function isSlackIssuer(issuer: string): boolean {
   }
 }
 
-export function validatePortalTrust(config: QmConfig, path = "config", secrets?: ReadonlyMap<string, string>): void {
+export function validatePortalTrust(config: CosConfig, path = "config", secrets?: ReadonlyMap<string, string>): void {
   if (config.services.includes("auth")) return validateBrokerTrust(config, path, secrets);
   const env = config.env.core ?? {};
   const issuer = env.OIDC_ISSUER?.trim() || "https://slack.com";
@@ -972,14 +972,14 @@ export function validatePortalTrust(config: QmConfig, path = "config", secrets?:
   }
 }
 
-export function requiresAwsMicrovmImage(config: QmConfig): boolean {
+export function requiresAwsMicrovmImage(config: CosConfig): boolean {
   if (config.target !== "aws") return false;
   const core = config.env.core;
   if ((core?.DEPLOY_PROVIDER?.trim() || "aws") === "aws") return true;
   return (core?.SANDBOX_BACKEND?.trim() || config.sandbox?.backend || "aws") === "aws";
 }
 
-function validateAwsFrontDoor(config: QmConfig, path: string): void {
+function validateAwsFrontDoor(config: CosConfig, path: string): void {
   const publicUrl = new URL(config.publicUrl);
   const protocol = publicUrl.protocol;
   if (publicUrl.pathname !== "/" || publicUrl.search || publicUrl.hash || publicUrl.username || publicUrl.password) {
