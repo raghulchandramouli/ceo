@@ -43,14 +43,14 @@ const APP_PORT_DEFAULT = 8080;
 const ENDPOINT_PORT = 443;
 const APP_READY_WINDOW_SEC_DEFAULT = 60;
 const APP_START_EXEC_TIMEOUT_SEC = 60;
-const BUNDLE_DIR = ".qm-bundle";
+const BUNDLE_DIR = ".cos-bundle";
 const BUNDLE_UPLOAD_TIMEOUT_MS = 600_000;
 const BUNDLE_EXTRACT_TIMEOUT_SEC = 300;
 const RESOLVE_CACHE_MS_DEFAULT = 15_000;
 const RESOLVE_CACHE_MAX = 500;
-const KIND_TAG = "qm-kind";
-const DEPLOY_TAG = "qm-deploy";
-const DEFAULT_RUNNER_IMAGE = "ghcr.io/porter-dev/qm-app-runner:latest";
+const KIND_TAG = "cos-kind";
+const DEPLOY_TAG = "cos-deploy";
+const DEFAULT_RUNNER_IMAGE = "ghcr.io/porter-dev/cos-app-runner:latest";
 
 export interface StoredPorterDeployBody {
   deploymentId: string;
@@ -83,7 +83,7 @@ export function createPorterDeployProvider(opts: PorterDeployProviderOptions): D
   const appsDomain = opts.appsDomain;
   const image = opts.runnerImage ?? DEFAULT_RUNNER_IMAGE;
   const visibility = opts.visibility ?? (appsDomain ? "private" : "internal");
-  const prefix = opts.namePrefix ?? "qm";
+  const prefix = opts.namePrefix ?? "cos";
   const appPort = opts.appPort ?? APP_PORT_DEFAULT;
   const readyWindowSec = opts.readyWindowSec ?? APP_READY_WINDOW_SEC_DEFAULT;
   const resolveCacheMs = opts.resolveCacheMs ?? RESOLVE_CACHE_MS_DEFAULT;
