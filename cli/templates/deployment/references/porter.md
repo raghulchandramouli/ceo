@@ -1,7 +1,7 @@
 # Porter deployment
 
 Use this after the choices and billing confirmation in `deployment.md`. Porter
-has no `qm` CLI target: `setup`, `plan`, and `up` do not drive it. The flow is
+has no `cos` CLI target: `setup`, `plan`, and `up` do not drive it. The flow is
 the Porter CLI plus the repo's `porter/apps/` templates, with `docs/porter.md`
 as the reference for every failure mode named below.
 
@@ -49,7 +49,7 @@ operator the exact URL and wait:
 
 Sign-in hard-requires a durable store: the auth broker's single-use claim
 endpoint lives on core's database, so without `DATABASE_URL` the instance
-boots and then refuses every sign-in. Porter has no `qm`-CLI database
+boots and then refuses every sign-in. Porter has no `cos`-CLI database
 provisioning — create a datastore in the dashboard's Datastores tab or run
 in-cluster Postgres. An API-created datastore can report your cluster in
 `connected_cluster_ids` while its security group still refuses connections;
@@ -83,7 +83,7 @@ them on push. In the v2 app YAML, `env` belongs at the app level; nested
 under a service it is silently dropped. Apply runs once per app file, twice
 overall — core's assigned hostname lands on the second pass. Then hand-wire
 core's public URL and the rest of the environment per the table in
-`docs/porter.md` ("Hosting the qm surfaces"),
+`docs/porter.md` ("Hosting the cos surfaces"),
 push secrets as Porter env groups, and verify by signing in as the
 administrator and opening the Admin tab. Published-app serving needs nothing further: apps are reachable
 signed-in at `/d/<app>/`; setting `DEPLOY_APPS_DOMAIN` upgrades them to
