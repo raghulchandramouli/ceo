@@ -118,8 +118,8 @@ test("page loads of a published app are recorded with viewer, auth mode and requ
       Accept: "text/html",
       Cookie: session("alice@example.com"),
       "User-Agent": "test-agent/1",
-      "x-qm-app-host": "1",
-      "x-qm-client-ip": "203.0.113.7",
+      "x-cos-app-host": "1",
+      "x-cos-client-ip": "203.0.113.7",
     });
     assert.equal(owner.status, 200);
     await settle();
@@ -152,7 +152,7 @@ test("page loads of a published app are recorded with viewer, auth mode and requ
     assert.equal(views.length, 1, "denied and signed-out requests that never reach the app are not recorded");
 
     await h.app.setAppPublic("mysite", true, { createdBy: "alice@example.com", signOff: async () => true });
-    await get(h.port, "/", { Accept: "text/html", "x-qm-client-ip": "198.51.100.9" });
+    await get(h.port, "/", { Accept: "text/html", "x-cos-client-ip": "198.51.100.9" });
     await get(h.port, "/", { Accept: "text/html", Cookie: session("mallory@example.com") });
     await get(h.port, "/", { Accept: "text/html", Cookie: session("guest@example.org", true) });
     await settle();
