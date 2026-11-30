@@ -48,14 +48,14 @@ test("session operations remain direct while ordinary queries use another backen
   const client = await (await a.sessionPool()).connect();
   try {
     const directPid = (await client.query("SELECT pg_backend_pid() AS pid")).rows[0]!.pid;
-    await client.query("LISTEN qm_pool_routing_test");
+    await client.query("LISTEN cos_pool_routing_test");
     await client.query("SELECT pg_advisory_lock(827360194)");
     const result = await a.q("SELECT pg_backend_pid() AS pid, pg_try_advisory_xact_lock(827360194) AS acquired");
     assert.notEqual(result[0]!.pid, directPid);
     assert.equal(result[0]!.acquired, false);
   } finally {
     await client.query("SELECT pg_advisory_unlock(827360194)");
-    await client.query("UNLISTEN qm_pool_routing_test");
+    await client.query("UNLISTEN cos_pool_routing_test");
     client.release();
     await a.close();
   }
