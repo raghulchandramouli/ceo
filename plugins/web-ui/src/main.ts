@@ -70,7 +70,7 @@ document.addEventListener(
   true,
 );
 
-document.addEventListener("qm:close-overlays", () => {
+document.addEventListener("cos:close-overlays", () => {
   closeComposerMenus(null);
   closeFormMenus();
   closeOpenSessionMenu();
