@@ -1,7 +1,7 @@
-import type { QmConfig } from "./config.ts";
+import type { CosConfig } from "./config.ts";
 import type { Target } from "./providers.ts";
 
-export type TargetEnvDefaults = (config: QmConfig, service: string, name: string) => string | undefined;
+export type TargetEnvDefaults = (config: CosConfig, service: string, name: string) => string | undefined;
 
 const AWS_RENDER_ENV_DEFAULTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   core: { SANDBOX_BACKEND: "aws" },
