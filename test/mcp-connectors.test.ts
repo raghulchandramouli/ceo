@@ -397,7 +397,7 @@ test("an attested connector refuses a call outside its person's own conversation
   service.close();
 });
 
-test("attested connectors send one canonical person and never call for an actor QM can't attest", async (t) => {
+test("attested connectors send one canonical person and never call for an actor COS can't attest", async (t) => {
   installPrincipalLinks({
     canonical: (key) => (["alice@example.com", "U_ALICE", "system:digest"].includes(key) ? "U_ALICE" : undefined),
     aliases: (key) => (key === "U_ALICE" ? ["alice@example.com", "provider:stable-7", "bad\nvalue"] : []),
