@@ -11,7 +11,7 @@ export interface PreviewAttempt {
   picker: PickerState;
   scrollTop: number;
 }
-const PREFIX = "qm-connection-preview:";
+const PREFIX = "cos-connection-preview:";
 const initialUrl = new URL(location.href);
 export const previewParameters = () => new URLSearchParams(initialUrl.search);
 export function connectionPreviewEnabled(): boolean {
