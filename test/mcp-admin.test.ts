@@ -273,15 +273,15 @@ test("MCP admin accepts per-user OAuth servers, discovers endpoints only from pu
   const registrations: Array<{ url: string; body: Record<string, unknown> }> = [];
   const registerFetch = async (input: string | URL, init?: RequestInit) => {
     registrations.push({ url: String(input), body: JSON.parse(String(init?.body)) });
-    return Response.json({ client_id: "dcr-client", redirect_uris: ["https://qm.test/cb"] }, { status: 201 });
+    return Response.json({ client_id: "dcr-client", redirect_uris: ["https://cos.test/cb"] }, { status: 201 });
   };
-  assert.equal(await registerPublicClient(found.registrable!, ["https://qm.test/cb"], registerFetch), "dcr-client");
+  assert.equal(await registerPublicClient(found.registrable!, ["https://cos.test/cb"], registerFetch), "dcr-client");
   assert.deepEqual(registrations, [
     {
       url: `${issuer}/id/register`,
       body: {
-        client_name: "QM",
-        redirect_uris: ["https://qm.test/cb"],
+        client_name: "COS",
+        redirect_uris: ["https://cos.test/cb"],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
         token_endpoint_auth_method: "none",
@@ -289,7 +289,7 @@ test("MCP admin accepts per-user OAuth servers, discovers endpoints only from pu
     },
   ]);
   await assert.rejects(
-    registerPublicClient(found.registrable!, ["https://qm.test/cb"], async () =>
+    registerPublicClient(found.registrable!, ["https://cos.test/cb"], async () =>
       Response.json({ error: "access_denied", error_description: "registration is closed" }, { status: 403 }),
     ),
     /registration is closed/,
