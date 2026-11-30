@@ -90,7 +90,7 @@ screening, sync, removal) is the same as for a git pack.
   digest (`"resources": "dynamic"`), whose content cannot be verified.
 - The server must be enabled and use shared credentials: `credentialScope: "shared"` with auth
   `none`, `bearer` or `client-credentials`. A `per-user` server or an `oauth-user` one signs in as each
-  person, so it cannot supply an org-wide pack. Exactly one enabled server may have the pack's URL. QM calls it as itself, without attesting a
+  person, so it cannot supply an org-wide pack. Exactly one enabled server may have the pack's URL. COS calls it as itself, without attesting a
   person, so a server that answers per person should answer that call with what everyone
   in the org may see.
 - An MCP server becomes a skill source only when an admin registers a pack for it. The
