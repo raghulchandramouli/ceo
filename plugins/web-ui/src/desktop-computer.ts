@@ -23,14 +23,14 @@ const unlessGone = (error: unknown) => {
 };
 
 function desktop(): Desk | undefined {
-  return (globalThis as { window?: { qmDesktop?: { computer?: Desk; platform?: string } } }).window?.qmDesktop
+  return (globalThis as { window?: { cosDesktop?: { computer?: Desk; platform?: string } } }).window?.cosDesktop
     ?.platform === "darwin"
-    ? (globalThis as { window?: { qmDesktop?: { computer?: Desk } } }).window?.qmDesktop?.computer
+    ? (globalThis as { window?: { cosDesktop?: { computer?: Desk } } }).window?.cosDesktop?.computer
     : undefined;
 }
 
 export function inDesktopApp(): boolean {
-  return Boolean((globalThis as { window?: { qmDesktop?: unknown } }).window?.qmDesktop);
+  return Boolean((globalThis as { window?: { cosDesktop?: unknown } }).window?.cosDesktop);
 }
 
 export function webClientSurface(): "desktop" | "browser" {
