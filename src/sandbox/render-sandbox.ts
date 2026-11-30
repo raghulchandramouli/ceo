@@ -110,7 +110,7 @@ export interface RenderSandboxOptions extends BlobStagingOptions {
 
 export function createRenderSandbox(opts: RenderSandboxOptions): Sandbox {
   const { client, store, scratchStore, cleanupStore, advisoryLock, base: goldens } = opts;
-  const prefix = opts.namePrefix ?? "qm";
+  const prefix = opts.namePrefix ?? "cos";
   const homeDir = opts.homeDir ?? "/root";
   const defaultTimeoutSec = opts.defaultTimeoutSec ?? 600;
   const rotationMarginMs = (defaultTimeoutSec + 60) * 1000;
@@ -640,7 +640,7 @@ export function createRenderSandbox(opts: RenderSandboxOptions): Sandbox {
       processSessions: true,
       egressEnforcement: egressAllowlist ? "domain" : "none",
       spec: {
-        os: `Debian 12 — Render sandbox from the QM sandbox base image (it stops after ${RENDER_IDLE_STOP_MS / 60_000} idle minutes with no running processes and runs at most ${RENDER_COMPUTER_LIFETIME_SEC / 86400} days; it resumes from its last checkpoint with its files and running processes, but open network connections do not survive; publish durable work to git or Files)`,
+        os: `Debian 12 — Render sandbox from the COS sandbox base image (it stops after ${RENDER_IDLE_STOP_MS / 60_000} idle minutes with no running processes and runs at most ${RENDER_COMPUTER_LIFETIME_SEC / 86400} days; it resumes from its last checkpoint with its files and running processes, but open network connections do not survive; publish durable work to git or Files)`,
         runtimes: ["Node 24", "Python 3 (venv on PATH — `pip install` just works)"],
         cpus: 2,
         memoryMb: 4096,
