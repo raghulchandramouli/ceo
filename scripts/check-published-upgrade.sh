@@ -2,11 +2,11 @@
 set -euo pipefail
 
 : "${DATABASE_URL:?DATABASE_URL must point at an empty, disposable database as a non-bootstrap superuser}"
-: "${QM_UPGRADE_APP_URL:?QM_UPGRADE_APP_URL must point at the same database as a login that does not own its schema}"
+: "${COS_UPGRADE_APP_URL:?COS_UPGRADE_APP_URL must point at the same database as a login that does not own its schema}"
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 
-base=${1:-${QM_UPGRADE_FROM:-}}
+base=${1:-${COS_UPGRADE_FROM:-}}
 if [ -z "$base" ]; then
   git fetch --quiet --force origin 'refs/tags/v*:refs/tags/v*'
   base=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -1)
@@ -50,9 +50,9 @@ node --input-type=module -e '
   import pg from "pg";
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
-  const role = decodeURIComponent(new URL(process.env.QM_UPGRADE_APP_URL).username);
+  const role = decodeURIComponent(new URL(process.env.COS_UPGRADE_APP_URL).username);
   await client.query(`REASSIGN OWNED BY CURRENT_USER TO ${client.escapeIdentifier(role)}`);
   await client.end();'
-migrate "this checkout" "$root" "$QM_UPGRADE_APP_URL"
-migrate "this checkout (restart)" "$root" "$QM_UPGRADE_APP_URL"
+migrate "this checkout" "$root" "$COS_UPGRADE_APP_URL"
+migrate "this checkout (restart)" "$root" "$COS_UPGRADE_APP_URL"
 echo "Upgrade from $base applied cleanly."
