@@ -51,9 +51,9 @@ test("connection continuation waits for scoped runtime settings before submittin
   };
   try {
     await h.boot();
-    for (let i = 0; i < 100 && sessionStorage.getItem("qm-connection-return:test:tester"); i++)
+    for (let i = 0; i < 100 && sessionStorage.getItem("cos-connection-return:test:tester"); i++)
       await new Promise((resolve) => setTimeout(resolve, 5));
-    assert.equal(sessionStorage.getItem("qm-connection-return:test:tester"), null);
+    assert.equal(sessionStorage.getItem("cos-connection-return:test:tester"), null);
     assert.equal(turns.length, 0);
     assert.equal(h.visibleConversation().composer.state.draft, "");
     releaseRuntime();
