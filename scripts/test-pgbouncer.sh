@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-name="qm-pgbouncer-test-$$"
+name="cos-pgbouncer-test-$$"
 fixture=$(mktemp -d)
 cleanup() {
   docker rm -f "$name-pool" "$name-db" >/dev/null 2>&1 || true
