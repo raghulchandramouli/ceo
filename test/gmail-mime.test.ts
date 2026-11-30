@@ -188,7 +188,7 @@ test("app-connection calls reuse the account the proxy resolved on the first cal
   const env: Record<string, string | undefined> = {
     ...process.env,
     PATH: `${dir}:${process.env.PATH}`,
-    AGENT_API_URL: "http://qm.test",
+    AGENT_API_URL: "http://cos.test",
     AGENT_API_TOKEN: "cap",
   };
   delete env.VAULT_TOKEN_GMAIL_GOOGLEAPIS_COM;
