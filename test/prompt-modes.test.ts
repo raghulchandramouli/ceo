@@ -185,7 +185,7 @@ test("Mode 1 (DM): live-conversation frame, org policy once, no template leaks, 
 
   assert.match(
     prompt,
-    /You are QM, in a live private 1:1 with Alice(?: \([^)]+\))? over Slack\./,
+    /You are COS, in a live private 1:1 with Alice(?: \([^)]+\))? over Slack\./,
     "expected the mode-conversation.md opening sentence, vars filled in for this DM turn",
   );
 
@@ -199,7 +199,7 @@ test("Mode 1 (DM): live-conversation frame, org policy once, no template leaks, 
 
   assert.doesNotMatch(prompt, /no one ever reads this transcript/);
   assert.doesNotMatch(prompt, /stay_silent/);
-  assert.match(prompt, /You are QM/);
+  assert.match(prompt, /You are COS/);
 });
 
 test("Mode 1 (DM): org policy still renders exactly once when the scope soul duplicates it verbatim", async () => {
@@ -305,10 +305,10 @@ test("session search guidance follows the callable surface", async () => {
   }
 });
 
-test("identity defaults to QM and 'this organization' when no branding is configured", async () => {
+test("identity defaults to COS and 'this organization' when no branding is configured", async () => {
   const prompt = await sysprompt(await buildOrchestrator(), slackDm(""));
-  assert.match(prompt, /# QM\n/);
-  assert.match(prompt, /You are QM, a helpful org-wide assistant for this organization\./);
+  assert.match(prompt, /# COS\n/);
+  assert.match(prompt, /You are COS, a helpful org-wide assistant for this organization\./);
 });
 
 test("org branding renames the assistant and the organization across both modes", async () => {
@@ -317,11 +317,11 @@ test("org branding renames the assistant and the organization across both modes"
   assert.match(dmPrompt, /# straylight\n/);
   assert.match(dmPrompt, /You are straylight, a helpful org-wide assistant for Straylight Industries\./);
   assert.match(dmPrompt, /You are straylight, in a live private 1:1 with Alice/);
-  assert.doesNotMatch(dmPrompt, /You are QM/);
+  assert.doesNotMatch(dmPrompt, /You are COS/);
 
   const spinePrompt = await sysprompt(await buildOrchestrator({ branding }), spineChannelTurn(""));
   assert.match(spinePrompt, /You are straylight, in a channel conversation via Slack\./);
-  assert.doesNotMatch(spinePrompt, /You are QM/);
+  assert.doesNotMatch(spinePrompt, /You are COS/);
 });
 
 test("web conversation surface label carries the configured name", async () => {
@@ -340,15 +340,15 @@ test("a Slack handle differing from the identity name appears as a mention adjun
   const branding: OrgBranding = { selfLabel: "straylight" };
   const withHandle = await sysprompt(
     await buildOrchestrator({ branding }),
-    spineChannelTurn("", { gatewayContext: { botHandle: "qm-bot" } }),
+    spineChannelTurn("", { gatewayContext: { botHandle: "cos-bot" } }),
   );
-  assert.match(withHandle, /You are straylight \(@qm-bot in Slack\), a helpful org-wide assistant/);
+  assert.match(withHandle, /You are straylight \(@cos-bot in Slack\), a helpful org-wide assistant/);
 
   const dmWithHandle = await sysprompt(
     await buildOrchestrator({ branding }),
-    slackDm("", { gatewayContext: { botHandle: "qm-bot" } }),
+    slackDm("", { gatewayContext: { botHandle: "cos-bot" } }),
   );
-  assert.match(dmWithHandle, /You are straylight \(@qm-bot in Slack\), a helpful org-wide assistant/);
+  assert.match(dmWithHandle, /You are straylight \(@cos-bot in Slack\), a helpful org-wide assistant/);
 
   const matchingHandle = await sysprompt(
     await buildOrchestrator({ branding }),
@@ -359,9 +359,9 @@ test("a Slack handle differing from the identity name appears as a mention adjun
 
   const atHandle = await sysprompt(
     await buildOrchestrator({ branding }),
-    spineChannelTurn("", { gatewayContext: { botHandle: "@qm-bot" } }),
+    spineChannelTurn("", { gatewayContext: { botHandle: "@cos-bot" } }),
   );
-  assert.match(atHandle, /\(@qm-bot in Slack\)/);
+  assert.match(atHandle, /\(@cos-bot in Slack\)/);
   assert.doesNotMatch(atHandle, /@@/);
 
   const atMatchingHandle = await sysprompt(
@@ -372,9 +372,9 @@ test("a Slack handle differing from the identity name appears as a mention adjun
 
   const hostileHandle = await sysprompt(
     await buildOrchestrator({ branding }),
-    spineChannelTurn("", { gatewayContext: { botHandle: "{{qm-bot}}" } }),
+    spineChannelTurn("", { gatewayContext: { botHandle: "{{cos-bot}}" } }),
   );
-  assert.match(hostileHandle, /\(@qm-bot in Slack\)/);
+  assert.match(hostileHandle, /\(@cos-bot in Slack\)/);
   assert.doesNotMatch(hostileHandle, /\{\{/);
 });
 
