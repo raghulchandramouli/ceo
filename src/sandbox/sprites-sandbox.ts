@@ -41,13 +41,13 @@ import type {
 } from "./sandbox.ts";
 
 const HOME_DIR = "/home/sprite";
-const HOME_TAR = `${HOME_DIR}/.qm-home.tar`;
+const HOME_TAR = `${HOME_DIR}/.cos-home.tar`;
 export const SCRIPT_RUNNER = 's=$(mktemp) && cat > "$s" && sh "$s" </dev/null; rc=$?; rm -f "$s"; exit $rc';
 const EXIT_GRACE_MS = 60_000;
 const GUEST_PROBE_TIMEOUT_SEC = 15;
 const KEEPALIVE_TIMEOUT_SEC = 20;
 const CHECKPOINT_INTERVAL_MS = 5 * 60_000;
-const CHECKPOINT_COMMENT = "qm turn end";
+const CHECKPOINT_COMMENT = "cos turn end";
 const KEEPALIVE_EXPIRE = "5m";
 const KEEPALIVE_RENEW_SEC = 60;
 const SPRITE_CPUS = 8;
@@ -85,7 +85,7 @@ const isMissing = (e: unknown): boolean => e instanceof APIError && e.statusCode
 const describeCheck = (check: SpriteCheck): string => `${check.status}${check.reason ? ` (${check.reason})` : ""}`;
 
 export function processKeepaliveScript(processId: string): string {
-  const task = `qm-proc-${processId}`;
+  const task = `cos-proc-${processId}`;
   const api = "curl -sf --unix-socket /.sprite/api.sock -H 'Content-Type: application/json'";
   const loop = [
     `P="${processSessionDir(processId)}"`,
@@ -129,7 +129,7 @@ interface RawExec {
 export function createSpritesSandbox(opts: SpritesSandboxOptions): Sandbox {
   if (!opts.token) throw new Error("SANDBOX_BACKEND=sprites requires SPRITES_TOKEN");
   const deploymentToken = opts.token;
-  const prefix = opts.namePrefix ?? "qm";
+  const prefix = opts.namePrefix ?? "cos";
   const clients = new Map<string, SpritesClient>();
   const clientByName = new Map<string, SpritesClient>();
   const clientFor = (token: string): SpritesClient => {
@@ -226,7 +226,7 @@ export function createSpritesSandbox(opts: SpritesSandboxOptions): Sandbox {
     const out = `/tmp/.exec-${uid}.out`;
     const err = `/tmp/.exec-${uid}.err`;
     const body = `/tmp/.exec-${uid}.sh`;
-    const eof = `__QM_EOF_${uid}__`;
+    const eof = `__COS_EOF_${uid}__`;
     const wrapped =
       `cat > ${body} <<'${eof}'\n${script}\n${eof}\n` +
       `timeout ${timeoutSec} sh ${body} > ${out} 2> ${err}; __rc=$?; printf '%s %s %s\\n' "$__rc" "$(wc -c < ${out})" "$(wc -c < ${err})"; cat ${out} ${err}; rm -f ${out} ${err} ${body}`;
