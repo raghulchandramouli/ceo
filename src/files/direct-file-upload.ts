@@ -92,7 +92,7 @@ export function createDirectFileUploads(options: {
       if (
         head.ContentLength !== row.sizeBytes ||
         head.ChecksumSHA256 !== multipartChecksum(row.checksums) ||
-        head.Metadata?.["qm-upload"] !== row.id
+        head.Metadata?.["cos-upload"] !== row.id
       )
         throw new FileUploadError("completed object integrity check failed", 409);
       return true;
@@ -181,7 +181,7 @@ export function createDirectFileUploads(options: {
           ContentType: row.mimetype,
           ChecksumAlgorithm: "SHA256",
           ChecksumType: "COMPOSITE",
-          Metadata: { "qm-upload": id },
+          Metadata: { "cos-upload": id },
         }),
       )) as { UploadId?: string };
       if (!created.UploadId) throw new Error("S3 did not return an upload ID");
