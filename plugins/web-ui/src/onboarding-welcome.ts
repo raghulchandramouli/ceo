@@ -46,7 +46,7 @@ import {
 
 const continuedAttempts = new Set<string>();
 
-const HARNESS = "QM, your agent harness.";
+const HARNESS = "COS, your agent harness.";
 
 export class OnboardingWelcome extends LitElement {
   static properties = {
@@ -307,7 +307,7 @@ export class OnboardingWelcome extends LitElement {
     }
   }
   private confirmDisconnect(account: ConnectedAccount, name: string): void {
-    if (window.confirm(`Disconnect ${name}? QM will lose access to it until you connect it again.`))
+    if (window.confirm(`Disconnect ${name}? COS will lose access to it until you connect it again.`))
       void this.disconnect(account, name);
   }
   private accountRows(accounts: ConnectedAccount[]): TemplateResult {
@@ -545,7 +545,7 @@ export class OnboardingWelcome extends LitElement {
     );
     return html`<div class="welcome-hero welcome-beat" style="--welcome-delay:0ms">
         ${greeting ? html`<p>${greeting}</p>` : nothing}
-        <h1>Welcome to QM! <img src=${`${this.base}qm.png`} alt="" /></h1>
+        <h1>Welcome to COS! <img src=${`${this.base}cos.png`} alt="" /></h1>
         <p class="welcome-what">
           <button type="button" class="welcome-more-ideas" @click=${() => void this.showAbout(true)}>
             What is this?
@@ -579,7 +579,7 @@ export class OnboardingWelcome extends LitElement {
         <span class="connection-preview-label">Provider simulation · No account access</span>
         <h1>${this.consent ? `Connect ${this.consent.service.name}` : "This preview has expired"}</h1>
         <p>
-          This stands in for the provider’s consent page. Choose an outcome to return to QM through the callback URL.
+          This stands in for the provider’s consent page. Choose an outcome to return to COS through the callback URL.
         </p>
         ${
           this.consent
@@ -598,11 +598,11 @@ export class OnboardingWelcome extends LitElement {
                 </details>`
             : nothing
         }
-        <a href="?connectionDemo=1">Back to QM</a>
+        <a href="?connectionDemo=1">Back to COS</a>
       </section>`;
     }
     if (this.about)
-      return html`<qm-welcome-about .me=${this.me} .onBack=${() => void this.showAbout(false)}></qm-welcome-about>`;
+      return html`<cos-welcome-about .me=${this.me} .onBack=${() => void this.showAbout(false)}></cos-welcome-about>`;
     const name = firstName(this.me?.displayName);
     const seeds = this.seeded;
     const serviceName = this.retryService?.name ?? "App";
@@ -648,19 +648,19 @@ export class OnboardingWelcome extends LitElement {
       ${
         !["apps", "slack-account"].includes(this.widget) &&
         (this.me?.permissions?.includes("admin") || this.me?.permissions?.includes("owner"))
-          ? html`<qm-onboarding-slack
+          ? html`<cos-onboarding-slack
               class="welcome-beat"
               style="--welcome-delay:900ms"
               @slack-installation-status=${(event: CustomEvent<{ connected: boolean }>) => {
                 this.workspaceConnected = event.detail.connected;
               }}
-            ></qm-onboarding-slack>`
+            ></cos-onboarding-slack>`
           : nothing
       }
       ${this.widget === "slack-account" && this.workspaceError ? html`<p role="status">Could not check Slack setup. <button class="btn" @click=${() => void this.refreshWorkspace()}>Try again</button></p>` : nothing}
-      ${this.widget === "slack-account" && this.workspaceConnected === false ? html`<p role="status">QM needs to be added to your company’s Slack workspace before you can link your account. Ask an administrator to finish setup.</p>` : nothing}
+      ${this.widget === "slack-account" && this.workspaceConnected === false ? html`<p role="status">COS needs to be added to your company’s Slack workspace before you can link your account. Ask an administrator to finish setup.</p>` : nothing}
       <div class="welcome-beat" style="--welcome-delay:1100ms">
-        ${this.workspaceConnected && this.widget !== "apps" && (["slack", "slack-account"].includes(this.widget) || (!this.loading && !this.error)) ? html`<qm-slack-account .user=${this.previewUser()} @slack-linked=${() => void this.refreshWorkspace()}></qm-slack-account>` : nothing}
+        ${this.workspaceConnected && this.widget !== "apps" && (["slack", "slack-account"].includes(this.widget) || (!this.loading && !this.error)) ? html`<cos-slack-account .user=${this.previewUser()} @slack-linked=${() => void this.refreshWorkspace()}></cos-slack-account>` : nothing}
       </div>
       ${
         card || ["slack", "slack-account"].includes(this.widget)
@@ -711,4 +711,4 @@ export class OnboardingWelcome extends LitElement {
     </section>`;
   }
 }
-if (!customElements.get("qm-onboarding-welcome")) customElements.define("qm-onboarding-welcome", OnboardingWelcome);
+if (!customElements.get("cos-onboarding-welcome")) customElements.define("cos-onboarding-welcome", OnboardingWelcome);
