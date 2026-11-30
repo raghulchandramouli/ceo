@@ -29,7 +29,11 @@ test("only a person's own message introduces them to the roster", () => {
   assert.equal(introducesUser({ kind: "direct" }, {}), true);
   assert.equal(introducesUser({ kind: "human" }, {}), true);
   assert.equal(introducesUser({ kind: "automation" }, {}), false);
-  assert.equal(introducesUser({ kind: "ambient", live: true }, {}), true, "a live reply in a thread QM follows counts");
+  assert.equal(
+    introducesUser({ kind: "ambient", live: true }, {}),
+    true,
+    "a live reply in a thread COS follows counts",
+  );
   assert.equal(introducesUser({ kind: "ambient" }, {}), false);
   assert.equal(introducesUser({ kind: "direct" }, { sessionSenderId: "s1" }), false);
   assert.equal(
