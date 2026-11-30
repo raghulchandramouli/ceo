@@ -481,7 +481,7 @@ function verifyHarness(
 }
 
 const KEY = "run:abc";
-const foundMsg = { ts: "9.9", metadata: { event_type: "qm_delivery", event_payload: { idempotency_key: KEY } } };
+const foundMsg = { ts: "9.9", metadata: { event_type: "cos_delivery", event_payload: { idempotency_key: KEY } } };
 
 test("postWithVerify: posts once and returns ts on success", async () => {
   const h = verifyHarness();
@@ -495,7 +495,7 @@ test("postWithVerify: stamps metadata with the idempotency key", async () => {
   const h = verifyHarness();
   await postWithVerify(h.client, { channel: "C1", text: "hi" } as any, KEY);
   assert.deepEqual(h.postArgs[0].metadata, {
-    event_type: "qm_delivery",
+    event_type: "cos_delivery",
     event_payload: { idempotency_key: KEY },
   });
 });
@@ -1101,7 +1101,7 @@ test("postWithVerify: a reply over Slack's server-split threshold becomes sequen
 test("postWithVerify: a verify-first replay of a split reply re-posts only the parts that never landed", async () => {
   const landed = (key: string, ts: string) => ({
     ts,
-    metadata: { event_type: "qm_delivery", event_payload: { idempotency_key: key } },
+    metadata: { event_type: "cos_delivery", event_payload: { idempotency_key: key } },
   });
   const h = verifyHarness({
     postResults: [{ ok: { ts: "3.3", channel: "C1" } }],
@@ -1126,7 +1126,7 @@ test("postWithVerify: a verify-first replay of a split reply re-posts only the p
 test("postWithVerify: a replay that finds every part reports the whole post as reused", async () => {
   const landed = (key: string, ts: string) => ({
     ts,
-    metadata: { event_type: "qm_delivery", event_payload: { idempotency_key: key } },
+    metadata: { event_type: "cos_delivery", event_payload: { idempotency_key: key } },
   });
   const h = verifyHarness({
     historyMessages: [landed(KEY, "9.1"), landed(`${KEY}#p2`, "9.2")],
@@ -1199,7 +1199,7 @@ test("postWithVerify: a replay of split blocks posts only the missing batch", as
   }));
   const h = verifyHarness({
     postResults: [{ ok: { ts: "9.2", channel: "C1" } }],
-    historyMessages: [{ ts: "9.1", metadata: { event_type: "qm_delivery", event_payload: { idempotency_key: KEY } } }],
+    historyMessages: [{ ts: "9.1", metadata: { event_type: "cos_delivery", event_payload: { idempotency_key: KEY } } }],
   });
   const res = await postWithVerify(h.client, { channel: "C1", text: "Full fallback", blocks }, KEY, {
     verifyFirst: true,
