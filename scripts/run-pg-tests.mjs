@@ -34,7 +34,7 @@ const files = positionals.toSorted(
 const baseUrl = process.env.DATABASE_URL;
 if (!baseUrl) throw new Error("Set DATABASE_URL to a Postgres server the tests may create databases on");
 const BOOT_TENANT_ENTRY = "test/support/boot-tenant-entry.ts";
-const runId = `qmt_${process.pid}_${randomBytes(4).toString("hex")}`;
+const runId = `cost_${process.pid}_${randomBytes(4).toString("hex")}`;
 const children = new Set();
 const admin = new pg.Pool({ connectionString: baseUrl, max: jobs });
 let stopping = false;
@@ -84,7 +84,7 @@ function runFile(file, env) {
     };
     const child = spawn(process.execPath, ["--experimental-test-module-mocks", "--test", BOOT_TENANT_ENTRY], {
       detached: true,
-      env: { ...process.env, ...env, QM_BOOT_TENANT_TEST_FILE: file },
+      env: { ...process.env, ...env, COS_BOOT_TENANT_TEST_FILE: file },
     });
     children.add(child);
     child.stdout?.on("data", (chunk) => (output += chunk));
@@ -107,7 +107,7 @@ async function runIsolated(file, index) {
   try {
     await admin.query(`CREATE DATABASE ${name} TEMPLATE ${templateName}`);
     if (stopping) return { file, ok: false, ms: 0, output: "" };
-    return await runFile(file, { DATABASE_URL: boundUrl(databaseUrl(name)), QM_TEST_TEMPLATE_DATABASE: templateName });
+    return await runFile(file, { DATABASE_URL: boundUrl(databaseUrl(name)), COS_TEST_TEMPLATE_DATABASE: templateName });
   } finally {
     await dropDatabase(name);
   }
