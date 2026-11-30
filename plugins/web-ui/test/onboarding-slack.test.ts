@@ -27,7 +27,7 @@ test("Slack onboarding launches directly and verifies connection on return", asy
     }
     return previousFetch(input, init);
   };
-  const element = document.createElement("qm-onboarding-slack");
+  const element = document.createElement("cos-onboarding-slack");
   let installed = 0;
   element.addEventListener("slack-installed", () => installed++);
   const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
@@ -43,10 +43,10 @@ test("Slack onboarding launches directly and verifies connection on return", asy
     await settle();
     assert.match(element.textContent ?? "", /Add to Slack/);
     assert.match(element.textContent ?? "", /Choose your company’s own workspace, not a shared community one\./);
-    assert.doesNotMatch(element.textContent ?? "", /QM added to Slack/);
+    assert.doesNotMatch(element.textContent ?? "", /COS added to Slack/);
     const browserUrls: string[] = [];
     Object.assign(window, {
-      qmDesktop: {
+      cosDesktop: {
         openBrowser: async (url: string) => {
           browserUrls.push(url);
         },
@@ -56,7 +56,7 @@ test("Slack onboarding launches directly and verifies connection on return", asy
     await settle();
     assert.deepEqual(browserUrls, ["/settings/slack-settings?slack=install"]);
     assert.equal(launches.length, 0);
-    Reflect.deleteProperty(window, "qmDesktop");
+    Reflect.deleteProperty(window, "cosDesktop");
     let submitted: HTMLFormElement | undefined;
     const popupDocument = document.implementation.createHTMLDocument();
     const createElement = popupDocument.createElement.bind(popupDocument);
@@ -86,11 +86,11 @@ test("Slack onboarding launches directly and verifies connection on return", asy
     assert.equal(submitted?.method, "post");
     assert.equal(submitted?.action, "https://slack-service.example/install/launch?ticket=test");
     assert.equal(popup.opener, null);
-    assert.doesNotMatch(element.textContent ?? "", /QM added to Slack/);
+    assert.doesNotMatch(element.textContent ?? "", /COS added to Slack/);
     status = { configured: true, setup: { connected: true } };
     window.dispatchEvent(new window.Event("focus"));
     await settle();
-    assert.match(element.textContent ?? "", /QM added to Slack/);
+    assert.match(element.textContent ?? "", /COS added to Slack/);
     assert.equal(element.querySelector("button"), null);
     assert.ok(element.querySelector(".welcome-slack.slack-installed"));
     assert.equal(installed, 1);
@@ -104,7 +104,7 @@ test("Slack onboarding launches directly and verifies connection on return", asy
       status = { ...next, installAvailable: true };
       window.dispatchEvent(new window.Event("focus"));
       await settle();
-      assert.doesNotMatch(element.textContent ?? "", /QM added to Slack/);
+      assert.doesNotMatch(element.textContent ?? "", /COS added to Slack/);
     }
     statusCode = 503;
     window.dispatchEvent(new window.Event("focus"));
