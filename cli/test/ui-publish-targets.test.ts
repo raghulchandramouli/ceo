@@ -8,24 +8,24 @@ import { runUiPublish } from "../src/commands/ui.ts";
 import { dockerScaffold, flyScaffold, renderScaffold } from "../src/provider-scaffold.ts";
 
 function scaffolded(t: TestContext, text: string) {
-  const dir = mkdtempSync(join(tmpdir(), "qm-ui-publish-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-ui-publish-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const path = join(dir, "qm.config.jsonc");
+  const path = join(dir, "cos.config.jsonc");
   writeFileSync(path, text);
   return loadConfigAt(path).config;
 }
 
-test("qm ui publish sends Render and data-directory docker deployments to qm up", (t) => {
+test("cos ui publish sends Render and data-directory docker deployments to cos up", (t) => {
   const render = scaffolded(
     t,
-    renderScaffold.renderConfig("acme", "anthropic", "resend", { repo: "https://github.com/acme/qm", branch: "main" }),
+    renderScaffold.renderConfig("acme", "anthropic", "resend", { repo: "https://github.com/acme/cos", branch: "main" }),
   );
-  assert.throws(() => runUiPublish(render, { dir: "dist-web" }), /credentials for the deployment's MinIO.*`qm up`/);
+  assert.throws(() => runUiPublish(render, { dir: "dist-web" }), /credentials for the deployment's MinIO.*`cos up`/);
   const docker = scaffolded(t, dockerScaffold.renderConfig("acme", "anthropic", "resend"));
-  assert.throws(() => runUiPublish(docker, { dir: "dist-web" }), /serves the web UI from its data directory.*`qm up`/);
+  assert.throws(() => runUiPublish(docker, { dir: "dist-web" }), /serves the web UI from its data directory.*`cos up`/);
 });
 
-test("qm ui publish on Fly refuses to guess AWS S3 for the deployment's Tigris bucket", (t) => {
+test("cos ui publish on Fly refuses to guess AWS S3 for the deployment's Tigris bucket", (t) => {
   const fly = scaffolded(t, flyScaffold.renderConfig("acme", "anthropic", "resend"));
   const prior = process.env.AWS_ENDPOINT_URL_S3;
   delete process.env.AWS_ENDPOINT_URL_S3;
