@@ -810,9 +810,9 @@ test("tool rows read the call's arguments without the replay wire block", () => 
     createdAt: 1,
     tool: "web_search",
     callId: "c1",
-    body: { query: "qm", wire: { message: { id: "m1" } } },
+    body: { query: "cos", wire: { message: { id: "m1" } } },
   });
-  assert.deepEqual(toolBody(call), { query: "qm" });
+  assert.deepEqual(toolBody(call), { query: "cos" });
 });
 
 test("a tool call's input shows the arguments the model sent when the recorded body is narrower", () => {
