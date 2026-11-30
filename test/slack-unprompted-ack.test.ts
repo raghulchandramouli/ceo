@@ -5,7 +5,7 @@ import { createConversationSerializer } from "../src/slack/conversation-view.ts"
 import { createThreadTracker, createDeduper } from "../src/slack/lib.ts";
 import type { BotIdentity, Directory } from "../src/slack/directory.ts";
 
-const ids = { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "qm" } as BotIdentity;
+const ids = { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "cos" } as BotIdentity;
 const actor = { externalId: "U1", displayName: "Teammate" };
 const directory = {
   classifyUserCached: async () => ({ actor }),
@@ -84,7 +84,7 @@ function agent(run: (hooks: any) => Promise<unknown>) {
   return { handler, client, followup, reactions, posts, postArgs, turns, acked };
 }
 
-test("an unmentioned thread followup QM answers gets the ack reaction added then cleared", async () => {
+test("an unmentioned thread followup COS answers gets the ack reaction added then cleared", async () => {
   const h = agent(async (hooks) => {
     hooks.onReplying?.();
     await new Promise((r) => setTimeout(r, 2_200));
@@ -96,7 +96,7 @@ test("an unmentioned thread followup QM answers gets the ack reaction added then
   assert.deepEqual(h.posts, ["Staging is green."]);
 });
 
-test("an answered followup's ack clears as soon as QM posts into the thread", async () => {
+test("an answered followup's ack clears as soon as COS posts into the thread", async () => {
   const h = agent(async (hooks) => {
     hooks.onReplying?.();
     await new Promise((r) => setTimeout(r, 2_200));
@@ -146,7 +146,7 @@ test("synthetic reaction turns never receive ack hooks", async () => {
 });
 
 for (const outcome of [{ status: "silent" }, { status: "react", reactions: ["thumbsup"] }] as const) {
-  test(`an unmentioned followup QM declines (${outcome.status}) gets no ack reaction`, async () => {
+  test(`an unmentioned followup COS declines (${outcome.status}) gets no ack reaction`, async () => {
     const h = agent(async () => {
       await new Promise((r) => setTimeout(r, 2_200));
       return outcome;
@@ -188,14 +188,14 @@ test("a mention-only thread reply starts a turn with the tag intact", async () =
   const h = agent(async () => ({ status: "ok", reply: "On it." }));
   await h.handler.handleIncoming({ ...h.followup, unprompted: false, rawText: "<@UBOT>" }, h.client);
   assert.equal(h.turns.length, 1);
-  assert.equal(h.turns[0].text, "@qm");
+  assert.equal(h.turns[0].text, "@cos");
   assert.deepEqual(h.posts, ["On it."]);
 });
 
 test("the bot's own mention reaches the agent instead of being stripped", async () => {
   const h = agent(async () => ({ status: "ok", reply: "Done." }));
   await h.handler.handleIncoming({ ...h.followup, unprompted: false, rawText: "<@UBOT> check &amp; report" }, h.client);
-  assert.equal(h.turns[0].text, "@qm check & report");
+  assert.equal(h.turns[0].text, "@cos check & report");
 });
 
 test("a reply the reply check rewrote is posted with an edit-note footer", async () => {
