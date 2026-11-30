@@ -75,10 +75,10 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    plugins: { qm: { rules: { "no-comments": noComments } } },
+    plugins: { cos: { rules: { "no-comments": noComments } } },
     linterOptions: { noInlineConfig: true },
     rules: {
-      "qm/no-comments": "error",
+      "cos/no-comments": "error",
       "no-empty": ["error", { allowEmptyCatch: false }],
 
       "@typescript-eslint/no-unused-vars": [
