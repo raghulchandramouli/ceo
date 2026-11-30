@@ -20,7 +20,7 @@ import { testAdvisoryLock, testMap } from "./support/test-database.ts";
 let fake: FakeSmolmachines;
 let sandbox: Sandbox;
 const scope = scopeId("personal", "tester");
-const scopeName = (): string => sandboxScopeName("qmt", scope);
+const scopeName = (): string => sandboxScopeName("cost", scope);
 const proxyToken = (): Promise<string> =>
   mintCapabilityToken(
     { actorId: "tester", scopeId: scope, aud: EGRESS_PROXY_AUD, exp: Date.now() + 600_000 },
@@ -37,7 +37,7 @@ function make(extra: Record<string, unknown> = {}): Sandbox {
     store: testMap(),
     advisoryLock: testAdvisoryLock(),
     token: FAKE_SMOLMACHINES_TOKEN,
-    namePrefix: "qmt",
+    namePrefix: "cost",
     fetchImpl: fake.fetchImpl,
     ...extra,
   });
@@ -231,7 +231,7 @@ test("a control plane without base64 output still fails closed on truncated text
 test("a name conflict on create adopts the existing machine instead of failing", async () => {
   await fake.fetchImpl("https://api.smolmachines.com/v1/machines", {
     method: "POST",
-    body: JSON.stringify({ name: sandboxScopeName("qmt", scope), ephemeral: false }),
+    body: JSON.stringify({ name: sandboxScopeName("cost", scope), ephemeral: false }),
   });
   const h = await sandbox.provision(scope);
   assert.equal(h.coldStart, false);
@@ -245,7 +245,7 @@ test("timeouts beyond the API's sync exec ceiling run detached and poll to compl
   assert.equal(r.code, 9);
   assert.equal(r.stdout.trim(), "long-path-ok");
   assert.equal(r.stderr.trim(), "warn");
-  const leftovers = await sandbox.run(h, "ls /root/.qm-exec-*.rc 2>/dev/null | wc -l");
+  const leftovers = await sandbox.run(h, "ls /root/.cos-exec-*.rc 2>/dev/null | wc -l");
   assert.equal(leftovers.stdout.trim(), "0");
 });
 
@@ -476,7 +476,7 @@ test("destructive teardown waits for another core's lifecycle lock", async () =>
     advisoryLock: {
       withLock: <T>(key: string, run: () => Promise<T>) => {
         if (destroying) {
-          assert.equal(key, `smolmachines-provision:qmt:${scope}`);
+          assert.equal(key, `smolmachines-provision:cost:${scope}`);
           requested.resolve();
         }
         return shared.withLock(key, run);
@@ -486,7 +486,7 @@ test("destructive teardown waits for another core's lifecycle lock", async () =>
   const handle = await adapter.provision(scope);
   const held = Promise.withResolvers<void>();
   const release = Promise.withResolvers<void>();
-  const holding = shared.withLock(`smolmachines-provision:qmt:${scope}`, async () => {
+  const holding = shared.withLock(`smolmachines-provision:cost:${scope}`, async () => {
     held.resolve();
     await release.promise;
   });
@@ -506,7 +506,7 @@ test("destructive teardown waits for another core's lifecycle lock", async () =>
 test("a computer's chosen image is its machine source; others boot the configured image", async () => {
   const sources: unknown[] = [];
   const s = make({
-    image: "qm-base:1",
+    image: "cos-base:1",
     imageFor: async (id: string) => (id === scope ? "toolchain:1" : undefined),
     fetchImpl: async (url: string, init?: RequestInit) => {
       if (init?.method === "POST" && url.endsWith("/v1/machines"))
@@ -516,5 +516,5 @@ test("a computer's chosen image is its machine source; others boot the configure
   });
   await s.provision(scope);
   await s.provision(scopeId("personal", "other"));
-  assert.deepEqual(sources, ["toolchain:1", "qm-base:1"]);
+  assert.deepEqual(sources, ["toolchain:1", "cos-base:1"]);
 });
