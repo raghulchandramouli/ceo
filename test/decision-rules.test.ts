@@ -247,11 +247,11 @@ test("gateway provider sends the native typesafe body to the model gateway", asy
   assert.deepEqual(calls[0]!.headers, {
     "content-type": "application/json",
     "api-key": "gk",
-    "x-qm-session-id": "session-1",
-    "x-qm-actor": gatewayActorId("U1", "test-actor-key"),
-    "x-qm-scope": "channel:C1",
-    "x-qm-purpose": "decision",
-    "x-qm-origin": "cron",
+    "x-cos-session-id": "session-1",
+    "x-cos-actor": gatewayActorId("U1", "test-actor-key"),
+    "x-cos-scope": "channel:C1",
+    "x-cos-purpose": "decision",
+    "x-cos-origin": "cron",
   });
   assert.equal(calls[0]!.body.model, "example/decision-model");
   assert.deepEqual(calls[0]!.body.typesafe, {
