@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type Server, type Socket } from "node:net";
 import { doctorCommon } from "../src/backends/doctor.ts";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 import { CliError } from "../src/log.ts";
 import {
   emailTransportConfigured,
@@ -13,7 +13,7 @@ import {
   SmtpRejectedError,
 } from "../src/preflight.ts";
 
-const CONFIG: QmConfig = {
+const CONFIG: CosConfig = {
   contract: 1,
   orgId: "acme",
   publicUrl: "http://localhost:8080",
@@ -151,7 +151,7 @@ test("email preflight fails check on rejected SMTP credentials and warns on stra
       emailTransportPreflight(
         config,
         new Map([
-          ["AUTH_EMAIL_FROM", "QM <noreply@example.com>"],
+          ["AUTH_EMAIL_FROM", "COS <noreply@example.com>"],
           ["SMTP_HOST", "127.0.0.1"],
           ["SMTP_USERNAME", "user"],
           ["SMTP_PASSWORD", "right"],
@@ -169,7 +169,7 @@ test("email preflight fails check on rejected SMTP credentials and warns on stra
         emailTransportPreflight(
           config,
           new Map([
-            ["AUTH_EMAIL_FROM", "QM <noreply@example.com>"],
+            ["AUTH_EMAIL_FROM", "COS <noreply@example.com>"],
             ["SMTP_HOST", "127.0.0.1"],
             ["SMTP_USERNAME", "user"],
             ["SMTP_PASSWORD", "wrong"],
@@ -197,7 +197,7 @@ test("email preflight warns instead of failing when a STARTTLS relay does not of
       emailTransportPreflight(
         config,
         new Map([
-          ["AUTH_EMAIL_FROM", "QM <noreply@example.com>"],
+          ["AUTH_EMAIL_FROM", "COS <noreply@example.com>"],
           ["SMTP_HOST", "127.0.0.1"],
           ["SMTP_USERNAME", "user"],
           ["SMTP_PASSWORD", "right"],
@@ -213,7 +213,7 @@ test("email preflight warns instead of failing when a STARTTLS relay does not of
 
 test("doctor reports an SMTP relay reachable when it answers and unreachable when it does not", async () => {
   const smtp = await fakeSmtp("right");
-  const relay = (port: number): QmConfig => ({
+  const relay = (port: number): CosConfig => ({
     ...CONFIG,
     env: { auth: { AUTH_EMAIL_TRANSPORT: "smtp", SMTP_PORT: String(port), AUTH_ALLOWED_EMAIL_DOMAIN: "example.com" } },
   });
