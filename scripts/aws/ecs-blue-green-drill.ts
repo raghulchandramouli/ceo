@@ -1,4 +1,4 @@
-import { loadConfigAt, type QmConfig } from "../../cli/src/config.ts";
+import { loadConfigAt, type CosConfig } from "../../cli/src/config.ts";
 import { assertAwsCaller, awsJson, awsText, discoverCoreTask, requireAwsConfig } from "./deployment.ts";
 
 interface Args {
@@ -53,7 +53,7 @@ function parseArgs(argv: string[]): Args {
   return { configPath };
 }
 
-function describeService(config: QmConfig, cluster: string, service: string): Service {
+function describeService(config: CosConfig, cluster: string, service: string): Service {
   const result = awsJson<{ services?: Service[]; failures?: unknown[] }>(config, [
     "ecs",
     "describe-services",
@@ -141,7 +141,7 @@ export function brokenTaskDefinition(source: Record<string, unknown>): Record<st
   return definition;
 }
 
-function registerBrokenTask(config: QmConfig, taskDefinition: string): string {
+function registerBrokenTask(config: CosConfig, taskDefinition: string): string {
   const described = awsJson<{ taskDefinition?: Record<string, unknown> }>(config, [
     "ecs",
     "describe-task-definition",
@@ -155,7 +155,7 @@ function registerBrokenTask(config: QmConfig, taskDefinition: string): string {
     "--cli-input-json",
     JSON.stringify(brokenTaskDefinition(described.taskDefinition)),
     "--tags",
-    JSON.stringify([{ key: "ManagedBy", value: "qm-blue-green-drill" }]),
+    JSON.stringify([{ key: "ManagedBy", value: "cos-blue-green-drill" }]),
     "--query",
     "taskDefinition.taskDefinitionArn",
     "--output",
@@ -163,7 +163,7 @@ function registerBrokenTask(config: QmConfig, taskDefinition: string): string {
   ]);
 }
 
-function listDeployments(config: QmConfig, cluster: string, service: string): DeploymentSummary[] {
+function listDeployments(config: CosConfig, cluster: string, service: string): DeploymentSummary[] {
   return (
     awsJson<{ serviceDeployments?: DeploymentSummary[] }>(config, [
       "ecs",
@@ -178,7 +178,7 @@ function listDeployments(config: QmConfig, cluster: string, service: string): De
   );
 }
 
-function describeDeployment(config: QmConfig, arn: string): DeploymentSummary {
+function describeDeployment(config: CosConfig, arn: string): DeploymentSummary {
   const deployment = awsJson<{ serviceDeployments?: DeploymentSummary[] }>(config, [
     "ecs",
     "describe-service-deployments",
@@ -189,7 +189,7 @@ function describeDeployment(config: QmConfig, arn: string): DeploymentSummary {
   return deployment;
 }
 
-function requireRollbackCandidate(config: QmConfig, service: Service, deployments: DeploymentSummary[]): void {
+function requireRollbackCandidate(config: CosConfig, service: Service, deployments: DeploymentSummary[]): void {
   if (
     service.deployments?.length !== 1 ||
     service.deployments[0]?.status !== "PRIMARY" ||
@@ -213,7 +213,7 @@ function requireRollbackCandidate(config: QmConfig, service: Service, deployment
 }
 
 async function waitForHealthyService(
-  config: QmConfig,
+  config: CosConfig,
   cluster: string,
   service: string,
   expectedTaskDefinition: string,
@@ -237,7 +237,7 @@ async function pause(): Promise<void> {
 }
 
 async function findNewDeployment(
-  config: QmConfig,
+  config: CosConfig,
   cluster: string,
   service: string,
   prior: Set<string>,
@@ -253,7 +253,7 @@ async function findNewDeployment(
   throw new Error("ECS did not create a service deployment for the fault-injection task");
 }
 
-async function waitForRollback(config: QmConfig, arn: string, deadline: number): Promise<void> {
+async function waitForRollback(config: CosConfig, arn: string, deadline: number): Promise<void> {
   while (Date.now() < deadline) {
     const deployment = describeDeployment(config, arn);
     if (deployment.status === "ROLLBACK_SUCCESSFUL") return;
@@ -267,7 +267,7 @@ async function waitForRollback(config: QmConfig, arn: string, deadline: number):
   throw new Error(`fault-injection deployment ${arn} did not roll back before its deadline`);
 }
 
-function rollbackActiveDeployment(config: QmConfig, arn: string): void {
+function rollbackActiveDeployment(config: CosConfig, arn: string): void {
   const status = describeDeployment(config, arn).status;
   if (!status || !ACTIVE_DEPLOYMENT_STATES.has(status)) return;
   awsText(config, ["ecs", "stop-service-deployment", "--service-deployment-arn", arn, "--stop-type", "ROLLBACK"]);
