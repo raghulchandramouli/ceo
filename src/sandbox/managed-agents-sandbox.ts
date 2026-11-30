@@ -54,18 +54,18 @@ import type {
 
 const WORKSPACE_ROOT = "/workspace";
 const HOME_DIR = `${WORKSPACE_ROOT}/home`;
-const TRANSFER_RELAY_BASENAME = ".qm-transfer.";
+const TRANSFER_RELAY_BASENAME = ".cos-transfer.";
 const WORKSPACE_BASENAME = "workspace";
-const HOME_TAR = `${HOME_DIR}/.qm-home.tar`;
-const EGRESS_FORWARD_DIR = `${WORKSPACE_ROOT}/.qm-egress`;
+const HOME_TAR = `${HOME_DIR}/.cos-home.tar`;
+const EGRESS_FORWARD_DIR = `${WORKSPACE_ROOT}/.cos-egress`;
 const EGRESS_FORWARD_PORT = 3129;
 const EGRESS_FORWARD_READY_POLLS = 100;
 
 const SNAPSHOT_PRUNE = HOME_SNAPSHOT_PRUNE;
 const DEFAULT_SNAPSHOT_INTERVAL_MS = 5 * 60_000;
-const CHECKPOINT_LABEL = "qm teardown";
+const CHECKPOINT_LABEL = "cos teardown";
 
-export const QM_TEMPLATE_TOOLS = ["jq", "rg", "unzip", "wget"];
+export const COS_TEMPLATE_TOOLS = ["jq", "rg", "unzip", "wget"];
 
 const EGRESS_FORWARDER = readFileSync(new URL("./managed-agents-egress-forward.mjs", import.meta.url));
 const FORWARD_DIR = shq(EGRESS_FORWARD_DIR);
@@ -123,7 +123,7 @@ export interface ManagedAgentsSandboxOptions extends BlobStagingOptions {
 
 export function createManagedAgentsSandbox(opts: ManagedAgentsSandboxOptions): Sandbox {
   const client = opts.client;
-  const prefix = opts.namePrefix ?? "qm";
+  const prefix = opts.namePrefix ?? "cos";
   const defaultTimeoutSec = opts.defaultTimeoutSec ?? 600;
   const snapshotIntervalMs = opts.snapshotIntervalMs ?? DEFAULT_SNAPSHOT_INTERVAL_MS;
   const workspaceDir = `${HOME_DIR}/${WORKSPACE_BASENAME}`;
