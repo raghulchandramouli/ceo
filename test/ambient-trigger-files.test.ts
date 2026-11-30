@@ -45,7 +45,7 @@ test("an ambient turn sees the screenshot on the message that woke it, even with
         },
       ],
       "slack",
-      { name: "qm", mentionId: "UBOT" },
+      { name: "cos", mentionId: "UBOT" },
     );
 
     let seen = "";
