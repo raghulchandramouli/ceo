@@ -26,7 +26,7 @@ export const ACCOUNT_ID = /^ca_[a-zA-Z0-9_-]+$/;
 const NO_COMPOSIO: Record<string, unknown> = { items: [] };
 
 export function composioUserId(org: string, principal: string): string {
-  return `qm_${createHash("sha256")
+  return `cos_${createHash("sha256")
     .update(JSON.stringify([org, principal]))
     .digest("hex")}`;
 }
@@ -661,7 +661,7 @@ async function completeSlack(ctx: ApiCtx): Promise<void> {
     return sendJson(res, 400, {
       error: "invalid_link",
       message:
-        "This connection expired or belongs to another QM account. Start again from the account you want to connect.",
+        "This connection expired or belongs to another COS account. Start again from the account you want to connect.",
     });
   try {
     const account = await request(ctx, access.key, `/connected_accounts/${encodeURIComponent(proof.accountId)}`);
@@ -674,7 +674,7 @@ async function completeSlack(ctx: ApiCtx): Promise<void> {
     )
       return sendJson(res, 403, {
         error: "wrong_account",
-        message: "This Slack connection does not belong to your QM account.",
+        message: "This Slack connection does not belong to your COS account.",
       });
     if (account.status !== "ACTIVE")
       return sendJson(res, 409, {
@@ -720,7 +720,7 @@ async function completeSlack(ctx: ApiCtx): Promise<void> {
     if (teamId !== slack.team_id)
       return sendJson(res, 409, {
         error: "wrong_workspace",
-        message: "Connect the Slack workspace where your company uses QM.",
+        message: "Connect the Slack workspace where your company uses COS.",
       });
     const members = (await deps.directory.list()).filter(
       (m) => m.slackId === slack.user_id || m.principalId === slack.user_id,
@@ -729,7 +729,7 @@ async function completeSlack(ctx: ApiCtx): Promise<void> {
       return sendJson(res, 409, {
         error: "member_unavailable",
         message:
-          "QM could not find your company Slack membership. Message the bot and try again, or ask your administrator for help.",
+          "COS could not find your company Slack membership. Message the bot and try again, or ask your administrator for help.",
       });
     const member = members[0]!;
     await deps.identity.refresh(true);
@@ -768,7 +768,7 @@ async function completeSlack(ctx: ApiCtx): Promise<void> {
       if (canonicalPerson(member.principalId) !== member.principalId)
         return sendJson(res, 409, {
           error: "already_linked",
-          message: "This Slack identity is connected to another QM account. Ask your administrator for help.",
+          message: "This Slack identity is connected to another COS account. Ask your administrator for help.",
         });
       await deps.principalLinks.link({
         principalId: member.principalId,
