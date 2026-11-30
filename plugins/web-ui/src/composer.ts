@@ -1679,7 +1679,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       event.preventDefault();
     }
   };
-  window.addEventListener("qm:prepare-update", preventUnsafeUpdate);
+  window.addEventListener("cos:prepare-update", preventUnsafeUpdate);
 
   async function sendPrompt(agent: Agent, flipSteer = false, fromKey = false): Promise<void> {
     pendingSubmissions++;
@@ -1687,7 +1687,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
       await sendPromptNow(agent, flipSteer, fromKey);
     } finally {
       pendingSubmissions--;
-      if (disposed && !pendingSubmissions) window.removeEventListener("qm:prepare-update", preventUnsafeUpdate);
+      if (disposed && !pendingSubmissions) window.removeEventListener("cos:prepare-update", preventUnsafeUpdate);
     }
   }
 
@@ -2177,7 +2177,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
     window.removeEventListener("keydown", trackFlipKey);
     window.removeEventListener("keyup", trackFlipKey);
     window.removeEventListener("blur", trackFlipKey);
-    if (!pendingSubmissions) window.removeEventListener("qm:prepare-update", preventUnsafeUpdate);
+    if (!pendingSubmissions) window.removeEventListener("cos:prepare-update", preventUnsafeUpdate);
     window.removeEventListener("model-account-changed", refreshAccount);
     document.removeEventListener("visibilitychange", revalidateRuntime);
     window.removeEventListener("online", revalidateRuntime);
@@ -2279,7 +2279,7 @@ export function createComposerSurface(ctx: ConvCtx, options: ComposerOptions = {
         await deliver(agent, sentFromThread, text, text, []);
       } finally {
         pendingSubmissions--;
-        if (disposed && !pendingSubmissions) window.removeEventListener("qm:prepare-update", preventUnsafeUpdate);
+        if (disposed && !pendingSubmissions) window.removeEventListener("cos:prepare-update", preventUnsafeUpdate);
       }
     },
     resizeComposer,
