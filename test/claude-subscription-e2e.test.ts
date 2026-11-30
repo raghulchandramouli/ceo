@@ -68,7 +68,7 @@ function fakeAnthropic(t: TestContext): Seen {
     const messages = body.messages as Array<{ role: string; content: unknown }>;
     const system = JSON.stringify(body.system ?? "");
     const model = String(body.model);
-    if (!system.includes("QM")) return message(model, [{ type: "text", text: "side call" }], "end_turn");
+    if (!system.includes("COS")) return message(model, [{ type: "text", text: "side call" }], "end_turn");
     const sawToolResult = JSON.stringify(messages).includes("tool_result");
     if (!sawToolResult) {
       const tools = (body.tools as Array<{ name: string }>) ?? [];
@@ -88,7 +88,7 @@ function fakeAnthropic(t: TestContext): Seen {
 async function assertSubscriptionTurn(built: ReturnType<typeof buildApp>, seen: Seen, runId: string, token: string) {
   const finished = await built.runs.waitFor(runId, 20_000);
   assert.equal(finished.status, "done", JSON.stringify(finished.result));
-  const turnCalls = seen.filter((call) => JSON.stringify(call.body.system ?? "").includes("QM"));
+  const turnCalls = seen.filter((call) => JSON.stringify(call.body.system ?? "").includes("COS"));
   assert.equal(turnCalls.length, 2, "one tool-use step and one closing step");
   for (const call of turnCalls) {
     assert.equal(call.headers.get("authorization"), `Bearer ${token}`);
