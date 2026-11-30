@@ -2,7 +2,7 @@ import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface, type Interface } from "node:readline/promises";
 import { Writable } from "node:stream";
-import { CONFIG_FILENAME, configPathInDir, loadConfigAt, validOrgId, type Target, type QmConfig } from "../config.ts";
+import { CONFIG_FILENAME, configPathInDir, loadConfigAt, validOrgId, type Target, type CosConfig } from "../config.ts";
 import { bold, die, dim, header, note, ok, warn } from "../log.ts";
 import { HOSTING_PROVIDER_IDS, isTarget } from "../providers.ts";
 import {
@@ -57,7 +57,7 @@ const PLAYBOOKS: Readonly<Record<string, readonly string[]>> = {
   ],
   SLACK_SIGNING_SECRET: ["On the Slack app's Basic Information page, copy the Signing Secret."],
   ADMIN_GRANTS: [
-    "Enter the verified email for the first qm administrator",
+    "Enter the verified email for the first cos administrator",
     "followed by :org_admin, for example admin@example.com:org_admin.",
   ],
   AUTH_ALLOWED_EMAILS: [
@@ -112,7 +112,7 @@ const PLAYBOOKS: Readonly<Record<string, readonly string[]>> = {
   ],
   FLY_DEPLOY_API_TOKEN: [
     "Required only when env.core.DEPLOY_PROVIDER is explicitly set to fly.",
-    "A separate Fly organization token for qm's per-deployment apps.",
+    "A separate Fly organization token for cos's per-deployment apps.",
     "Scope it to the configured organization <fly-org>; do not reuse a personal token.",
   ],
   GOOGLE_OAUTH_CLIENT_SECRET: ["From your Google Cloud OAuth client (APIs & Services -> Credentials)."],
@@ -128,7 +128,7 @@ const FORMAT_HINTS: Readonly<Record<string, { prefix: string; label: string }>> 
   SLACK_APP_TOKEN: { prefix: "xapp-", label: "app-level tokens start with xapp-" },
 };
 
-export function playbookFor(name: string, config: QmConfig): string[] {
+export function playbookFor(name: string, config: CosConfig): string[] {
   const lines = PLAYBOOKS[name];
   if (!lines) return [];
   const flyOrg = config.flyOrg ?? "<fly-org>";
@@ -141,7 +141,7 @@ export function playbookFor(name: string, config: QmConfig): string[] {
 }
 
 export function pendingSecrets(
-  config: QmConfig,
+  config: CosConfig,
   env: Map<string, string>,
   includeEmail = false,
 ): { todo: ComputedSecret[]; done: ComputedSecret[] } {
@@ -216,7 +216,7 @@ export async function runSetup(opts: { dir: string }): Promise<void> {
 
     if (!configPathInDir(dir)) {
       header("New deployment");
-      note("No QM deployment config here — let's create one.");
+      note("No COS deployment config here — let's create one.");
       let orgId = "";
       while (!validOrgId(orgId)) {
         orgId = await ask("Organization id (lowercase DNS label, e.g. acme): ");
@@ -241,7 +241,7 @@ export async function runSetup(opts: { dir: string }): Promise<void> {
     const includeEmail =
       emailNames.length > 0 &&
       (emailNames.some((name) => serviceSecretValue(config, "auth", name, env)?.trim()) ||
-        /^y/i.test(await ask("Set up sign-in email now? Admins can use qm admin-login without email. [y/N]: ")));
+        /^y/i.test(await ask("Set up sign-in email now? Admins can use cos admin-login without email. [y/N]: ")));
     const { todo, done } = pendingSecrets(config, env, includeEmail);
 
     header(`Secrets for org ${config.orgId} (target ${config.target})`);
@@ -309,12 +309,12 @@ export async function runSetup(opts: { dir: string }): Promise<void> {
     const stepLine = (n: number, cmd: string, why: string): void =>
       note(`  ${n}. ${cmd.padEnd(24)} ${dim(`# ${why}`)}`);
     let n = 1;
-    if (remainingRequired.length > 0) stepLine(n++, "qm setup", `still missing: ${remainingRequired.join(", ")}`);
-    stepLine(n++, "qm check", "validate the config and sandbox layer");
-    stepLine(n++, "qm doctor", "verify external prerequisites read-only");
+    if (remainingRequired.length > 0) stepLine(n++, "cos setup", `still missing: ${remainingRequired.join(", ")}`);
+    stepLine(n++, "cos check", "validate the config and sandbox layer");
+    stepLine(n++, "cos doctor", "verify external prerequisites read-only");
     if (config.target === "aws")
       stepLine(n++, "see AGENTS.md", "the AWS bootstrap order (Terraform, TLS, sign-in) before up");
-    else stepLine(n++, "qm up", "bring the deployment up and print the URLs");
+    else stepLine(n++, "cos up", "bring the deployment up and print the URLs");
     if (skipped.length > 0 && remainingRequired.length === 0) note(dim(`  (optional skipped: ${skipped.join(", ")})`));
   } finally {
     rl.close();
