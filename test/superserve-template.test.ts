@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 
 const TEMPLATE = {
   id: "test-template",
-  name: "qm-agent-test",
+  name: "cos-agent-test",
   team_id: "test-team",
   status: "ready",
   vcpu: 2,
@@ -43,7 +43,7 @@ async function builder(t: TestContext, existing = false) {
   return {
     requests,
     run: (...args: string[]) =>
-      promisify(execFile)(process.execPath, ["superserve/templates/qm-agent.ts", "--release", "test", ...args], {
+      promisify(execFile)(process.execPath, ["superserve/templates/cos-agent.ts", "--release", "test", ...args], {
         cwd: new URL("../", import.meta.url),
         env: {
           ...process.env,
