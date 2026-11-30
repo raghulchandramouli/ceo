@@ -107,7 +107,7 @@ export function readConfig(env: NodeJS.ProcessEnv): AuthConfig {
     passwordLimitPerIp: numberFrom(env.AUTH_PASSWORD_LIMIT_PER_IP, 30),
     emailFrom: env.AUTH_EMAIL_FROM?.trim() ?? "",
     emailSignIn: !/^(off|false|0|no)$/i.test(env.AUTH_EMAIL_SIGN_IN?.trim() ?? ""),
-    brandName: env.AUTH_BRAND_NAME?.trim() || "qm",
+    brandName: env.AUTH_BRAND_NAME?.trim() || "cos",
     faviconSvg: env.AUTH_FAVICON_SVG?.trim() || undefined,
     transport,
     resendApiKey: env.RESEND_API_KEY ?? "",
