@@ -1,4 +1,4 @@
-# QM Helm chart
+# COS Helm chart
 
 This chart runs core and the optional egress proxy. Core serves its API on
 `services.core.port` (8080) for in-cluster callers such as the egress proxy, and the
@@ -33,7 +33,7 @@ Secret, changing these labels does not change the Pod templates.
 ## Images
 
 There is deliberately no default image tag. Build both images from the same
-checked-out QM revision that supplies this chart, or independently verify a
+checked-out COS revision that supplies this chart, or independently verify a
 release's core image serves the public front door on `PUBLIC_PORT` and the
 `/readyz` endpoint. Images from before the front door moved into core are not
 compatible. The chart version is **not** an
@@ -42,7 +42,7 @@ application image version.
 For example, from the repository root, with a registry you own and are signed into:
 
 ```bash
-export REGISTRY=registry.example.com/your-project/qm
+export REGISTRY=registry.example.com/your-project/cos
 export TAG=$(git rev-parse HEAD)
 for service in core egress-proxy; do
   docker buildx build --platform linux/amd64 --push \
@@ -59,7 +59,7 @@ EOF_IMAGES
 Use the architecture of your cluster. A commit tag identifies the build only if
 that checkout is clean; use a unique tag when testing uncommitted changes. For
 immutable deployments, set each enabled service's `imageRef` to its full registry
-reference, such as `registry.example.com/your-project/qm/core@sha256:<digest>`.
+reference, such as `registry.example.com/your-project/cos/core@sha256:<digest>`.
 `imageRef` takes precedence over repository/tag composition. Otherwise
 `services.<name>.tag` overrides `image.tag`. Configure `imagePullSecrets` for a
 private registry. Neither this chart nor these examples publish an official release.
@@ -100,15 +100,15 @@ the egress proxy stay cluster-internal.
 A minimal **Kubernetes configuration fragment**, not a complete installation:
 
 ```yaml
-publicUrl: https://qm.example.com
+publicUrl: https://cos.example.com
 imagePullSecrets:
   - name: registry-credentials
 envFrom:
   - secretRef:
-      name: qm-runtime
+      name: cos-runtime
 ingress:
   enabled: true
-  hosts: [qm.example.com]
+  hosts: [cos.example.com]
   className: nginx
   clusterIssuer: letsencrypt-prod
 services:
@@ -117,19 +117,19 @@ services:
     env:
       SNAPSHOT_STORE: s3
       TRANSFER_STORE: s3
-      S3_BUCKET: qm-example-data
+      S3_BUCKET: cos-example-data
       S3_REGION: us-west-2
 ```
 
 This fragment expects `DATABASE_URL`, a remote `SANDBOX_BACKEND` and S3 credentials
-in `qm-runtime`; see
+in `cos-runtime`; see
 [Core data and rollout behavior](#core-data-and-rollout-behavior). After supplying
 runtime config and `images.yaml`, render and inspect before applying:
 
 ```bash
 helm lint deploy/helm -f images.yaml -f cluster.yaml
-helm template qm deploy/helm -f images.yaml -f cluster.yaml
-helm upgrade --install qm deploy/helm --namespace qm --create-namespace \
+helm template cos deploy/helm -f images.yaml -f cluster.yaml
+helm upgrade --install cos deploy/helm --namespace cos --create-namespace \
   -f images.yaml -f cluster.yaml --wait --timeout 10m
 ```
 
