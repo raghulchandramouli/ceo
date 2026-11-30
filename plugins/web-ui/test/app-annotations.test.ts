@@ -23,7 +23,7 @@ test("embedded chat takes annotations only from its own app shell and acks once"
         new dom.window.MessageEvent("message", {
           origin,
           source: source as Window,
-          data: { type: "qm:annotations", id, text: "fix the button", files: [png, "nope"] },
+          data: { type: "cos:annotations", id, text: "fix the button", files: [png, "nope"] },
         }),
       );
     send("https://evil.apps.example.com", parent);
@@ -34,7 +34,7 @@ test("embedded chat takes annotations only from its own app shell and acks once"
     await new Promise((resolve) => setTimeout(resolve, 10));
     assert.deepEqual(added, [["fix the button", 1]]);
     assert.equal(acks.length, 2);
-    assert.deepEqual(acks[0], [{ type: "qm:annotations-ack", id: "1" }, "https://demo.apps.example.com"]);
+    assert.deepEqual(acks[0], [{ type: "cos:annotations-ack", id: "1" }, "https://demo.apps.example.com"]);
     stop();
   } finally {
     g.window = prev.window;
