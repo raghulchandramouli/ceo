@@ -13,7 +13,7 @@ const tenantB = randomUUID();
 const tokenA = withTenant(tenantA, (tenant) => tenant);
 const tokenB = withTenant(tenantB, (tenant) => tenant);
 const BOUND =
-  "SELECT current_setting('qm.tenant_id', true) AS bound, (SELECT array_agg(id::text) FROM tenants) AS visible";
+  "SELECT current_setting('cos.tenant_id', true) AS bound, (SELECT array_agg(id::text) FROM tenants) AS visible";
 
 describe("tenant tokens", () => {
   let owner: PgPool;
