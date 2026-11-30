@@ -74,7 +74,7 @@ test("scrollbar presentation follows transitions between single and split views"
 
 test("layout mutations preserve bottom following and an earlier reading anchor independently", () => {
   const dom = new JSDOM(
-    '<main><section class="chat-scroll"><div class="message-stack"><article data-index="0"><qm-markdown><p>Reading here</p></qm-markdown></article></div></section><section class="chat-scroll"></section></main>',
+    '<main><section class="chat-scroll"><div class="message-stack"><article data-index="0"><cos-markdown><p>Reading here</p></cos-markdown></article></div></section><section class="chat-scroll"></section></main>',
   );
   const root = dom.window.document.querySelector("main")!;
   const [reading, following] = [...root.querySelectorAll<HTMLElement>("section")];
@@ -921,7 +921,7 @@ for (const reading of [false, true]) {
       f.viewport.afterRender();
       const completion = Promise.withResolvers<void>();
       f.prompt.dispatchEvent(
-        new f.s.ownerDocument.defaultView!.CustomEvent("qm-content-updating", {
+        new f.s.ownerDocument.defaultView!.CustomEvent("cos-content-updating", {
           bubbles: true,
           detail: completion.promise,
         }),
@@ -944,7 +944,7 @@ test("an in-flight Markdown layout cannot be mistaken for reader scrolling", asy
   try {
     const completion = Promise.withResolvers<void>();
     f.prompt.dispatchEvent(
-      new f.s.ownerDocument.defaultView!.CustomEvent("qm-content-updating", {
+      new f.s.ownerDocument.defaultView!.CustomEvent("cos-content-updating", {
         bubbles: true,
         detail: completion.promise,
       }),
@@ -968,7 +968,7 @@ test("following waits for every overlapping render, including rejected updates",
     const second = Promise.withResolvers<void>();
     for (const completion of [first, second]) {
       f.prompt.dispatchEvent(
-        new f.s.ownerDocument.defaultView!.CustomEvent("qm-content-updating", {
+        new f.s.ownerDocument.defaultView!.CustomEvent("cos-content-updating", {
           bubbles: true,
           detail: completion.promise,
         }),
@@ -994,7 +994,7 @@ test("a disposed render cannot release a new render on the same scroller", async
     const start = () => {
       const completion = Promise.withResolvers<void>();
       f.prompt.dispatchEvent(
-        new f.s.ownerDocument.defaultView!.CustomEvent("qm-content-updating", {
+        new f.s.ownerDocument.defaultView!.CustomEvent("cos-content-updating", {
           bubbles: true,
           detail: completion.promise,
         }),
@@ -1190,7 +1190,7 @@ test("a held height waits for in-flight content renders before it is released", 
     const completion = Promise.withResolvers<void>();
     f.viewport.beforeRender();
     f.s.dispatchEvent(
-      new f.s.ownerDocument.defaultView!.CustomEvent("qm-content-updating", {
+      new f.s.ownerDocument.defaultView!.CustomEvent("cos-content-updating", {
         bubbles: true,
         detail: completion.promise,
       }),
@@ -1252,7 +1252,7 @@ function readingFixture(rows: number[]) {
       let row = nodes[index];
       if (!row) {
         row = document.createElement("article");
-        row.append(document.createElement("qm-markdown"));
+        row.append(document.createElement("cos-markdown"));
         row.firstElementChild!.append(document.createElement("p"));
         stack.append(row);
       }
