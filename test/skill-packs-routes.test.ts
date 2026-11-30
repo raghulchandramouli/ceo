@@ -18,7 +18,7 @@ const json = async (r: Response): Promise<any> => r.json();
 const md = (front: string) => `---\n${front}\n---\n# Body\ntext`;
 
 function makeFixtureRepo(): { dir: string; sha: string } {
-  const dir = mkdtempSync(join(tmpdir(), "qm-reg-fixture-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-reg-fixture-"));
   const env = {
     ...process.env,
     GIT_AUTHOR_NAME: "t",
@@ -53,7 +53,7 @@ function makeFixtureRepo(): { dir: string; sha: string } {
 }
 
 function makeRepoWithSharedLib(skillName: string): { dir: string; sha: string } {
-  const dir = mkdtempSync(join(tmpdir(), "qm-col-fixture-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-col-fixture-"));
   const env = {
     ...process.env,
     GIT_AUTHOR_NAME: "t",
@@ -446,7 +446,7 @@ test("an older tracked-pack fetch cannot roll back a newer reconciliation", asyn
 });
 
 test("re-import archives removed/renamed/now-ineligible skills and keeps unchanged ones", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-recon-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-recon-"));
   const env = {
     ...process.env,
     GIT_AUTHOR_NAME: "t",
@@ -526,7 +526,7 @@ test("re-import archives removed/renamed/now-ineligible skills and keeps unchang
 });
 
 test("sync refreshes IMPORTED skills (update + archive) but does NOT add un-imported ones; PATCH flips syncMode", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-sync-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-sync-"));
   const env = {
     ...process.env,
     GIT_AUTHOR_NAME: "t",
@@ -825,7 +825,7 @@ test("imports a pack into MULTIPLE scopes at once; catalog reports per-scope; im
 });
 
 test("re-importing into ONE scope archives only that scope's deselected skills, not another scope's", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-scoped-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-scoped-"));
   const env = {
     ...process.env,
     GIT_AUTHOR_NAME: "t",
@@ -889,7 +889,7 @@ test("re-importing into ONE scope archives only that scope's deselected skills, 
 });
 
 test("sync refreshes EVERY scope the pack was imported into", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-syncmulti-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-syncmulti-"));
   const env = {
     ...process.env,
     GIT_AUTHOR_NAME: "t",
@@ -975,7 +975,7 @@ test("import rejects malformed scopeIds with a 400", async () => {
 });
 
 test("a pack skill whose name collides with a native skill in ANOTHER scope still imports into its own scope", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-xscope-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-xscope-"));
   const env = {
     ...process.env,
     GIT_AUTHOR_NAME: "t",
