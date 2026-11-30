@@ -616,7 +616,7 @@ async function shutdownSelf(removeLock: boolean): Promise<void> {
 }
 
 let socketPathResolved = join(lock, "supervisor.sock");
-if (socketPathResolved.length > 100) socketPathResolved = join(tmpdir(), `qm-dev-${slot}.sock`);
+if (socketPathResolved.length > 100) socketPathResolved = join(tmpdir(), `cos-dev-${slot}.sock`);
 
 function serveApi(): Server {
   const server = createServer(async (req, res) => {
