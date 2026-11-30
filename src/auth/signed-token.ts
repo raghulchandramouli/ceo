@@ -6,7 +6,7 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 export function signingKeyId(secret: string): string {
-  return createHmac("sha256", secret).update("qm-signing-key-id").digest("base64url").slice(0, 8);
+  return createHmac("sha256", secret).update("cos-signing-key-id").digest("base64url").slice(0, 8);
 }
 
 export function mintSignedPayload(value: unknown, secret: string): Promise<string> {
