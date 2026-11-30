@@ -30,7 +30,7 @@ async function main(): Promise<void> {
     ...(template ? { template } : {}),
   });
 
-  const prefix = `qms${randomBytes(3).toString("hex")}`;
+  const prefix = `coss${randomBytes(3).toString("hex")}`;
   const sandbox = createManagedAgentsSandbox({
     client,
     namePrefix: prefix,
@@ -39,23 +39,23 @@ async function main(): Promise<void> {
   });
   const scope = scopeId("personal", "smoke");
 
-  log(`provisioning a qm agent computer (prefix ${prefix})...`);
-  const handle = await sandbox.provision(scope, { env: { QM_SMOKE: "1" } });
+  log(`provisioning a cos agent computer (prefix ${prefix})...`);
+  const handle = await sandbox.provision(scope, { env: { COS_SMOKE: "1" } });
   log("provisioned", handle.id, "coldStart", handle.coldStart);
 
   try {
-    log("running a command through the qm Sandbox interface...");
-    const r = await sandbox.run(handle, "pwd; echo QM_SMOKE=$QM_SMOKE; whoami");
+    log("running a command through the cos Sandbox interface...");
+    const r = await sandbox.run(handle, "pwd; echo COS_SMOKE=$COS_SMOKE; whoami");
     assert.equal(r.code, 0, `run exited ${r.code}: ${r.stderr}`);
     log("stdout:", JSON.stringify(r.stdout));
-    assert.match(r.stdout, /QM_SMOKE=1/);
+    assert.match(r.stdout, /COS_SMOKE=1/);
 
-    log("writing and reading a workspace file through qm...");
-    await sandbox.writeFile(handle, "notes/hello.txt", "written by qm");
-    assert.equal(await sandbox.readFile(handle, "notes/hello.txt"), "written by qm");
+    log("writing and reading a workspace file through cos...");
+    await sandbox.writeFile(handle, "notes/hello.txt", "written by cos");
+    assert.equal(await sandbox.readFile(handle, "notes/hello.txt"), "written by cos");
     log("file round-trip OK");
 
-    log("checking the toolchain qm expects...");
+    log("checking the toolchain cos expects...");
     const binaryName = (entry: string) => entry.trim().split(/\s+/)[0] ?? "";
     const declaredPresent = (sandbox.profile.spec?.tools ?? []).map(binaryName).filter(Boolean);
     const declaredAbsent = (sandbox.profile.spec?.notInstalled ?? []).map(binaryName).filter(Boolean);
@@ -76,7 +76,7 @@ async function main(): Promise<void> {
         }),
     );
     for (const t of plumbingNeeds)
-      assert.ok(onPath.has(t), `qm's own file and process plumbing needs ${t}, which the guest does not have`);
+      assert.ok(onPath.has(t), `cos's own file and process plumbing needs ${t}, which the guest does not have`);
     for (const t of declaredPresent)
       assert.ok(onPath.has(t), `the computer profile advertises ${t}, which the guest does not have`);
     for (const t of declaredAbsent)
@@ -93,7 +93,7 @@ async function main(): Promise<void> {
     log("checking the workspace survives a pause and resume...");
     await sandbox.run(handle, "echo persisted > survives-pause.txt");
     await sandbox.teardown(handle, {});
-    const resumed = await sandbox.provision(scope, { env: { QM_SMOKE: "1" } });
+    const resumed = await sandbox.provision(scope, { env: { COS_SMOKE: "1" } });
     const after = await sandbox.run(resumed, "cat survives-pause.txt");
     assert.match(after.stdout, /persisted/, "the workspace did not survive a pause and resume");
     log("workspace intact after pause and resume");
