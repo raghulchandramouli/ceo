@@ -50,7 +50,7 @@ type UiSignal = { kind: "canvas" } | ObserveSignal;
 
 declare global {
   interface Window {
-    qmUiCanvasTake?: (sessionId: string, rev: number) => UiCanvasApi | undefined;
+    cosUiCanvasTake?: (sessionId: string, rev: number) => UiCanvasApi | undefined;
   }
 }
 
@@ -248,7 +248,7 @@ function applyCanvas(panel: Panel, canvas: CanvasRecord): void {
 
 function runScript(panel: Panel, canvas: CanvasRecord): void {
   const signal = panel.lifetime.signal;
-  window.qmUiCanvasTake ??= take;
+  window.cosUiCanvasTake ??= take;
   handoff.set(`${panel.sessionId}#${canvas.rev}`, {
     sessionId: panel.sessionId,
     rev: canvas.rev,
@@ -375,7 +375,7 @@ async function observeOnce(
   sessions: CoreSession[],
 ): Promise<void> {
   if (document.visibilityState !== "visible") await new Promise((r) => setTimeout(r, HIDDEN_TAB_DELAY_MS));
-  await navigator.locks.request(`qm-observe:${signal.callId}`, { ifAvailable: true }, (lock) =>
+  await navigator.locks.request(`cos-observe:${signal.callId}`, { ifAvailable: true }, (lock) =>
     lock
       ? answerObserve(signal, conversations, sessions).then(() => new Promise((r) => setTimeout(r, OBSERVE_WINDOW_MS)))
       : undefined,
