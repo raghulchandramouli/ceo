@@ -209,12 +209,12 @@ test("picker models group by provider label, branded providers first and the res
   };
   const groups = groupModelsByProvider([
     as("custom", "Abliteration", "abliteration"),
-    as("gateway/router/grok", "Gateway", "qm:gateway"),
-    as("gateway/router/gemini-flash", "Google", "qm:gateway", "google"),
+    as("gateway/router/grok", "Gateway", "cos:gateway"),
+    as("gateway/router/gemini-flash", "Google", "cos:gateway", "google"),
     as("sonnet", "Anthropic", "anthropic"),
     as("gpt-sol", "OpenAI", "openai"),
-    as("gateway/claude-opus", "Anthropic", "qm:gateway", "anthropic"),
-    as("gateway/bedrock/glm", "Gateway", "qm:gateway"),
+    as("gateway/claude-opus", "Anthropic", "cos:gateway", "anthropic"),
+    as("gateway/bedrock/glm", "Gateway", "cos:gateway"),
   ]);
   assert.deepEqual(
     groups.map(({ label, options }) => [label, options.map(({ value }) => value)]),
