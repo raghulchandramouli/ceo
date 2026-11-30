@@ -32,7 +32,7 @@ async function rendered(items: unknown[]) {
   await h.sessionsReady();
   const texts = (selector: string) =>
     [...document.querySelectorAll<Element & { content?: string }>(selector)].map((el) => el.content);
-  return { h, replies: () => texts(".assistant-body > .streaming-text qm-markdown"), texts };
+  return { h, replies: () => texts(".assistant-body > .streaming-text cos-markdown"), texts };
 }
 
 test("a superseded chain folds into one work row and its newest reply, with earlier versions behind the footer", async () => {
@@ -49,7 +49,7 @@ test("a superseded chain folds into one work row and its newest reply, with earl
       assert.ok(document.querySelector(`.message-row[data-entry-seqs~="${seq}"]`)?.contains(toggle()));
     toggle().click();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    assert.deepEqual(texts(".reply-versions-list .thinking-body qm-markdown"), ["First report", "Second report"]);
+    assert.deepEqual(texts(".reply-versions-list .thinking-body cos-markdown"), ["First report", "Second report"]);
     toggle().click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(document.querySelector(".reply-versions-list"), null);
@@ -96,7 +96,7 @@ const said = (seq: number, text: string) => [
 const answer = (seq: number, text: string, body: Record<string, unknown>) =>
   item("AgentMessage", { seq, createdAt: at + seq * 1000, text, body });
 const standaloneSaid = () =>
-  [...document.querySelectorAll<Element & { content?: string }>(".work-said qm-markdown")]
+  [...document.querySelectorAll<Element & { content?: string }>(".work-said cos-markdown")]
     .filter((el) => !el.closest("details"))
     .map((el) => el.content);
 
@@ -127,7 +127,7 @@ test("every message since the person last typed folds into the newest reply, nar
     assert.equal(document.querySelectorAll(".assistant-row").length, 1);
     document.querySelector<HTMLButtonElement>(".message-meta .reply-versions-toggle")!.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    assert.deepEqual(texts(".reply-versions-list .thinking-body qm-markdown"), ["Typed answer", "Stacked report"]);
+    assert.deepEqual(texts(".reply-versions-list .thinking-body cos-markdown"), ["Typed answer", "Stacked report"]);
   } finally {
     await h.close();
   }
