@@ -23,14 +23,14 @@ let fake: FakeSuperserve;
 let sandbox: Sandbox;
 
 const scope = scopeId("personal", "tester");
-const scopeName = (): string => sandboxScopeName("qmt", scope);
+const scopeName = (): string => sandboxScopeName("cost", scope);
 
 function make(extra: Record<string, unknown> = {}): Sandbox {
   return createSuperserveSandbox({
     store: testMap(),
     ...singleProcessDeps(),
     client: fake.client,
-    namePrefix: "qmt",
+    namePrefix: "cost",
     configEpoch: 1,
     ...extra,
   });
@@ -102,7 +102,7 @@ test("provision creates one sandbox per scope with scope metadata and lifecycle 
   const record = fake.current(scopeName());
   assert.ok(record);
   assert.equal(record.metadata[SUPERSERVE_METADATA.scope], scopeName());
-  assert.equal(record.metadata[SUPERSERVE_METADATA.prefix], "qmt");
+  assert.equal(record.metadata[SUPERSERVE_METADATA.prefix], "cost");
   assert.equal(record.metadata[SUPERSERVE_METADATA.kind], "scope");
   assert.equal(record.timeoutSeconds, 15 * 60);
   assert.equal(record.autoDeleteSeconds, 30 * 24 * 3600);
@@ -320,9 +320,9 @@ test("computerStatus observing a deleted sandbox clears cached state so the next
 });
 
 test("template and prefix flow through to creation", async () => {
-  sandbox = make({ template: "qm-agent-1.2.3" });
+  sandbox = make({ template: "cos-agent-1.2.3" });
   await sandbox.provision(scope);
-  assert.equal(fake.current(scopeName())?.template, "qm-agent-1.2.3");
+  assert.equal(fake.current(scopeName())?.template, "cos-agent-1.2.3");
 });
 
 test("an already-aborted signal never executes a command", async () => {
@@ -391,36 +391,36 @@ test("teardown preserves the sandbox until automatic pause; resume preserves its
 
 test("a sandbox built from an older template is replaced on adoption", async () => {
   const errors: string[] = [];
-  sandbox = make({ template: "qm-agent-1.0.0" });
+  sandbox = make({ template: "cos-agent-1.0.0" });
   const h = await sandbox.provision(scope);
   const oldId = fake.current(scopeName())!.id;
-  assert.equal(fake.current(scopeName())?.metadata[SUPERSERVE_METADATA.template], "qm-agent-1.0.0");
+  assert.equal(fake.current(scopeName())?.metadata[SUPERSERVE_METADATA.template], "cos-agent-1.0.0");
   await sandbox.teardown(h);
 
   const upgraded = make({
-    template: "qm-agent-1.1.0",
+    template: "cos-agent-1.1.0",
     onError: (e: { category: string; code: string }) => errors.push(`${e.category}:${e.code}`),
   });
   const replaced = await upgraded.provision(scope);
   assert.equal(replaced.coldStart, true);
   assert.notEqual(fake.current(scopeName())!.id, oldId);
-  assert.equal(fake.current(scopeName())?.metadata[SUPERSERVE_METADATA.template], "qm-agent-1.1.0");
+  assert.equal(fake.current(scopeName())?.metadata[SUPERSERVE_METADATA.template], "cos-agent-1.1.0");
   assert.ok(fake.calls().includes(`kill:${oldId}`));
   assert.deepEqual(errors, ["sandbox_template:template_changed"]);
 
-  const same = make({ template: "qm-agent-1.1.0" });
+  const same = make({ template: "cos-agent-1.1.0" });
   const again = await same.provision(scope);
   assert.equal(again.coldStart, false);
   assert.equal(fake.createdCount(scopeName()), 2);
 });
 
 test("an older core never reverts a sandbox a newer core already reconfigured", async () => {
-  const older = make({ template: "qm-agent-1.0.0", configEpoch: 1_000, idlePauseSec: 600, retentionSec: 3_600 });
+  const older = make({ template: "cos-agent-1.0.0", configEpoch: 1_000, idlePauseSec: 600, retentionSec: 3_600 });
   const first = await older.provision(scope);
   await older.teardown(first);
 
   const newer = make({
-    template: "qm-agent-1.1.0",
+    template: "cos-agent-1.1.0",
     configEpoch: 2_000,
     egressDeny: ["0.0.0.0/0"],
     idlePauseSec: 1_200,
@@ -430,13 +430,13 @@ test("an older core never reverts a sandbox a newer core already reconfigured", 
   assert.equal(fake.createdCount(scopeName()), 2);
   const upgradedId = fake.current(scopeName())!.id;
 
-  const olderAgain = make({ template: "qm-agent-1.0.0", configEpoch: 1_000, idlePauseSec: 600, retentionSec: 3_600 });
+  const olderAgain = make({ template: "cos-agent-1.0.0", configEpoch: 1_000, idlePauseSec: 600, retentionSec: 3_600 });
   const h = await olderAgain.provision(scope);
   assert.equal(h.coldStart, false);
   assert.equal(fake.createdCount(scopeName()), 2, "no third sandbox");
   const record = fake.current(scopeName())!;
   assert.equal(record.id, upgradedId);
-  assert.equal(record.metadata[SUPERSERVE_METADATA.template], "qm-agent-1.1.0");
+  assert.equal(record.metadata[SUPERSERVE_METADATA.template], "cos-agent-1.1.0");
   assert.equal(record.metadata[SUPERSERVE_METADATA.epoch], "2000");
   assert.deepEqual(record.network, { denyOut: ["0.0.0.0/0"] });
   assert.equal(record.timeoutSeconds, 1_200, "older core leaves the newer idle pause alone");
@@ -462,11 +462,11 @@ test("an older core with a cached session stops configuring once a newer core ta
 });
 
 test("a core without a durable generation never outranks one that has one", async () => {
-  const durable = make({ configEpoch: 3, idlePauseSec: 1_800, template: "qm-agent-1.1.0" });
+  const durable = make({ configEpoch: 3, idlePauseSec: 1_800, template: "cos-agent-1.1.0" });
   await durable.teardown(await durable.provision(scope));
   const stamped = fake.current(scopeName())!.id;
 
-  const ephemeral = make({ configEpoch: 0, idlePauseSec: 600, template: "qm-agent-1.0.0" });
+  const ephemeral = make({ configEpoch: 0, idlePauseSec: 600, template: "cos-agent-1.0.0" });
   const h = await ephemeral.provision(scope);
   await ephemeral.teardown(h, { keepWarm: true });
 
@@ -805,11 +805,11 @@ test("computerStatus reports paused, running, and gone", async () => {
 
 test("computerStatus reports the sandbox it actually probed after a replacement", async () => {
   const store: DurableMap<StoredSuperserveSandbox> = testMap();
-  sandbox = make({ store, template: "qm-agent-1.0.0" });
+  sandbox = make({ store, template: "cos-agent-1.0.0" });
   await sandbox.provision(scope);
   const firstId = fake.current(scopeName())!.id;
 
-  const upgraded = make({ store, template: "qm-agent-1.1.0" });
+  const upgraded = make({ store, template: "cos-agent-1.1.0" });
   const status = await upgraded.computerStatus!(scope);
   const replacementId = fake.current(scopeName())!.id;
 
@@ -928,7 +928,7 @@ test("run refuses to execute when its workspace directory is missing", async () 
 
 test("a computer's chosen image is its template, and a later core keeps it rather than replacing it", async () => {
   const chosen = {
-    template: "qm-agent-1.0.0",
+    template: "cos-agent-1.0.0",
     imageFor: async (id: string) => (id === scope ? "toolchain" : undefined),
   };
   const h = await make(chosen).provision(scope);
