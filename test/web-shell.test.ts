@@ -47,7 +47,7 @@ const env = {
 };
 const config = testConfig({
   signingSecret: "web-shell-signing-secret-0123456789abcdef",
-  publicWebUrl: "https://qm.test",
+  publicWebUrl: "https://cos.test",
 });
 const built = stopAtEnd(buildApp(config));
 const shell = createWebShell(
@@ -85,13 +85,13 @@ function raw(path: string, headers: Record<string, string> = {}) {
 }
 
 test("the app document carries the org's branding, the security headers and a CSP admitting configured origins", async () => {
-  await built.config.setBranding(orgScope() as ScopeId, { accent: "#f0652f", mark: "Y", selfLabel: "QM" });
+  await built.config.setBranding(orgScope() as ScopeId, { accent: "#f0652f", mark: "Y", selfLabel: "COS" });
   for (const path of ["/", "/settings/keychain", "/index.html"]) {
     const page = await raw(path);
     assert.equal(page.status, 200, path);
     const html = page.body.toString();
     assert.match(html, /--brand-accent:#f0652f/);
-    assert.match(html, /<meta name="brand-self-label" content="QM"\s*\/?>/);
+    assert.match(html, /<meta name="brand-self-label" content="COS"\s*\/?>/);
     assert.equal(page.headers["x-frame-options"], "SAMEORIGIN");
     assert.equal(page.headers["cache-control"], "no-cache");
     const csp = String(page.headers["content-security-policy"]);
@@ -100,16 +100,16 @@ test("the app document carries the org's branding, the security headers and a CS
     assert.match(csp, /frame-ancestors 'self';/);
   }
   const manifest = JSON.parse((await raw("/manifest.webmanifest")).body.toString()) as { name: string };
-  assert.equal(manifest.name, "QM");
+  assert.equal(manifest.name, "COS");
 });
 
 test("the app document and signed-in API responses name the live web UI release", async () => {
-  assert.match((await raw("/")).body.toString(), /<meta name="qm-release" content="release-a1" \/>/);
+  assert.match((await raw("/")).body.toString(), /<meta name="cos-release" content="release-a1" \/>/);
   const anonymous = await fetch(`${coreBase}/me`);
   assert.equal(anonymous.status, 401);
-  assert.equal(anonymous.headers.get("x-qm-release"), null);
+  assert.equal(anonymous.headers.get("x-cos-release"), null);
   const signedIn = await fetch(`${coreBase}/api/contexts`, { headers: { cookie: browserSessionCookie("alice") } });
-  assert.equal(signedIn.headers.get("x-qm-release"), "release-a1");
+  assert.equal(signedIn.headers.get("x-cos-release"), "release-a1");
 });
 
 test("the app-edit page may be framed by its own app's subdomain only", async () => {
