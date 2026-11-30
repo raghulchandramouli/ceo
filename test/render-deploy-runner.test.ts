@@ -32,7 +32,7 @@ import { createPostgresGrantStore } from "../src/acl/postgres-grant-store.ts";
 import { freePort } from "../scripts/dev/lib/proc.ts";
 import { testCore } from "./support/build-app.ts";
 
-const runner = new URL(process.env.QM_RENDER_RUNNER_MODULE ?? "../deploy/render-runner/start.mjs", import.meta.url);
+const runner = new URL(process.env.COS_RENDER_RUNNER_MODULE ?? "../deploy/render-runner/start.mjs", import.meta.url);
 const sqliteBackupStop = mock.fn(async () => {});
 const startSqliteBackup = mock.fn(async (_options: { env: Record<string, string> }) => ({
   exited: new Promise(() => {}),
@@ -44,7 +44,7 @@ const { prepareRenderApp, runRenderApp, createRenderAppGateway } = await import(
 const signingSecret = "render-runner-secret".repeat(3);
 
 async function fixture(t: TestContext, appSource?: string, entrypoint = "node app.cjs") {
-  const root = await mkdtemp(join(tmpdir(), "qm-render-runner-"));
+  const root = await mkdtemp(join(tmpdir(), "cos-render-runner-"));
   await chmod(root, 0o755);
   const backings = testDeployBackings();
   const { deployments: publishedApps, drafts } = backings;
@@ -67,7 +67,7 @@ async function fixture(t: TestContext, appSource?: string, entrypoint = "node ap
         path: "app.cjs",
         data:
           appSource ??
-          `const result = { version: 1, port: process.env.PORT, secret: process.env.APP_SECRET, git: process.env.GIT_CONFIG_VALUE_0, dataDir: process.env.DATA_DIR, gatewayToken: process.env.QM_RENDER_APP_TOKEN };
+          `const result = { version: 1, port: process.env.PORT, secret: process.env.APP_SECRET, git: process.env.GIT_CONFIG_VALUE_0, dataDir: process.env.DATA_DIR, gatewayToken: process.env.COS_RENDER_APP_TOKEN };
 const write = () => require("node:fs").writeFileSync("result.json", JSON.stringify(result));
 write();
 require("node:http").createServer((req,res)=> {
@@ -76,7 +76,7 @@ require("node:http").createServer((req,res)=> {
 }).listen(Number(process.env.PORT),"127.0.0.1");
 const bypass = require("node:net").createServer();
 bypass.on("error", error => { result.gatewayPortBlocked = error.code === "EADDRINUSE"; write(); });
-bypass.listen(Number(process.env.QM_QA_GATEWAY_PORT), "0.0.0.0");`,
+bypass.listen(Number(process.env.COS_QA_GATEWAY_PORT), "0.0.0.0");`,
       },
       { path: "old.txt", data: "old version" },
     ],
@@ -150,14 +150,14 @@ async function runUntilReadyThenExit(input: {
   const readiness = async () => {
     for (;;) {
       signal.throwIfAborted();
-      const response = await fetch(`http://127.0.0.1:${input.gatewayPort}/__qm_ready`, {
-        headers: { "x-qm-render-app-token": renderGatewayToken(input.env.QM_RENDER_APP_TOKEN!, Date.now() + 60_000) },
+      const response = await fetch(`http://127.0.0.1:${input.gatewayPort}/__cos_ready`, {
+        headers: { "x-cos-render-app-token": renderGatewayToken(input.env.COS_RENDER_APP_TOKEN!, Date.now() + 60_000) },
         signal: AbortSignal.any([signal, AbortSignal.timeout(1_000)]),
       }).catch(() => null);
       await response?.body?.cancel();
       if (response?.status === 204) {
         assert.equal(response.headers.get("cache-control"), "no-store");
-        assert.equal(response.headers.get("x-qm-render-app-ready"), manifest.readinessNonce ?? null);
+        assert.equal(response.headers.get("x-cos-render-app-ready"), manifest.readinessNonce ?? null);
         return;
       }
       await delay(50, undefined, { signal });
@@ -171,7 +171,7 @@ async function runUntilReadyThenExit(input: {
       }),
     ]);
     const response = await fetch(`http://127.0.0.1:${input.gatewayPort}/__qa_exit`, {
-      headers: { "x-qm-render-app-token": renderGatewayToken(input.env.QM_RENDER_APP_TOKEN!, Date.now() + 60_000) },
+      headers: { "x-cos-render-app-token": renderGatewayToken(input.env.COS_RENDER_APP_TOKEN!, Date.now() + 60_000) },
       signal: AbortSignal.timeout(10_000),
     });
     assert.equal(response.status, 200);
@@ -206,7 +206,7 @@ async function startApp(
     JSON.stringify({
       ...manifest,
       readinessNonce: "n".repeat(43),
-      runtimeEnv: { QM_TEST_MANIFEST: manifestPath },
+      runtimeEnv: { COS_TEST_MANIFEST: manifestPath },
       ...extra,
     }),
   );
@@ -219,7 +219,7 @@ async function startApp(
     appDir: join(f.root, "app"),
     gatewayPort,
     appPort,
-    env: { ...process.env, QM_RENDER_APP_TOKEN: "a".repeat(43) },
+    env: { ...process.env, COS_RENDER_APP_TOKEN: "a".repeat(43) },
     ...runnerOptions,
   });
   void running.catch(() => {});
@@ -235,12 +235,12 @@ async function startApp(
   });
   const request = (path: string) =>
     fetch(`http://127.0.0.1:${gatewayPort}${path}`, {
-      headers: { "x-qm-render-app-token": renderGatewayToken("a".repeat(43), Date.now() + 60_000) },
+      headers: { "x-cos-render-app-token": renderGatewayToken("a".repeat(43), Date.now() + 60_000) },
       signal: AbortSignal.timeout(5_000),
     });
   const deadline = Date.now() + 30_000;
   while (!finished && Date.now() < deadline) {
-    const response = await request("/__qm_ready").catch(() => null);
+    const response = await request("/__cos_ready").catch(() => null);
     await response?.body?.cancel();
     if (response?.status === 204) return { request, running, appPort, appDir: join(f.root, "app") };
     await delay(25);
@@ -276,10 +276,10 @@ test(
         appPort,
         env: {
           ...process.env,
-          QM_RENDER_APP_TOKEN: "a".repeat(43),
+          COS_RENDER_APP_TOKEN: "a".repeat(43),
           APP_SECRET: "app-secret",
           GIT_CONFIG_VALUE_0: "parent-token",
-          QM_QA_GATEWAY_PORT: String(gatewayPort),
+          COS_QA_GATEWAY_PORT: String(gatewayPort),
         },
       }),
       23,
@@ -299,7 +299,7 @@ test(
         appDir,
         gatewayPort,
         appPort,
-        env: { ...process.env, QM_RENDER_APP_TOKEN: "a".repeat(43), QM_QA_GATEWAY_PORT: String(gatewayPort) },
+        env: { ...process.env, COS_RENDER_APP_TOKEN: "a".repeat(43), COS_QA_GATEWAY_PORT: String(gatewayPort) },
       }),
       23,
     );
@@ -386,7 +386,7 @@ test("Render runner reports both app startup and backup shutdown failures", asyn
       appDir: join(f.root, "app"),
       gatewayPort: await freePort(),
       appPort: await freePort(),
-      env: { ...process.env, QM_RENDER_APP_TOKEN: "a".repeat(43) },
+      env: { ...process.env, COS_RENDER_APP_TOKEN: "a".repeat(43) },
     }),
     (error: unknown) => {
       assert.ok(error instanceof AggregateError);
@@ -440,7 +440,7 @@ test("Render private gateway rejects peer requests and removes its credential be
   let tokenHeader: unknown;
   let ready = true;
   const application = createHttpServer((req, res) => {
-    tokenHeader = req.headers["x-qm-render-app-token"];
+    tokenHeader = req.headers["x-cos-render-app-token"];
     res.end("application");
   });
   await new Promise<void>((resolve) => application.listen(0, "127.0.0.1", resolve));
@@ -470,23 +470,23 @@ test("Render private gateway rejects peer requests and removes its credential be
   ];
   assert.equal((await fetch(url)).status, 403);
   for (const token of rejected)
-    assert.equal((await fetch(url, { headers: { "x-qm-render-app-token": token } })).status, 403);
-  const response = await fetch(url, { headers: { "x-qm-render-app-token": valid } });
+    assert.equal((await fetch(url, { headers: { "x-cos-render-app-token": token } })).status, 403);
+  const response = await fetch(url, { headers: { "x-cos-render-app-token": valid } });
   assert.equal(await response.text(), "application");
   assert.equal(tokenHeader, undefined);
   for (const token of [undefined, ...rejected, valid]) {
-    const response = await fetch(`${url}/__qm_ready`, {
-      headers: token ? { "x-qm-render-app-token": token } : {},
+    const response = await fetch(`${url}/__cos_ready`, {
+      headers: token ? { "x-cos-render-app-token": token } : {},
     });
     assert.equal(response.status, 204);
     assert.equal(response.headers.get("cache-control"), "no-store");
-    assert.equal(response.headers.get("x-qm-render-app-ready"), token === valid ? "n".repeat(43) : null);
+    assert.equal(response.headers.get("x-cos-render-app-ready"), token === valid ? "n".repeat(43) : null);
   }
   ready = false;
-  const unavailable = await fetch(`${url}/__qm_ready`, { headers: { "x-qm-render-app-token": valid } });
+  const unavailable = await fetch(`${url}/__cos_ready`, { headers: { "x-cos-render-app-token": valid } });
   assert.equal(unavailable.status, 503);
   assert.equal(unavailable.headers.get("cache-control"), "no-store");
-  assert.equal(unavailable.headers.get("x-qm-render-app-ready"), null);
+  assert.equal(unavailable.headers.get("x-cos-render-app-ready"), null);
 });
 
 test(
@@ -515,21 +515,21 @@ server.listen(Number(process.env.PORT), "127.0.0.1");`,
     assert.deepEqual(JSON.parse(await (await app.request("/seen")).text()), ["/seen"]);
     const hanging = app.request("/hang").catch(() => null);
     await delay(500);
-    const hung = await app.request("/__qm_ready");
+    const hung = await app.request("/__cos_ready");
     assert.equal(hung.status, 204);
-    assert.equal(hung.headers.get("x-qm-render-app-ready"), "n".repeat(43));
+    assert.equal(hung.headers.get("x-cos-render-app-ready"), "n".repeat(43));
     await (await app.request("/refuse")).text();
     assert.equal((await app.request("/")).status, 502);
     await delay(600);
-    const refused = await app.request("/__qm_ready");
+    const refused = await app.request("/__cos_ready");
     assert.equal(refused.status, 503);
-    assert.equal(refused.headers.get("x-qm-render-app-ready"), null);
+    assert.equal(refused.headers.get("x-cos-render-app-ready"), null);
     assert.equal((await app.request("/")).status, 503);
     await delay(1_600);
     assert.equal(await (await app.request("/")).text(), "ready");
-    const recovered = await app.request("/__qm_ready");
+    const recovered = await app.request("/__cos_ready");
     assert.equal(recovered.status, 204);
-    assert.equal(recovered.headers.get("x-qm-render-app-ready"), "n".repeat(43));
+    assert.equal(recovered.headers.get("x-cos-render-app-ready"), "n".repeat(43));
     assert.deepEqual(JSON.parse(await (await app.request("/seen")).text()), [
       "/seen",
       "/hang",
@@ -626,7 +626,7 @@ const server = require("node:http").createServer((req, res) => {
   if (req.url === "/identity") return res.end([process.getuid(), process.getgid(), ...process.getgroups()].join(":"));
   if (req.url === "/manifest") {
     try {
-      fs.readFileSync(process.env.QM_TEST_MANIFEST);
+      fs.readFileSync(process.env.COS_TEST_MANIFEST);
       return res.end("readable");
     } catch (error) {
       return res.end(error.code);
@@ -697,7 +697,7 @@ async function upgrade(t: TestContext, port: number, token?: string, head = "", 
     });
     socket.on("connect", () =>
       socket.write(
-        `GET /socket HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n${token ? `x-qm-render-app-token: ${token}\r\n` : ""}\r\n${head}`,
+        `GET /socket HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n${token ? `x-cos-render-app-token: ${token}\r\n` : ""}\r\n${head}`,
       ),
     );
   });
@@ -711,7 +711,7 @@ test("Render gateway forwards WebSocket upgrades, both head buffers, and HTTP re
     t.after(() => {
       socket.destroy();
     });
-    forwardedToken = req.headers["x-qm-render-app-token"];
+    forwardedToken = req.headers["x-cos-render-app-token"];
     socket.on("error", () => {});
     socket.on("end", () => socket.end());
     if (reject) {
@@ -801,14 +801,14 @@ test("Render gateway keeps proxying after clients disconnect mid-request", { tim
           WebSocket: "Connection: Upgrade\r\nUpgrade: websocket\r\n",
         }[kind];
         client.write(
-          `${body ? "POST" : "GET"} /abort HTTP/1.1\r\nHost: localhost\r\nx-qm-render-app-token: ${renderGatewayToken("a".repeat(43), Date.now() + 60_000)}\r\n${headers}\r\n${body ? "x" : ""}`,
+          `${body ? "POST" : "GET"} /abort HTTP/1.1\r\nHost: localhost\r\nx-cos-render-app-token: ${renderGatewayToken("a".repeat(43), Date.now() + 60_000)}\r\n${headers}\r\n${body ? "x" : ""}`,
         );
       });
       await started.promise;
       client.destroy();
       await closed.promise;
       const response = await fetch(`http://127.0.0.1:${gatewayPort}/`, {
-        headers: { "x-qm-render-app-token": renderGatewayToken("a".repeat(43), Date.now() + 60_000) },
+        headers: { "x-cos-render-app-token": renderGatewayToken("a".repeat(43), Date.now() + 60_000) },
       });
       assert.equal(response.status, 200);
       assert.equal(await response.text(), "ready");
@@ -861,7 +861,7 @@ test("Render gateway flushes WebSocket close frames to a slow client", { timeout
     "upgrade",
     {
       headers: {
-        "x-qm-render-app-token": renderGatewayToken("a".repeat(43), Date.now() + 60_000),
+        "x-cos-render-app-token": renderGatewayToken("a".repeat(43), Date.now() + 60_000),
         connection: "Upgrade",
         upgrade: "websocket",
       },
