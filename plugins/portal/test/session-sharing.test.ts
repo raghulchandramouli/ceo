@@ -18,7 +18,7 @@ test("anonymous public shares and app assets reach core without a session and do
   ] as const) {
     const response = await fetch(`${base}${path}`, {
       redirect: "manual",
-      headers: { "x-portal-identity": "forged", "x-qm-app-host": "1", "x-qm-client-ip": "10.0.0.1" },
+      headers: { "x-portal-identity": "forged", "x-cos-app-host": "1", "x-cos-client-ip": "10.0.0.1" },
     });
     assert.equal(response.status, 200);
     const hit = (await response.json()) as CoreHit;
@@ -26,7 +26,7 @@ test("anonymous public shares and app assets reach core without a session and do
     assert.equal(hit.method, "GET");
     assert.equal(hit.url, path);
     assert.deepEqual(
-      ["x-portal-identity", "x-qm-app-host", "x-qm-client-ip"].filter((name) => name in hit.headers),
+      ["x-portal-identity", "x-cos-app-host", "x-cos-client-ip"].filter((name) => name in hit.headers),
       [],
     );
   }
