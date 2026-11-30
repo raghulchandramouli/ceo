@@ -31,7 +31,7 @@ test("one checklist updates from token to consent to connected and clears stale 
     assert.equal(url, "/api/admin/slack-installation");
     return fail ? new Response("", { status: 503 }) : Response.json(response);
   });
-  const card = document.createElement("qm-slack-setup");
+  const card = document.createElement("cos-slack-setup");
   document.body.append(card);
   t.after(() => card.remove());
   await settle();
@@ -63,17 +63,17 @@ test("one checklist updates from token to consent to connected and clears stale 
 
 test("non-admins receive no setup controls and unverified configuration is not Connected", async (t) => {
   t.mock.method(globalThis, "fetch", async () => new Response("", { status: 403 }));
-  const card = document.createElement("qm-slack-setup");
+  const card = document.createElement("cos-slack-setup");
   document.body.append(card);
   t.after(() => card.remove());
   await settle();
-  assert.match(card.textContent!, /Only a QM administrator/);
+  assert.match(card.textContent!, /Only a COS administrator/);
   assert.equal(card.querySelectorAll("a").length, 0);
 });
 
 test("re-evaluating the setup module preserves its existing custom element registration", async () => {
-  const registered = customElements.get("qm-slack-setup");
+  const registered = customElements.get("cos-slack-setup");
   assert.ok(registered);
   await import(new URL("../src/slack-setup.ts?registration-reload", import.meta.url).href);
-  assert.equal(customElements.get("qm-slack-setup"), registered);
+  assert.equal(customElements.get("cos-slack-setup"), registered);
 });
