@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import type { QmConfig } from "../../cli/src/config.ts";
+import type { CosConfig } from "../../cli/src/config.ts";
 
 export interface CoreTaskFacts {
   cluster: string;
@@ -26,12 +26,12 @@ export interface OneOffOptions {
   timeoutMs?: number;
 }
 
-export function requireAwsConfig(config: QmConfig) {
+export function requireAwsConfig(config: CosConfig) {
   if (config.target !== "aws" || !config.aws) throw new Error("operation requires an AWS deployment config");
   return config.aws;
 }
 
-export function awsText(config: QmConfig, args: string[]): string {
+export function awsText(config: CosConfig, args: string[]): string {
   const aws = requireAwsConfig(config);
   try {
     return execFileSync(process.env.AWS_BIN || "aws", [...args, "--region", aws.region, "--no-cli-pager"], {
@@ -50,18 +50,18 @@ export function awsText(config: QmConfig, args: string[]): string {
   }
 }
 
-export function awsJson<T>(config: QmConfig, args: string[]): T {
+export function awsJson<T>(config: CosConfig, args: string[]): T {
   return JSON.parse(awsText(config, [...args, "--output", "json"])) as T;
 }
 
-export function assertAwsCaller(config: QmConfig): void {
+export function assertAwsCaller(config: CosConfig): void {
   const aws = requireAwsConfig(config);
   const account = awsText(config, ["sts", "get-caller-identity", "--query", "Account", "--output", "text"]);
   if (account !== aws.accountId)
     throw new Error(`authenticated to AWS account ${account || "unknown"}, expected ${aws.accountId}`);
 }
 
-export function discoverCoreTask(config: QmConfig): CoreTaskFacts {
+export function discoverCoreTask(config: CosConfig): CoreTaskFacts {
   const aws = requireAwsConfig(config);
   const core = aws.services.core;
   if (!core) throw new Error("AWS config has no core service");
@@ -139,7 +139,7 @@ export function discoverCoreTask(config: QmConfig): CoreTaskFacts {
   };
 }
 
-function registerOneOff(config: QmConfig, facts: CoreTaskFacts, options: OneOffOptions): string {
+function registerOneOff(config: CosConfig, facts: CoreTaskFacts, options: OneOffOptions): string {
   if (!/^[a-z0-9][a-z0-9-]{0,30}$/.test(options.label)) throw new Error(`invalid one-off label ${options.label}`);
   if (options.needsDatabase && !facts.databaseUrlSecretArn) throw new Error("core task has no DATABASE_URL secret");
   const definition = {
@@ -183,7 +183,7 @@ function registerOneOff(config: QmConfig, facts: CoreTaskFacts, options: OneOffO
     "--cli-input-json",
     JSON.stringify(definition),
     "--tags",
-    JSON.stringify([{ key: "ManagedBy", value: `qm-${options.label}` }]),
+    JSON.stringify([{ key: "ManagedBy", value: `cos-${options.label}` }]),
     "--query",
     "taskDefinition.taskDefinitionArn",
     "--output",
@@ -192,7 +192,7 @@ function registerOneOff(config: QmConfig, facts: CoreTaskFacts, options: OneOffO
 }
 
 async function waitForOneOff(
-  config: QmConfig,
+  config: CosConfig,
   facts: CoreTaskFacts,
   options: OneOffOptions,
   taskArn: string,
@@ -246,7 +246,7 @@ async function waitForOneOff(
   }
 }
 
-export async function runCoreOneOff(config: QmConfig, facts: CoreTaskFacts, options: OneOffOptions): Promise<void> {
+export async function runCoreOneOff(config: CosConfig, facts: CoreTaskFacts, options: OneOffOptions): Promise<void> {
   const taskDefinition = registerOneOff(config, facts, options);
   try {
     const network = {
@@ -272,7 +272,7 @@ export async function runCoreOneOff(config: QmConfig, facts: CoreTaskFacts, opti
       "--network-configuration",
       JSON.stringify(network),
       "--started-by",
-      `qm-${options.label}`,
+      `cos-${options.label}`,
     ]);
     const taskArn = started.tasks?.[0]?.taskArn;
     if (!taskArn || started.failures?.length) {
