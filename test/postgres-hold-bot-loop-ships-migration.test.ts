@@ -33,7 +33,7 @@ test("0001-mark-earlier-links marks and holds earlier work of linked app sign-in
     createdAt: Date.now(),
   });
   const pg = createPgPool(url);
-  await pg.q("DELETE FROM qm_schema_migrations WHERE id = 'migrations/0001-mark-earlier-links'");
+  await pg.q("DELETE FROM cos_schema_migrations WHERE id = 'migrations/0001-mark-earlier-links'");
   await migrateDatabase(url);
   const [lk, lp] = await Promise.all([k, p].map((loop) => loops.store.get(loop.id)));
   assert.deepEqual(
