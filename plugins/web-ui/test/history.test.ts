@@ -1451,7 +1451,7 @@ test("a surface post's sent files render as delivered files on the reply bubble"
       body: {
         action: "post",
         text: "Here they are — profiles A/B/C.",
-        files: ["qm-brand/profile_A.png", "qm-brand/profile_B.png"],
+        files: ["cos-brand/profile_A.png", "cos-brand/profile_B.png"],
       },
     }),
     item("ToolResult", {
