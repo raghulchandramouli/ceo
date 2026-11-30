@@ -38,7 +38,7 @@ test("provider output coordinates stay behind the registry", () => {
   const common = {
     contract: 1 as const,
     orgId: "acme",
-    publicUrl: "https://qm.example.com",
+    publicUrl: "https://cos.example.com",
     services: ["core" as const],
     plugins: [],
     skills: [],
