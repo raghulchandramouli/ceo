@@ -1,4 +1,4 @@
-import type { QmConfig } from "./config.ts";
+import type { CosConfig } from "./config.ts";
 
 export const validAlbHostname = (value: string): boolean =>
   value.length <= 253 &&
@@ -7,7 +7,7 @@ export const validAlbHostname = (value: string): boolean =>
     .split(".")
     .every((label) => label.length > 0 && label.length <= 63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label));
 
-export function awsPortalAppsDomain(config: QmConfig): string | undefined {
+export function awsPortalAppsDomain(config: CosConfig): string | undefined {
   if (!config.aws) return undefined;
   const domain = config.env.core?.PORTAL_APPS_DOMAIN?.trim().toLowerCase().replace(/\.$/, "");
   if (!domain) return undefined;
@@ -24,7 +24,7 @@ export function awsPortalAppsDomain(config: QmConfig): string | undefined {
   return domain;
 }
 
-export function awsCoreHostnames(config: QmConfig): string[] {
+export function awsCoreHostnames(config: CosConfig): string[] {
   const hosts: string[] = [];
   const normalize = (value: string, source: string): string => {
     const host = value.trim().toLowerCase().replace(/\.$/, "");
