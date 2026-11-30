@@ -1,6 +1,6 @@
 # Agent swarms
 
-A swarm coordinates ordinary QM sessions. The initiating session is its root;
+A swarm coordinates ordinary COS sessions. The initiating session is its root;
 workers have their own durable transcripts, runs, identity, and editable JSON
 character/context. The existing authenticated session viewer lists worker sessions
 with a `Swarm worker` title. Worker transcripts remain read-only for ordinary messages in the web UI, but the requesting human can approve or decline pending approvals there. Discovery returns their session IDs and portal-relative
@@ -18,7 +18,7 @@ Swarms are available to every internal person; swarm routes refuse external call
 and members. `SWARMS_ENABLED=false` is the deployment kill switch.
 
 The `swarms` durable-map table has its own registered migration,
-`durable-map/swarms/0001`. Apply registered migrations through the normal QM deploy
+`durable-map/swarms/0001`. Apply registered migrations through the normal COS deploy
 path before starting workers. Memory stores implement the same contract for tests;
 they are not a production durability substitute. Swarms are unavailable with
 mixed memory/Postgres stores so execution leases and writes share one authority.
@@ -34,7 +34,7 @@ swarms the same way once at startup and needs the same drain first.
 
 ## Agent API
 
-These routes appear in `/v1/apis` and work from every agent turn that can use QM's
+These routes appear in `/v1/apis` and work from every agent turn that can use COS's
 self-API. Use the existing `x-agent-capability: $AGENT_API_TOKEN` header. Swarm
 operations require a token bound to the current session and a real durable run.
 An agent using a token minted during a human turn is still an **agent**, not a
@@ -93,7 +93,7 @@ provider creation/retry loops.
 
 Each worker gets a dedicated **blank** computer owned by the parent's
 authorization scope. No parent files are copied. Data access, keychain policy,
-memory resolution, and approval grants continue through QM's existing scope and
+memory resolution, and approval grants continue through COS's existing scope and
 identity rules; a worker turn carries no person's authority of its own. Session
 grants belong only to the session that received them, not its workers. A computer's backing storage key
 is not an authorization principal. Existing provider persistence behavior is
@@ -148,7 +148,7 @@ reordering IDs does not change a retry. `"all"` includes every eligible member,
 including the sender. An empty list records a shared message without waking anyone.
 
 Messages record intended recipients, author kind, authenticated actor, sender
-agent identity (`senderId`), ordinary QM session (`senderSessionId`), and optional
+agent identity (`senderId`), ordinary COS session (`senderSessionId`), and optional
 `replyTo`. Other authorized swarm members can read
 them even if they were not in the intended audience. Root and worker participant
 rosters must remain the original roster; changes fail closed. Current scope and
@@ -347,7 +347,7 @@ configuration.
 When `lifetimeMs` is set and the window passes, history remains readable, but new
 work, notifications, and character changes are rejected until the root extends
 `lifetimeMs` on a later spawn. Swarms without `lifetimeMs` never expire. Human-initiated
-ordinary session turns remain ordinary QM actions.
+ordinary session turns remain ordinary COS actions.
 Workers and their durable results remain visible; computers can be retired
 through the existing sandbox inventory. There is no automatic
 filesystem export on retirement: publish useful outputs through existing Files
