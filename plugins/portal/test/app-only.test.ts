@@ -215,7 +215,7 @@ test("app-only cookies reach only the app gateway and retain logout and reauthen
     req.on("error", reject);
     req.end();
   });
-  assert.equal(forwarded.headers["x-qm-app-host"], "1");
+  assert.equal(forwarded.headers["x-cos-app-host"], "1");
   assert.equal(forwarded.headers.cookie, cookie);
   assert.equal(forwarded.headers["x-portal-identity"], undefined);
   for (const path of ["/idp/authorize", "/idp/verify"]) {
