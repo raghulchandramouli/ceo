@@ -64,8 +64,8 @@ test("a stale machine gets every file staged beside its target, chmodded, moved 
   await install(io);
   assert.equal(io.writes.length, 2);
   const [bin, lib] = io.writes;
-  assert.ok(bin!.abs.startsWith("/usr/local/bin/.qm-"), bin!.abs);
-  assert.ok(lib!.abs.startsWith("/usr/local/lib/acme/.qm-"), lib!.abs);
+  assert.ok(bin!.abs.startsWith("/usr/local/bin/.cos-"), bin!.abs);
+  assert.ok(lib!.abs.startsWith("/usr/local/lib/acme/.cos-"), lib!.abs);
   assert.equal(bin!.data, SCRIPT);
   assert.equal(lib!.data, LIB);
   assert.equal(io.scripts[1], "mkdir -p '/usr/local/bin' '/usr/local/lib/acme'");
