@@ -176,7 +176,7 @@ describe("memorable live extended e2e", { skip: skipReason() }, () => {
     const [cmd, ...args] = CLI!.split(" ");
     cli = (extra) =>
       execFileSync(cmd!, [...args, ...extra], {
-        env: { ...env, MEMORABLE_BACKEND: "qm", MEMORABLE_DB_URL: DB },
+        env: { ...env, MEMORABLE_BACKEND: "cos", MEMORABLE_DB_URL: DB },
         stdio: ["ignore", "pipe", "pipe"],
       }).toString();
     cli(["enable", "--scope", U1]);
