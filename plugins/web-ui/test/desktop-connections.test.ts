@@ -13,7 +13,7 @@ test("desktop connection buttons hand off before creating authorization state", 
   };
   try {
     Object.assign(window, {
-      qmDesktop: {
+      cosDesktop: {
         openBrowser: async (url: string) => {
           browserUrls.push(url);
         },
@@ -21,10 +21,10 @@ test("desktop connection buttons hand off before creating authorization state", 
     });
     h.releaseSessions();
     await h.boot();
-    const slack = document.querySelector("qm-slack-account")!;
+    const slack = document.querySelector("cos-slack-account")!;
     assert.ok(slack);
     (slack as unknown as { connect(): Promise<void> }).connect();
-    const apps = document.querySelector("qm-onboarding-welcome")!;
+    const apps = document.querySelector("cos-onboarding-welcome")!;
     assert.ok(apps);
     await (apps as unknown as { authorize(service: { id: string; name: string }): Promise<void> }).authorize({
       id: "gmail",
@@ -33,10 +33,10 @@ test("desktop connection buttons hand off before creating authorization state", 
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.deepEqual(browserUrls, ["/settings?connect=slack", "/settings?connect=gmail"]);
     assert.deepEqual(authorized, []);
-    assert.equal(sessionStorage.getItem("qm-slack-account"), null);
-    assert.equal(sessionStorage.getItem("qm-connection-return:test:tester"), null);
+    assert.equal(sessionStorage.getItem("cos-slack-account"), null);
+    assert.equal(sessionStorage.getItem("cos-connection-return:test:tester"), null);
   } finally {
-    Reflect.deleteProperty(window, "qmDesktop");
+    Reflect.deleteProperty(window, "cosDesktop");
     globalThis.fetch = fetchBefore;
     await h.close();
   }
@@ -53,7 +53,7 @@ test("the browser starts the connect flow the desktop app handed off", async () 
   await h.boot();
   await new Promise((resolve) => setTimeout(resolve, 50));
   assert.equal(JSON.parse(bodies[0]!).toolkit, "gmail");
-  assert.equal(JSON.parse(sessionStorage.getItem("qm-connection-return:test:tester")!).replaces, "ca_old");
+  assert.equal(JSON.parse(sessionStorage.getItem("cos-connection-return:test:tester")!).replaces, "ca_old");
   assert.equal(location.search, "");
   await h.close();
 });
