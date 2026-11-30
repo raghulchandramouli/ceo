@@ -61,7 +61,7 @@ test(
       0,
       `the MinIO image lacks a tool the Render job scripts need: ${tools.stdout}${tools.stderr}`,
     );
-    const container = `qm-minio-${randomUUID()}`;
+    const container = `cos-minio-${randomUUID()}`;
     const storageSecret = randomUUID();
     await docker(
       "run",
@@ -77,7 +77,7 @@ test(
       "--env",
       `MINIO_ROOT_PASSWORD=${randomUUID()}`,
       "--env",
-      `QM_STORAGE_SECRET_KEY=${storageSecret}`,
+      `COS_STORAGE_SECRET_KEY=${storageSecret}`,
       "--entrypoint",
       "/bin/sh",
       image,
@@ -137,7 +137,7 @@ test(
       environmentId: "env-test",
       minioServiceId: "srv-minio",
       endpoint: "http://localhost:9000",
-      bucket: "qm-storage",
+      bucket: "cos-storage",
       store,
       keyMaterial: "test-key",
       api,
@@ -148,7 +148,7 @@ test(
     const accessKey = credentials.AWS_ACCESS_KEY_ID!;
     const user = async () => {
       const result = await shell(
-        `mc --config-dir /tmp/qm-test-mc --no-color alias set qm http://localhost:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null && mc --config-dir /tmp/qm-test-mc --no-color admin user info qm ${accessKey} --json`,
+        `mc --config-dir /tmp/cos-test-mc --no-color alias set cos http://localhost:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null && mc --config-dir /tmp/cos-test-mc --no-color admin user info cos ${accessKey} --json`,
       );
       assert.equal(result.status, 0, result.stderr);
       return JSON.parse(result.stdout) as { userStatus: string; policyName?: string };
@@ -171,7 +171,7 @@ test(
 
     let info = await user();
     assert.equal(info.userStatus, "enabled");
-    assert.ok(info.policyName?.split(",").includes(`qm-app-${accessKey}`), info.policyName);
+    assert.ok(info.policyName?.split(",").includes(`cos-app-${accessKey}`), info.policyName);
     await put(`${credentials.S3_PREFIX}file.txt`);
     await assert.rejects(put("app-data/other/file.txt"), forbidden);
     await rerunLatestJob();
@@ -180,7 +180,7 @@ test(
     assert.deepEqual(await storage.ensure(deploymentId), credentials);
     info = await user();
     assert.equal(info.userStatus, "enabled");
-    assert.ok(info.policyName?.split(",").includes(`qm-app-${accessKey}`), info.policyName);
+    assert.ok(info.policyName?.split(",").includes(`cos-app-${accessKey}`), info.policyName);
     await put(`${credentials.S3_PREFIX}file.txt`);
     assert.equal(commands.length, 1);
 
@@ -193,7 +193,7 @@ import { DatabaseSync } from "node:sqlite";
 import { execFileSync } from "node:child_process";
 import { readdir, rm, writeFile, readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
-import { startSqliteBackup } from "/opt/qm/sqlite.mjs";
+import { startSqliteBackup } from "/opt/cos/sqlite.mjs";
 const start = (env = process.env) => startSqliteBackup({ dataDir: "/data", env, uid: 10001, gid: 10001 });
 let replica = await start();
 const open = () => {
@@ -295,7 +295,7 @@ console.log("SQLite retained local data and restored its scoped Litestream backu
       assert.match(result.stdout, /SQLite retained local data and restored its scoped Litestream backup/);
     });
 
-    const removed = await shell(`mc --config-dir /tmp/qm-test-mc admin user rm qm ${accessKey}`);
+    const removed = await shell(`mc --config-dir /tmp/cos-test-mc admin user rm cos ${accessKey}`);
     assert.equal(removed.status, 0, removed.stderr);
     assert.deepEqual(await storage.ensure(deploymentId, true), credentials);
     assert.equal(commands.length, 2);
