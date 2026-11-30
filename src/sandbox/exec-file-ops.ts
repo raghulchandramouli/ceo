@@ -22,7 +22,7 @@ import { trimTrailingSlashes } from "../util/text.ts";
 import { personalScope } from "../types.ts";
 
 export const tempPathBeside = (absPath: string): string =>
-  posix.join(posix.dirname(absPath), `.qm-${randomBytes(8).toString("hex")}`);
+  posix.join(posix.dirname(absPath), `.cos-${randomBytes(8).toString("hex")}`);
 
 const BLOB_TRANSFER_TTL_MS = 2 * 60_000;
 
