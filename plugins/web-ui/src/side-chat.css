@@ -277,20 +277,20 @@
   background: transparent;
   box-shadow: none;
 }
-.side-chat-panel:not(.maximized) .user-bubble :is(markdown-block, qm-markdown) :is(p, blockquote) {
+.side-chat-panel:not(.maximized) .user-bubble :is(markdown-block, cos-markdown) :is(p, blockquote) {
   margin-block: 0 6px;
 }
-.side-chat-panel:not(.maximized) .user-bubble :is(markdown-block, qm-markdown) :is(p, blockquote):last-child {
+.side-chat-panel:not(.maximized) .user-bubble :is(markdown-block, cos-markdown) :is(p, blockquote):last-child {
   margin-bottom: 0;
 }
 .side-chat-panel:not(.maximized) .user-bubble blockquote {
   padding-block: 0;
   padding-inline: 8px 0;
 }
-.side-chat-panel:not(.maximized) .assistant-body :is(markdown-block, qm-markdown) > div > :first-child {
+.side-chat-panel:not(.maximized) .assistant-body :is(markdown-block, cos-markdown) > div > :first-child {
   margin-top: 0;
 }
-.side-chat-panel:not(.maximized) .assistant-body :is(markdown-block, qm-markdown) > div > :last-child {
+.side-chat-panel:not(.maximized) .assistant-body :is(markdown-block, cos-markdown) > div > :last-child {
   margin-bottom: 0;
 }
 
