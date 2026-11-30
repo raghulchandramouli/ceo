@@ -1,6 +1,6 @@
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM qm_schema_migrations WHERE id = 'users/v2/0012-mark-earlier-links') THEN
+  IF EXISTS (SELECT 1 FROM cos_schema_migrations WHERE id = 'users/v2/0012-mark-earlier-links') THEN
     RETURN;
   END IF;
   IF to_regclass('users') IS NULL OR to_regclass('user_links') IS NULL THEN
@@ -122,7 +122,7 @@ END $$;
 
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM qm_schema_migrations WHERE id = 'users/v2/0012-mark-earlier-links') THEN
+  IF EXISTS (SELECT 1 FROM cos_schema_migrations WHERE id = 'users/v2/0012-mark-earlier-links') THEN
     RETURN;
   END IF;
   IF to_regclass('users') IS NULL OR to_regclass('user_links') IS NULL OR to_regclass('loops') IS NULL
