@@ -23,9 +23,7 @@ Check off each item (`- [x]`) only after code is merged and verified. Complete t
 ---
 
 ## Phase 0 — Design Partner & Wedge (Week 1)
-
-- [ ] Select and document 1 wedge recurring workflow (e.g., *Founder/Ops Weekly Operating Brief* or *Sales Account Research & Follow-up*) with authoritative sources, accountable owner, approval points, and measurable outcome
-- [ ] Recruit 3–5 design partner teams willing to install the Slack app and connect core tools
+y- [ ] Recruit 3–5 design partner teams willing to install the Slack app and connect core tools
 - [ ] Document ADRs in `docs/architecture/` (RLS strategy, `user ∩ channel` ACL intersection model, Temporal queue topology)
 
 **Phase 0 Sign-Off**
