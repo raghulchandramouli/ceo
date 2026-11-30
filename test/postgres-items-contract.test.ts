@@ -99,7 +99,7 @@ test("pg items keep turn, author and time in typed columns", { skip }, async () 
     assert.equal((await store.getItems(session.id))[0]!.createdAt, user.createdAt);
     await assert.rejects(
       raw.query(
-        "INSERT INTO items(tenant_id, session_id, seq, kind, author, body, created_at) VALUES (qm_bound_tenant(), $1, 9, 'AgentMessage', 'x', '{}', now())",
+        "INSERT INTO items(tenant_id, session_id, seq, kind, author, body, created_at) VALUES (cos_bound_tenant(), $1, 9, 'AgentMessage', 'x', '{}', now())",
         [session.id],
       ),
       /items_author_kind/,
@@ -128,7 +128,7 @@ test("pg items reject a second call with the same call id, leaving the log untou
 });
 
 test(
-  "pg tool output: the inline cap comes from qm_settings and parked text reads back by a gateway call id carrying a large thought signature",
+  "pg tool output: the inline cap comes from cos_settings and parked text reads back by a gateway call id carrying a large thought signature",
   { skip },
   async () => {
     await withSchema("items_tool_output", async ({ raw, url, store }) => {
@@ -145,7 +145,7 @@ test(
         });
         assert.equal(await outputs.inlineTokens(), DEFAULT_INLINE_TOKENS);
         await raw.query(
-          "INSERT INTO qm_settings(key, value) VALUES ('tool_result_inline_tokens', '0') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+          "INSERT INTO cos_settings(key, value) VALUES ('tool_result_inline_tokens', '0') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
         );
         assert.equal(await outputs.inlineTokens(), DEFAULT_INLINE_TOKENS, "cached for a short while");
         clock += 60_000;
