@@ -5,14 +5,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "qm.fullname" $root }}-{{ $name }}
+  name: {{ include "cos.fullname" $root }}-{{ $name }}
   labels:
-    {{- include "qm.labels" $root | nindent 4 }}
+    {{- include "cos.labels" $root | nindent 4 }}
     app.kubernetes.io/component: {{ $name }}
 spec:
   type: {{ $svc.serviceType | default "ClusterIP" }}
   selector:
-    {{- include "qm.selectorLabels" $root | nindent 4 }}
+    {{- include "cos.selectorLabels" $root | nindent 4 }}
     app.kubernetes.io/component: {{ $name }}
   ports:
     - name: http
