@@ -28,7 +28,7 @@ export function loginCallback(value, pending, now = Date.now()) {
     const url = new URL(value);
     const code = url.searchParams.get("code");
     if (
-      url.protocol !== "qm-desktop:" ||
+      url.protocol !== "cos-desktop:" ||
       url.hostname !== "auth" ||
       url.pathname !== "/callback" ||
       url.username ||
