@@ -53,7 +53,7 @@ const offer = JSON.stringify({ sdp: "v=0\r\no=offer" });
 let openai: (req: IncomingMessage, res: ServerResponse) => void = (_req, res) => res.end("{}");
 const openaiStub = createHttpServer((req, res) => openai(req, res));
 await new Promise<void>((resolve) => openaiStub.listen(0, resolve));
-const spoolDir = join(tmpdir(), "qm-dictation");
+const spoolDir = join(tmpdir(), "cos-dictation");
 const spooled = async () => new Set(await readdir(spoolDir).catch(() => []));
 
 function routeOpenAIToStub(t: TestContext) {
@@ -295,7 +295,7 @@ test("dictation returns only transcript text and sanitizes provider failures", a
   assert.deepEqual(await result.json(), { text: "Review this draft." });
   const native = await fetch(`${base}/api/dictation`, {
     method: "POST",
-    headers: { ...identity(), "content-type": "audio/mp4", origin, "x-qm-client": "ios" },
+    headers: { ...identity(), "content-type": "audio/mp4", origin, "x-cos-client": "ios" },
     body: "audio",
   });
   assert.equal(native.status, 200);
