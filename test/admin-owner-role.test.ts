@@ -247,7 +247,7 @@ test("owner manages org memory registry config while member-owned brains stay or
     const orgBrain = {
       preset: "gbrain-v1",
       url: "https://brain.org.example/mcp",
-      clientId: "org-qm",
+      clientId: "org-cos",
       label: "Org memory",
     };
     const putBrainRes = await req(s.base, "PUT", "/v1/admin/memory-registry/brains/org-brain", OWNER_ACTOR, orgBrain);
