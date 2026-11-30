@@ -40,11 +40,11 @@ test("init --org scaffolds config + generated .env + a runnable sandbox/, which 
 test("init --target fly writes a fly-target config", () => {
   const dir = tmp("init-fly");
   try {
-    const r = runCli(["init", dir, "--org", "qm", "--target", "fly"]);
+    const r = runCli(["init", dir, "--org", "cos", "--target", "fly"]);
     assert.equal(r.code, 0, r.out);
     const cfg = loadConfigAt(join(dir, CONFIG_FILENAME)).config;
     assert.equal(cfg.target, "fly");
-    assert.equal(cfg.orgId, "qm");
+    assert.equal(cfg.orgId, "cos");
   } finally {
     rmDir(dir);
   }
