@@ -170,8 +170,8 @@ async function proxyAdminApp(ctx: BaseCtx): Promise<void> {
 }
 
 const GATEWAY_AUTH_HEADERS = [
-  "x-qm-app-host",
-  "x-qm-client-ip",
+  "x-cos-app-host",
+  "x-cos-client-ip",
   "x-signature",
   "x-timestamp",
   "x-as-principal",
@@ -807,7 +807,7 @@ export async function proxyAppSubdomain(ctx: BaseCtx): Promise<boolean> {
   const { req, res, app, deps, url, pathname } = ctx;
   const appsDomain = deps.deployAppsDomain;
   const gateSecret = deps.deployGateSecret;
-  const fromAppHost = req.headers["x-qm-app-host"] === "1";
+  const fromAppHost = req.headers["x-cos-app-host"] === "1";
   if (!appsDomain || !gateSecret) {
     if (!fromAppHost) return false;
     sendJson(res, 503, { error: "unavailable", message: "app gateway is not configured" });
@@ -898,8 +898,8 @@ export async function proxyAppSubdomain(ctx: BaseCtx): Promise<boolean> {
     }
     return true;
   }
-  const bareApp = url.searchParams.get("__qm_no_shell") === "1";
-  url.searchParams.delete("__qm_no_shell");
+  const bareApp = url.searchParams.get("__cos_no_shell") === "1";
+  url.searchParams.delete("__cos_no_shell");
   const isTopDocument = String(req.headers["sec-fetch-dest"] ?? "") === "document";
   const isShellRequest = pathname.startsWith(APP_SHELL_PATH_PREFIX);
   const canManage = sub && !session?.appOnly ? await app.canManageApp(slug, { actorId: sub }) : false;
@@ -925,7 +925,7 @@ export async function proxyAppSubdomain(ctx: BaseCtx): Promise<boolean> {
     (dest === undefined || dest === "document" || (dest === "iframe" && site !== "same-origin"));
   const recordPageView = (authMode: AppViewAuthMode): void => {
     if (!isPageLoad || !publishedApp || !deps.appPageViews) return;
-    const forwardedIp = fromAppHost ? req.headers["x-qm-client-ip"] : undefined;
+    const forwardedIp = fromAppHost ? req.headers["x-cos-client-ip"] : undefined;
     const ip = typeof forwardedIp === "string" && forwardedIp ? forwardedIp : (req.socket.remoteAddress ?? null);
     const userAgent = req.headers["user-agent"];
     void deps.appPageViews
