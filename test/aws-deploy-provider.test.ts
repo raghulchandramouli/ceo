@@ -35,7 +35,7 @@ test("apply: launches a MicroVM, writes the snapshot into /app, starts the app, 
   );
   assert.match(endpoint.proxyHeaders?.["X-aws-proxy-auth"] ?? "", /^tok-mvm-1-/);
   assert.ok(written(writes, "/app/index.html"), "snapshot file written into /app");
-  assert.ok(written(writes, "/app/.qm-ready"), "ready marker written");
+  assert.ok(written(writes, "/app/.cos-ready"), "ready marker written");
   assert.ok(
     execs.some((c) => c.includes("setsid") && c.includes("PORT=8081") && c.includes("node server.js")),
     "app started on its own port, detached",
@@ -375,7 +375,7 @@ test("resolveEndpoint: destroy invalidates a hot resolve cache", async () => {
 
 test("resolveEndpoint: an app whose process and supervisor are both gone returns null, and the re-apply reuses the body", async () => {
   const { api, counts } = fakeApi();
-  const appGoneProbe = (cmd: string): boolean => cmd.includes("qm-app.pid") && cmd.includes("exit 99");
+  const appGoneProbe = (cmd: string): boolean => cmd.includes("cos-app.pid") && cmd.includes("exit 99");
   const { fetchImpl, execs } = fakeDaemon({ execCode: (cmd) => (appGoneProbe(cmd) ? 99 : 0) });
   const p = provider(api, fetchImpl);
   const d = publishedApp(ID);
@@ -438,7 +438,7 @@ test("apply: a failed readiness probe reports the entrypoint's own output as the
   const crash = "Error: ENOENT: no such file or directory, open '/app/dist/index.html'";
   const { fetchImpl } = fakeDaemon({
     execCode: (cmd) => (readinessProbe(cmd) ? 1 : 0),
-    execStdout: (cmd) => (cmd.includes("/tmp/qm-app.log") ? crash : ""),
+    execStdout: (cmd) => (cmd.includes("/tmp/cos-app.log") ? crash : ""),
   });
   const p = provider(api, fetchImpl);
   await assert.rejects(
@@ -448,7 +448,7 @@ test("apply: a failed readiness probe reports the entrypoint's own output as the
   );
 });
 
-const appStartScript = (cmd: string): boolean => cmd.includes("setsid sh -c") && cmd.includes("/tmp/qm-app.pid");
+const appStartScript = (cmd: string): boolean => cmd.includes("setsid sh -c") && cmd.includes("/tmp/cos-app.pid");
 
 test("apply: a port still held by a process the PID file lost fails the deploy — it never publishes on top of it", async () => {
   const { api } = fakeApi();
@@ -534,7 +534,7 @@ test("app data: a fresh body hydrates /data from the S3 snapshot before the app 
   await p.apply(publishedApp(ID), version(localSnapshot("a", "1")));
 
   assert.ok(
-    writes.some((w) => w.path.startsWith("/tmp/qm-data-")),
+    writes.some((w) => w.path.startsWith("/tmp/cos-data-")),
     "snapshot tar shipped into the body",
   );
   const extractAt = execs.findIndex((c) => c.includes("tar -xf") && c.includes("/data"));
@@ -551,7 +551,7 @@ test("app data: a fresh body hydrates /data from the S3 snapshot before the app 
 test("app data: rotating a body past the 8h window snapshots /data to S3 before terminating it", async () => {
   const { api, counts, vms } = fakeApi();
   const { fetchImpl } = fakeDaemon({
-    readB64: (p) => (p.startsWith("/tmp/qm-data-") ? Buffer.from("NEWTAR").toString("base64") : ""),
+    readB64: (p) => (p.startsWith("/tmp/cos-data-") ? Buffer.from("NEWTAR").toString("base64") : ""),
   });
   const { s3, objects } = fakeS3();
   const store = testMap<StoredDeployBody>();
@@ -594,7 +594,7 @@ test("app data: an empty /data is never uploaded — a fresh body can't clobber 
 test("app data: a warm reach past the snapshot interval snapshots /data and stamps the pointer", async () => {
   const { api } = fakeApi();
   const { fetchImpl } = fakeDaemon({
-    readB64: (p) => (p.startsWith("/tmp/qm-data-") ? Buffer.from("LIVE").toString("base64") : ""),
+    readB64: (p) => (p.startsWith("/tmp/cos-data-") ? Buffer.from("LIVE").toString("base64") : ""),
   });
   const { s3, objects } = fakeS3();
   const store = testMap<StoredDeployBody>();
@@ -687,7 +687,7 @@ test("app data: a deferred rotation serves the stale body from resolveEndpoint i
 test("litestream: shadow-WAL dir is excluded from both snapshot and hydrate", async () => {
   const { api, vms } = fakeApi();
   const { fetchImpl, execs } = fakeDaemon({
-    readB64: (p) => (p.startsWith("/tmp/qm-data-") ? Buffer.from("T").toString("base64") : ""),
+    readB64: (p) => (p.startsWith("/tmp/cos-data-") ? Buffer.from("T").toString("base64") : ""),
   });
   const { s3 } = fakeS3(new Map([[`deploy-data/${ID}.tar`, Buffer.from("TAR")]]));
   const { sts } = fakeSts();
@@ -752,7 +752,7 @@ test("litestream: replicators are found by what they are running, so a lost pid 
     "a survivor that outlived SIGKILL aborts before a second replicator can start on the same replica",
   );
   for (const cmd of execs) {
-    assert.ok(!cmd.includes("qm-litestream.pid"), "no path a rename can orphan decides who is replicating");
+    assert.ok(!cmd.includes("cos-litestream.pid"), "no path a rename can orphan decides who is replicating");
   }
 });
 
@@ -823,8 +823,8 @@ test("litestream: apply stages prefix-scoped creds + config, restores before the
     assumes[0]!.policy.includes(`deploy-data/${ID}/litestream/*`),
     "session policy pinned to this app's replica prefix",
   );
-  assert.ok(written(writes, "/etc/qm-litestream.env"), "creds staged");
-  const cfg = writes.find((w) => w.path === "/etc/qm-litestream.yml");
+  assert.ok(written(writes, "/etc/cos-litestream.env"), "creds staged");
+  const cfg = writes.find((w) => w.path === "/etc/cos-litestream.yml");
   assert.ok(
     Buffer.from(cfg!.b64, "base64").toString().includes(`path: deploy-data/${ID}/litestream`),
     "replica path in config",
@@ -860,7 +860,7 @@ test("litestream: a warm reach with stale creds re-mints and bounces litestream"
 test("litestream: the tar snapshot excludes app.db so the replica owns the database", async () => {
   const { api, vms } = fakeApi();
   const { fetchImpl, execs } = fakeDaemon({
-    readB64: (p) => (p.startsWith("/tmp/qm-data-") ? Buffer.from("T").toString("base64") : ""),
+    readB64: (p) => (p.startsWith("/tmp/cos-data-") ? Buffer.from("T").toString("base64") : ""),
   });
   const { s3 } = fakeS3();
   const { sts } = fakeSts();
