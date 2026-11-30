@@ -46,10 +46,10 @@ test("deployed API smoke proves the production portal-identity boundary", async 
 });
 
 test("deployed staging smoke reaches core's API, its public front door, and the public URL", () => {
-  assert.deepEqual(deployedHealthUrls(8080, 8000, "https://qm-core.fly.dev"), [
+  assert.deepEqual(deployedHealthUrls(8080, 8000, "https://cos-core.fly.dev"), [
     "http://127.0.0.1:8080/healthz",
     "http://127.0.0.1:8000/healthz",
-    "https://qm-core.fly.dev/healthz",
+    "https://cos-core.fly.dev/healthz",
   ]);
   assert.throws(() => deployedHealthUrls(8080, undefined, "https://example.com"), /requires PUBLIC_PORT/);
 });
@@ -102,7 +102,7 @@ test("live session smoke proves a model turn, persistence, title, error log, and
       portalIdentity: new Headers(init?.headers).get(PORTAL_IDENTITY_HEADER),
     });
     if (url.pathname === "/v1/turns")
-      return Response.json({ status: "ok", sessionId: "sess-1", reply: "QM deployment canary passed." });
+      return Response.json({ status: "ok", sessionId: "sess-1", reply: "COS deployment canary passed." });
     if (url.pathname === "/v1/admin/errors") return Response.json({ errors: [] });
     if (method === "POST") return Response.json({ session: { id: "sess-1", archived: true } });
     return Response.json({
@@ -136,7 +136,7 @@ test("live session smoke proves a model turn, persistence, title, error log, and
       async (input, init) => {
         const path = new URL(String(input)).pathname;
         if (path === "/v1/turns")
-          return Response.json({ status: "ok", sessionId: "sess-2", reply: "QM deployment canary passed." });
+          return Response.json({ status: "ok", sessionId: "sess-2", reply: "COS deployment canary passed." });
         if (path === "/v1/sessions/sess-2" && init?.method === "POST") archivedFailedSession = true;
         return Response.json({
           session: { id: "sess-2" },
@@ -200,7 +200,7 @@ test("live session smoke waits for a background worker title before checking err
     async (input, init) => {
       const path = new URL(String(input)).pathname;
       if (path === "/v1/turns")
-        return Response.json({ status: "ok", sessionId: "delayed-title", reply: "QM deployment canary passed." });
+        return Response.json({ status: "ok", sessionId: "delayed-title", reply: "COS deployment canary passed." });
       if (path === "/v1/admin/errors") {
         assert.equal(reads, 3);
         checkedErrors = true;
@@ -245,7 +245,7 @@ test("live session smoke aborts a hung first title read and still archives", asy
         const path = new URL(String(input)).pathname;
         if (path === "/v1/turns") {
           assert.equal(init?.signal, undefined);
-          return Response.json({ status: "ok", sessionId: "hung-title", reply: "QM deployment canary passed." });
+          return Response.json({ status: "ok", sessionId: "hung-title", reply: "COS deployment canary passed." });
         }
         if (init?.method === "POST") {
           assert.equal(init.signal, undefined);
@@ -290,7 +290,7 @@ test("live session smoke rejects a title returned after the deadline", async () 
       async (input, init) => {
         const path = new URL(String(input)).pathname;
         if (path === "/v1/turns")
-          return Response.json({ status: "ok", sessionId: "late-title", reply: "QM deployment canary passed." });
+          return Response.json({ status: "ok", sessionId: "late-title", reply: "COS deployment canary passed." });
         if (init?.method === "POST") {
           archived = true;
           return Response.json({});
