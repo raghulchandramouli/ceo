@@ -86,7 +86,7 @@ test("a recovered run reply adopts the status placeholder it finds by metadata i
       {
         ts: "100.300",
         text: "Working on it…",
-        metadata: { event_type: "qm_delivery", event_payload: { idempotency_key: statusPlaceholderKey("r1") } },
+        metadata: { event_type: "cos_delivery", event_payload: { idempotency_key: statusPlaceholderKey("r1") } },
       },
     ],
   });
@@ -95,7 +95,7 @@ test("a recovered run reply adopts the status placeholder it finds by metadata i
   const update = h.calls[1]!.args;
   assert.equal(update.ts, "100.300");
   assert.equal(update.text, "the answer");
-  assert.deepEqual(update.metadata, { event_type: "qm_delivery", event_payload: { idempotency_key: "run:r1" } });
+  assert.deepEqual(update.metadata, { event_type: "cos_delivery", event_payload: { idempotency_key: "run:r1" } });
   assert.deepEqual(
     h.checkpoints,
     [["r1", "100.300"]],
@@ -117,7 +117,7 @@ test("a recovered empty run reply deletes the orphaned placeholder it finds by m
     thread: [
       {
         ts: "100.300",
-        metadata: { event_type: "qm_delivery", event_payload: { idempotency_key: statusPlaceholderKey("r1") } },
+        metadata: { event_type: "cos_delivery", event_payload: { idempotency_key: statusPlaceholderKey("r1") } },
       },
     ],
   });
