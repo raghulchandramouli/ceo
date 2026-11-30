@@ -55,7 +55,7 @@ const loaded = perTenant<{ settings?: TenantSettings; handle?: string }>(() => (
 
 export async function loadTenantSettings(db: Pick<PgPool, "q">): Promise<void> {
   const rows = await db.q(
-    `SELECT settings, qm_tenant_handle(settings) AS handle FROM tenants WHERE id = qm_bound_tenant()`,
+    `SELECT settings, cos_tenant_handle(settings) AS handle FROM tenants WHERE id = cos_bound_tenant()`,
   );
   const state = loaded();
   state.settings = tenantSettingsSchema.parse(rows[0]?.settings ?? {});
