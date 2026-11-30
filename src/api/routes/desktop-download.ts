@@ -1,7 +1,7 @@
 import { reportFailure } from "../../util/errors.ts";
 import type { ApiCtx, Route } from "./route.ts";
 
-const DESKTOP_RELEASES = "https://github.com/yc-software/qm/releases";
+const DESKTOP_RELEASES = "https://github.com/yc-software/cos/releases";
 const DESKTOP_FEED = `${DESKTOP_RELEASES}/download/desktop-updates/RELEASES.json`;
 
 type DesktopFeed = { currentRelease?: string; releases?: Array<{ version?: string; updateTo?: { url?: string } }> };
