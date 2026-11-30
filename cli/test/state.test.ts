@@ -19,7 +19,7 @@ import { test, type TestContext } from "node:test";
 import { withDeploymentLock } from "../src/state.ts";
 
 function lockPath(t: TestContext): string {
-  const dir = mkdtempSync(join(tmpdir(), "qm-lock-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-lock-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return join(dir, "nested", "up.lock");
 }
@@ -80,7 +80,7 @@ test("the deployment lock keeps waiting when an owner disappears during the prob
   mkdirSync(path, { recursive: true });
   symlinkSync(join(path, "missing"), join(path, "owner-releasing"));
   hurryLockClock(t);
-  await assert.rejects(acquire(path), /Another qm operation holds/);
+  await assert.rejects(acquire(path), /Another cos operation holds/);
   assert.deepEqual(readdirSync(path), ["owner-releasing"]);
 });
 
@@ -92,7 +92,7 @@ test("the deployment lock keeps a lock whose owner cannot be probed", async (t) 
     throw Object.assign(new Error("Operation not permitted"), { code: "EPERM" });
   });
   hurryLockClock(t);
-  await assert.rejects(acquire(path), /Another qm operation holds/);
+  await assert.rejects(acquire(path), /Another cos operation holds/);
   assert.equal(readFileSync(join(path, "pid"), "utf8"), String(process.pid));
 });
 
@@ -111,7 +111,7 @@ test("the deployment lock stale recovery preserves a replacement owner", async (
     writeFileSync(join(path, replacement), String(process.pid));
     throw Object.assign(new Error("No such process"), { code: "ESRCH" });
   });
-  await assert.rejects(acquire(path), /Another qm operation holds/);
+  await assert.rejects(acquire(path), /Another cos operation holds/);
   assert.deepEqual(readdirSync(path), [replacement]);
   assert.equal(readFileSync(join(path, replacement), "utf8"), String(process.pid));
 });
