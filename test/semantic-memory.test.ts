@@ -215,7 +215,7 @@ test("moving the embedding gateway keeps the same model identity", async () => {
     baseUrl: "https://gateway.invalid",
     id: "gateway/embed",
     name: "embed",
-    provider: "qm:gateway",
+    provider: "cos:gateway",
   };
   const through = (url: string) =>
     createMemoryEmbedder(model, null, { url, apiKey: "k", apiKeyHeader: "x-k", models: { "gateway/embed": "embed" } });
