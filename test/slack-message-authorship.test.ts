@@ -6,7 +6,7 @@ import { overheardItem, selectOverheardToImport } from "../src/agent/replay.ts";
 import type { BotIdentity, Directory } from "../src/slack/directory.ts";
 import type { SlackHistoryMessage } from "../src/slack/payloads.ts";
 
-const ids = { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "qm" } as BotIdentity;
+const ids = { botUserId: "UBOT", ownBotId: "BBOT", botHandle: "cos" } as BotIdentity;
 const actors: Record<string, { externalId: string; displayName: string; isBot?: true }> = {
   UALICE: { externalId: "alice@example.com", displayName: "Alice" },
   UGH: { externalId: "UGH", displayName: "github", isBot: true },
@@ -49,7 +49,7 @@ test("Slack messages copied into a session keep the person who wrote them, even 
   assert.deepEqual(
     items.map((item) => [item.text, item.body?.name, item.body?.speakerId, item.body?.sourceRole]),
     [
-      ["@qm why didn't you respond here", "Alice", "alice@example.com", undefined],
+      ["@cos why didn't you respond here", "Alice", "alice@example.com", undefined],
       ["On it.", undefined, undefined, "agent"],
       ["Morning.", "Ada", undefined, "agent"],
       ["sent from the web", "Alice", "alice@example.com", "bot"],
@@ -67,7 +67,7 @@ test("a busy thread resolves every author and mentioned person, not only the fir
   );
 });
 
-test("a mention in a file's thread carries the thread files QM has not answered yet", async () => {
+test("a mention in a file's thread carries the thread files COS has not answered yet", async () => {
   const raw: SlackHistoryMessage[] = [
     { ts: "1.0", user: "UA0", text: "funny behavior", files: [{ id: "F1", name: "shot.png" }] },
     { ts: "2.0", user: "UALICE", thread_ts: "1.0", text: "mine", files: [{ id: "F2", name: "mine.png" }] },
