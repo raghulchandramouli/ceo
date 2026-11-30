@@ -57,7 +57,7 @@ export class StableMarkdown extends ReactiveElement {
           result.push(node as Text);
       } else if (
         node.nodeType !== Node.ELEMENT_NODE ||
-        !["code-block", "qm-mermaid", "qm-draft", "svg", "style", "script"].includes((node as Element).localName)
+        !["code-block", "cos-mermaid", "cos-draft", "svg", "style", "script"].includes((node as Element).localName)
       )
         node.childNodes.forEach(visit);
     };
@@ -145,7 +145,7 @@ export class StableMarkdown extends ReactiveElement {
 
   protected update(changed: PropertyValues): void {
     const completion = Promise.withResolvers<void>();
-    this.dispatchEvent(new window.CustomEvent("qm-content-updating", { bubbles: true, detail: completion.promise }));
+    this.dispatchEvent(new window.CustomEvent("cos-content-updating", { bubbles: true, detail: completion.promise }));
     try {
       if (changed.has("streamingBaseline")) {
         const baseline = document.createElement("div");
@@ -162,7 +162,7 @@ export class StableMarkdown extends ReactiveElement {
       for (const code of target.querySelectorAll("code-block")) {
         const language = code.getAttribute("language")?.toLowerCase();
         if (language === "draft") {
-          const card = document.createElement("qm-draft");
+          const card = document.createElement("cos-draft");
           card.setAttribute(
             "text",
             new TextDecoder().decode(
@@ -173,7 +173,7 @@ export class StableMarkdown extends ReactiveElement {
           continue;
         }
         if (language !== "mermaid") continue;
-        const diagram = document.createElement("qm-mermaid");
+        const diagram = document.createElement("cos-mermaid");
         diagram.setAttribute(
           "code",
           new TextDecoder().decode(
@@ -188,7 +188,7 @@ export class StableMarkdown extends ReactiveElement {
       morphdom(this, target, {
         childrenOnly: true,
         onBeforeElUpdated: (current, next) => {
-          if (["code-block", "qm-mermaid", "qm-draft"].includes(current.localName)) {
+          if (["code-block", "cos-mermaid", "cos-draft"].includes(current.localName)) {
             for (const name of ["code", "language", "pending", "text"]) {
               const value = next.getAttribute(name);
               if (value !== current.getAttribute(name)) {
@@ -225,7 +225,7 @@ export class StableMarkdown extends ReactiveElement {
       }
       super.update(changed);
       const updated = (): void => {
-        this.dispatchEvent(new window.Event("qm-content-updated", { bubbles: true }));
+        this.dispatchEvent(new window.Event("cos-content-updated", { bubbles: true }));
         completion.resolve();
       };
       const codeUpdates = [...this.querySelectorAll<ReactiveElement>("code-block")].map((code) => code.updateComplete);
@@ -247,4 +247,4 @@ export class StableMarkdown extends ReactiveElement {
   }
 }
 
-if (!customElements.get("qm-markdown")) customElements.define("qm-markdown", StableMarkdown);
+if (!customElements.get("cos-markdown")) customElements.define("cos-markdown", StableMarkdown);
