@@ -119,7 +119,7 @@ test("loadConfig accepts a complete model gateway and rejects partial or malform
 });
 
 test("the gateway key header cannot share a name with a request context header", () => {
-  for (const header of [...Object.keys(MODEL_REQUEST_CONTEXT_HEADERS), "X-QM-Purpose"])
+  for (const header of [...Object.keys(MODEL_REQUEST_CONTEXT_HEADERS), "X-COS-Purpose"])
     assert.throws(
       () =>
         loadConfig({
