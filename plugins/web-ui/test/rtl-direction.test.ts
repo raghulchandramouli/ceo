@@ -41,9 +41,9 @@ for (const content of [
   "Hello https://example.com user_42 10:30",
 ]) {
   test(`automatic direction remains content-level for ${content}`, () => {
-    const dom = new JSDOM('<main><textarea dir="auto"></textarea><qm-markdown dir="auto"></qm-markdown></main>');
+    const dom = new JSDOM('<main><textarea dir="auto"></textarea><cos-markdown dir="auto"></cos-markdown></main>');
     const textarea = dom.window.document.querySelector("textarea")!;
-    const block = dom.window.document.querySelector("qm-markdown") as HTMLElement;
+    const block = dom.window.document.querySelector("cos-markdown") as HTMLElement;
     textarea.value = content;
     block.textContent = content;
     assert.equal(textarea.dir, "auto");
