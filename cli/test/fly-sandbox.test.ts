@@ -5,7 +5,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadConfigAt, type QmConfig } from "../src/config.ts";
+import { loadConfigAt, type CosConfig } from "../src/config.ts";
 import {
   derivedTomlFor,
   derivedPluginTomlFor,
@@ -24,7 +24,7 @@ test("Fly runs the live session smoke inside the private core machine", () => {
 });
 
 test("a fly config's sandbox block rewrites the core fly.toml [env] (app, image, env literals)", () => {
-  const { config } = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "qm.config.jsonc"));
+  const { config } = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "cos.config.jsonc"));
   const cfg = {
     ...config,
     sandbox: {
@@ -47,8 +47,8 @@ test("a fly config's sandbox block rewrites the core fly.toml [env] (app, image,
 });
 
 test("the fly target routes security screen proxy configuration only to core", () => {
-  const { config } = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "qm.config.jsonc"));
-  const screened: QmConfig = {
+  const { config } = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "cos.config.jsonc"));
+  const screened: CosConfig = {
     ...config,
     securityScreen: {
       mode: "observe",
@@ -78,12 +78,12 @@ test("the fly target routes security screen proxy configuration only to core", (
 });
 
 test("the fly target derives a plugin fly.toml wiring it to the core over 6PN", () => {
-  const config: QmConfig = {
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
     target: "fly",
-    appPrefix: "qm",
+    appPrefix: "cos",
     region: "sjc",
     flyOrg: "personal",
     services: ["core"],
@@ -95,9 +95,9 @@ test("the fly target derives a plugin fly.toml wiring it to the core over 6PN", 
   const plugin: ResolvedPlugin = { name: "linear", kind: "image", image: "ghcr.io/x:1", env: { LINEAR_REGION: "us" } };
   const toml = derivedPluginTomlFor(config, plugin);
 
-  assert.match(toml, /app = "qm-linear"/, "app is <appPrefix>-<name>");
+  assert.match(toml, /app = "cos-linear"/, "app is <appPrefix>-<name>");
   assert.match(toml, /primary_region = "sjc"/);
-  assert.match(toml, /CORE_API_URL = "http:\/\/qm-core\.internal:8080"/, "plugin reaches core over 6PN");
+  assert.match(toml, /CORE_API_URL = "http:\/\/cos-core\.internal:8080"/, "plugin reaches core over 6PN");
   assert.match(toml, /CORE_ORG_ID = "acme"/);
   assert.match(toml, /PORT = "8080"/);
   assert.match(toml, /LINEAR_REGION = "us"/, "the entry's non-secret env is forwarded");
@@ -110,12 +110,12 @@ test("the fly target derives a plugin fly.toml wiring it to the core over 6PN", 
 });
 
 test("a plugin's entry env can override the injected wiring (entry env wins)", () => {
-  const config: QmConfig = {
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
     target: "fly",
-    appPrefix: "qm",
+    appPrefix: "cos",
     region: "sjc",
     flyOrg: "personal",
     services: ["core"],
@@ -129,12 +129,12 @@ test("a plugin's entry env can override the injected wiring (entry env wins)", (
 });
 
 test("a coreless plugin gets no core endpoint", () => {
-  const config: QmConfig = {
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
     target: "fly",
-    appPrefix: "qm",
+    appPrefix: "cos",
     region: "sjc",
     flyOrg: "personal",
     services: ["core"],
@@ -156,12 +156,12 @@ test("a coreless plugin gets no core endpoint", () => {
 });
 
 test("a plugin env value with quotes/backslashes is escaped into valid TOML", () => {
-  const config: QmConfig = {
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
     target: "fly",
-    appPrefix: "qm",
+    appPrefix: "cos",
     region: "sjc",
     flyOrg: "personal",
     services: ["core"],
@@ -176,12 +176,12 @@ test("a plugin env value with quotes/backslashes is escaped into valid TOML", ()
 });
 
 test("--only rejects a name that is neither a service nor a plugin (before any Fly call)", async () => {
-  const config: QmConfig = {
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
     target: "fly",
-    appPrefix: "qm",
+    appPrefix: "cos",
     region: "sjc",
     flyOrg: "personal",
     services: ["core"],
@@ -190,7 +190,7 @@ test("--only rejects a name that is neither a service nor a plugin (before any F
     env: {},
     imageOverrides: {},
   };
-  const emptyDir = mkdtempSync(join(tmpdir(), "qm-fly-only-"));
+  const emptyDir = mkdtempSync(join(tmpdir(), "cos-fly-only-"));
   await assert.rejects(
     () => flyUp(config, emptyDir, { dryRun: true, only: ["nope"] }),
     /--only "nope" is not a service or plugin/,
@@ -236,7 +236,7 @@ function generatedEnv(toml: string): Record<string, string> {
 }
 
 test("the Fly S3 probe is valid CommonJS that reports async failures", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-s3-probe-syntax-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-s3-probe-syntax-"));
   try {
     const command = flyS3ProbeCommand();
     const encoded = command.match(/Buffer\.from\('([^']+)'/)?.[1];
@@ -255,8 +255,8 @@ test("the Fly S3 probe is valid CommonJS that reports async failures", () => {
 });
 
 test("fly secrets push stages a dual-role secret under BOTH names on the core app", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-push-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-push-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
@@ -348,8 +348,8 @@ test("fly secrets push stages a dual-role secret under BOTH names on the core ap
 });
 
 test("fly secrets push warns that staged secrets are not live when machines are running", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-push-staged-warn-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-push-staged-warn-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
@@ -399,7 +399,7 @@ else if (a.startsWith("secrets set ")) fs.readFileSync(0, "utf8");
       warnings.some((line) => line.includes("staged secrets are NOT live yet on acme-core")),
       warnings.join("\n"),
     );
-    assert.ok(warnings.some((line) => line.includes("run `qm up`")));
+    assert.ok(warnings.some((line) => line.includes("run `cos up`")));
   } finally {
     console.log = log;
     console.warn = warnLog;
@@ -409,8 +409,8 @@ else if (a.startsWith("secrets set ")) fs.readFileSync(0, "utf8");
 });
 
 test("fly secrets push stays quiet about staging when no machines are running", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-push-staged-quiet-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-push-staged-quiet-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
@@ -466,8 +466,8 @@ else if (a.startsWith("secrets set ")) fs.readFileSync(0, "utf8");
 });
 
 test("fly secrets push removes the disabled Fly app publisher token", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-push-publisher-off-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-push-publisher-off-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
@@ -516,8 +516,8 @@ else if (a.startsWith("secrets set ")) fs.readFileSync(0, "utf8");
 });
 
 test("fly secrets push falls back to an ambient secret when the scaffold entry is blank", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-push-blank-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-push-blank-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
@@ -566,11 +566,11 @@ test("fly secrets push falls back to an ambient secret when the scaffold entry i
 });
 
 test("fly live check requires deployed machines and a healthy public endpoint", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -604,7 +604,7 @@ else console.log("ok");`,
   try {
     await flyCheckLive(config, dir, {
       fetchImpl: async (url) => {
-        assert.equal(url, "https://qm.example.test/healthz");
+        assert.equal(url, "https://cos.example.test/healthz");
         return new Response('{"ok":true}', { status: 200 });
       },
       report: false,
@@ -627,11 +627,11 @@ else console.log("ok");`,
 });
 
 test("fly live readiness rejects the wrong organization identity, region, and rendered env", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-identity-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-identity-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -647,7 +647,7 @@ test("fly live readiness rejects the wrong organization identity, region, and re
 if (a.startsWith("apps list")) console.log(JSON.stringify([{ Name: "acme-core" }]));
 else if (a.startsWith("status")) console.log(JSON.stringify({ Machines: [{
   id: "machine-core", state: "started", region: "ord",
-  config: { image: "registry.fly.io/app@sha256:abc", env: { QM_DEPLOYMENT_ID: "qm-v2:other-org:acme:acme" } }
+  config: { image: "registry.fly.io/app@sha256:abc", env: { COS_DEPLOYMENT_ID: "cos-v2:other-org:acme:acme" } }
 }] }));
 else if (a.startsWith("checks list")) console.log(JSON.stringify({ machine: [{ status: "passing" }] }));
 else console.log("ok");`,
@@ -656,7 +656,7 @@ else console.log("ok");`,
     await assert.rejects(
       () => flyCheckLive(config, dir, { fetchImpl: async () => new Response("ok") }),
       (error: unknown) => {
-        assert.match((error as Error).message, /lack deployment identity qm-v2:personal:acme:acme/);
+        assert.match((error as Error).message, /lack deployment identity cos-v2:personal:acme:acme/);
         assert.equal((error as { clause?: string }).clause, "fly.live-readiness");
         return true;
       },
@@ -673,11 +673,11 @@ else console.log("ok");`,
 });
 
 test("fly live readiness rejects the wrong region after deployment identity matches", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-region-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-region-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -710,11 +710,11 @@ else console.log("ok");`,
 });
 
 test("fly live readiness rejects rendered environment drift after identity and region match", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-env-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-env-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -747,11 +747,11 @@ else console.log("ok");`,
 });
 
 test("fly live readiness requires the generated TCP check for plugins", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-plugin-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-plugin-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -794,11 +794,11 @@ else console.log("ok");`,
 });
 
 test("fly live readiness rejects a plugin whose TCP check is not passing", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-plugin-failed-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-plugin-failed-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -838,11 +838,11 @@ else console.log("ok");`,
 });
 
 test("fly live readiness fails when core cannot round-trip durable object storage", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-storage-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-storage-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -874,13 +874,13 @@ else console.log("ok");`,
 });
 
 test("fly live readiness rejects a healthy machine on the wrong configured image digest", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-image-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-image-"));
   const configured = `registry.fly.io/acme-core@sha256:${"a".repeat(64)}`;
   const running = `registry.fly.io/acme-core@sha256:${"b".repeat(64)}`;
-  const config: QmConfig = {
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -911,12 +911,12 @@ else console.log("ok");`,
 });
 
 test("fly live readiness resolves deployment tags to their immutable image digest", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-image-tag-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-image-tag-"));
   const digest = `sha256:${"a".repeat(64)}`;
-  const config: QmConfig = {
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -947,11 +947,11 @@ else console.log("ok");`,
 });
 
 test("fly live check rejects stopped workloads even when the public endpoint responds", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -977,11 +977,11 @@ test("fly live check rejects stopped workloads even when the public endpoint res
 });
 
 test("fly live check rejects a configured workload with no deployed machine", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-live-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-live-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
-    publicUrl: "https://qm.example.test",
+    publicUrl: "https://cos.example.test",
     target: "fly",
     region: "sjc",
     flyOrg: "personal",
@@ -1007,8 +1007,8 @@ test("fly live check rejects a configured workload with no deployed machine", as
 });
 
 test("fly secrets push rejects weak signing keys before staging anything", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-weak-secret-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-weak-secret-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
@@ -1036,8 +1036,8 @@ test("fly secrets push rejects weak signing keys before staging anything", async
 });
 
 test("fly secrets push refuses an unmarked pre-existing app", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-owner-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-owner-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
@@ -1082,8 +1082,8 @@ else console.log("ok");`,
 });
 
 test("fly secrets push refuses a same-named app outside the configured Fly organization", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-wrong-org-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-wrong-org-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
@@ -1131,8 +1131,8 @@ else console.log("ok");`,
 });
 
 test("fly secrets push stages a secretEnv alias under its declared env name on its service's app", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-alias-"));
-  const config: QmConfig = {
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-alias-"));
+  const config: CosConfig = {
     contract: 1,
     orgId: "acme",
     publicUrl: "https://acme.example.com",
@@ -1196,10 +1196,10 @@ test("fly secrets push stages a secretEnv alias under its declared env name on i
 });
 
 test("shared publisher authorization uses app-scoped access without organization listing", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-fly-app-token-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-fly-app-token-"));
   const fake = fakeFly(dir, 'if (a !== "machines list -a acme-apps --json") process.exit(1);');
   try {
-    const { config } = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "qm.config.jsonc"));
+    const { config } = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "cos.config.jsonc"));
     verifyLocalFlyTokens(
       {
         ...config,
