@@ -22,7 +22,7 @@ export function startUpdates(prepareRestart, resume = () => {}) {
     } catch (error) {
       restarting = false;
       resume();
-      console.error("QM could not prepare to install its update", error);
+      console.error("COS could not prepare to install its update", error);
     }
   };
   const retry = setInterval(() => void install(), 5000);
@@ -31,7 +31,7 @@ export function startUpdates(prepareRestart, resume = () => {}) {
   const updater = updateElectronApp({
     updateSource: {
       type: UpdateSourceType.StaticStorage,
-      baseUrl: "https://github.com/yc-software/qm/releases/download/desktop-updates",
+      baseUrl: "https://github.com/yc-software/cos/releases/download/desktop-updates",
     },
     updateInterval: "5 minutes",
     onNotifyUser: () => {
