@@ -214,11 +214,11 @@ test("mergeConsecutiveTurns merges consecutive assistant turns plainly (one spea
   const named = mergeConsecutiveTurns([
     { role: "assistant", name: "Ada", text: "a" },
     { role: "assistant", name: "Ada", text: "b" },
-    { role: "assistant", name: "QM", text: "c" },
+    { role: "assistant", name: "COS", text: "c" },
   ]);
   assert.deepEqual(named, [
     { role: "assistant", name: "Ada", text: "a\nb" },
-    { role: "assistant", name: "QM", text: "c" },
+    { role: "assistant", name: "COS", text: "c" },
   ]);
 });
 
