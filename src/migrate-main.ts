@@ -13,7 +13,7 @@ try {
   }
   const tenant = config.databaseUrl ? await readBootTenant(config.databaseUrl) : undefined;
   await inBootTenant(tenant, () => checkReadiness(new AbortController().signal));
-  console.log("[qm:migrate] database migrations applied");
+  console.log("[cos:migrate] database migrations applied");
 } finally {
   await runtime.stop();
 }
