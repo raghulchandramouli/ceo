@@ -271,7 +271,7 @@ test("s3 ensureExpiry installs a transfer-prefix lifecycle rule on a bucket with
   assert.equal(installed, true);
   const cfg = fake.getLifecycle();
   assert.ok(cfg, "a lifecycle config was PUT");
-  const ours = cfg!.Rules.find((r) => r.ID === "qm-transfer-expiry") as
+  const ours = cfg!.Rules.find((r) => r.ID === "cos-transfer-expiry") as
     { Filter?: unknown; Expiration?: unknown; Status?: unknown } | undefined;
   assert.ok(ours, "our rule is present");
   assert.deepEqual(ours!.Filter, { Prefix: "transfer/" }, "scoped to the disposable transfer/ prefix");
@@ -284,7 +284,7 @@ test("s3 ensureExpiry preserves unrelated rules and replaces only its own (idemp
   fake.seedLifecycle({
     Rules: [
       { ID: "someone-elses-rule", Status: "Enabled" },
-      { ID: "qm-transfer-expiry", Status: "Enabled", Expiration: { Days: 9 } },
+      { ID: "cos-transfer-expiry", Status: "Enabled", Expiration: { Days: 9 } },
     ],
   });
   const store = createS3BlobTransferStore({ bucket: "b", _client: fake.client });
@@ -294,7 +294,7 @@ test("s3 ensureExpiry preserves unrelated rules and replaces only its own (idemp
     rules.some((r) => r.ID === "someone-elses-rule"),
     "an unrelated lifecycle rule is never clobbered",
   );
-  const ours = rules.filter((r) => r.ID === "qm-transfer-expiry");
+  const ours = rules.filter((r) => r.ID === "cos-transfer-expiry");
   assert.equal(ours.length, 1, "exactly one copy of our rule (replaced, not duplicated)");
   assert.deepEqual((ours[0] as { Expiration?: unknown }).Expiration, { Days: 2 }, "our rule updated to the new age");
 });
@@ -401,7 +401,7 @@ test("s3: ensureExpiry also reaps incomplete multipart uploads (invisible to Lis
   const f = fakeS3();
   const store = createS3BlobTransferStore({ bucket: "b", _client: f.client });
   await store.ensureExpiry!(3);
-  const rule = f.getLifecycle()!.Rules.find((r) => r.ID === "qm-transfer-expiry")!;
+  const rule = f.getLifecycle()!.Rules.find((r) => r.ID === "cos-transfer-expiry")!;
   assert.deepEqual(rule.Expiration, { Days: 3 });
   assert.deepEqual(
     rule.AbortIncompleteMultipartUpload,
