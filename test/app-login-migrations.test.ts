@@ -33,8 +33,8 @@ for (const access of ["app", "bootstrap"]) {
     try {
       if (access === "bootstrap") {
         const database = (await owner.q("SELECT current_database() AS d"))[0]!.d as string;
-        await owner.q(`GRANT CREATE ON DATABASE "${database}" TO qm_app`);
-        await owner.q("GRANT CREATE ON SCHEMA public TO qm_app");
+        await owner.q(`GRANT CREATE ON DATABASE "${database}" TO cos_app`);
+        await owner.q("GRANT CREATE ON SCHEMA public TO cos_app");
       }
       const migrated = migrateDatabase(databaseUrl);
       if (access === "app") await assert.rejects(migrated, /misconfiguration: migration schema has not been applied/);
