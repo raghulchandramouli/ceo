@@ -131,7 +131,7 @@ test("a transient post error is retried, never dropped", async () => {
 
 test("a redeployed poller finds a finalized-in-place reply by its marker and re-posts nothing", async () => {
   const { store, drain } = agent();
-  const marker = { event_type: "qm_delivery", event_payload: { idempotency_key: "run:R1" } };
+  const marker = { event_type: "cos_delivery", event_payload: { idempotency_key: "run:R1" } };
   const posts: unknown[] = [];
   const scans: string[] = [];
   const client = {
@@ -189,7 +189,7 @@ test("a redeployed poller finds a finalized-in-place reply by its marker and re-
 
 test("an in-place recovery of a marked task-list reply does not replay attachments", async () => {
   const { store, drain } = agent();
-  const marker = { event_type: "qm_delivery", event_payload: { idempotency_key: "run:R2" } };
+  const marker = { event_type: "cos_delivery", event_payload: { idempotency_key: "run:R2" } };
   const posts: unknown[] = [];
   const updates: unknown[] = [];
   const uploads: unknown[] = [];
