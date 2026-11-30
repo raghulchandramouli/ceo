@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { CI_JOBS, PR_JOBS, mergeQueueCi, queuedPull, readReceipt, reusableCi } from "../scripts/reuse-ci.ts";
 
-const repository = "example/qm";
+const repository = "example/cos";
 const release = "a".repeat(40),
   head = "b".repeat(40),
   base = "c".repeat(40),
@@ -85,7 +85,7 @@ function fixture() {
         },
         async (id) => {
           assert.equal(id, jobs.at(-1)!.id);
-          return `2026-09-01T11:00:00Z QM_CI_TREE=${JSON.stringify(receipt)}\n`;
+          return `2026-09-01T11:00:00Z COS_CI_TREE=${JSON.stringify(receipt)}\n`;
         },
         repository,
         release,
@@ -122,13 +122,13 @@ test("changed bases, trees, workflow, producer identity, attempts and missing ga
       );
     },
     (f: any) => {
-      f.pull.head.repo.full_name = "fork/qm";
+      f.pull.head.repo.full_name = "fork/cos";
     },
     (f: any) => {
       f.pull.base.ref = "other";
     },
     (f: any) => {
-      f.pull.base.repo.full_name = "fork/qm";
+      f.pull.base.repo.full_name = "fork/cos";
     },
     (f: any) => {
       f.data[`contents/.github/workflows/cicd.yml?ref=${release}`].sha = base;
@@ -149,7 +149,7 @@ test("changed bases, trees, workflow, producer identity, attempts and missing ga
       f.scan.head_sha = release;
     },
     (f: any) => {
-      f.scan.repository.full_name = "fork/qm";
+      f.scan.repository.full_name = "fork/cos";
     },
     (f: any) => {
       f.data[`actions/runs?event=dynamic&head_sha=${head}&per_page=100`].total_count = 101;
@@ -172,10 +172,10 @@ test("changed bases, trees, workflow, producer identity, attempts and missing ga
       f.run.path = ".github/workflows/fake.yml";
     },
     (f: any) => {
-      f.run.head_repository.full_name = "fork/qm";
+      f.run.head_repository.full_name = "fork/cos";
     },
     (f: any) => {
-      f.run.repository.full_name = "fork/qm";
+      f.run.repository.full_name = "fork/cos";
     },
     (f: any) => {
       f.run.head_sha = release;
@@ -355,8 +355,8 @@ test("a main push without a green merge group run of its exact commit runs full 
       for (const job of f.jobs) job.head_sha = head;
     },
     (f: any) => (f.run.head_branch = `gh-readonly-queue/other/pr-7-${base}`),
-    (f: any) => (f.run.head_repository.full_name = "fork/qm"),
-    (f: any) => (f.run.repository.full_name = "fork/qm"),
+    (f: any) => (f.run.head_repository.full_name = "fork/cos"),
+    (f: any) => (f.run.repository.full_name = "fork/cos"),
     (f: any) => {
       f.data[`actions/workflows/cicd.yml/runs?event=merge_group&head_sha=${release}&per_page=100`].workflow_runs.push({
         ...f.run,
@@ -381,10 +381,10 @@ test("a main push without a green merge group run of its exact commit runs full 
 });
 
 test("receipt parser rejects missing, multiple and malformed job output", () => {
-  for (const text of ["", "QM_CI_TREE={}", "timestamp QM_CI_TREE={}", "timestamp QM_CI_TREE=nope"])
+  for (const text of ["", "COS_CI_TREE={}", "timestamp COS_CI_TREE={}", "timestamp COS_CI_TREE=nope"])
     assert.throws(() => readReceipt(text));
   const f = fixture();
-  const line = `timestamp QM_CI_TREE=${JSON.stringify(f.receipt)}\n`;
+  const line = `timestamp COS_CI_TREE=${JSON.stringify(f.receipt)}\n`;
   assert.deepEqual(readReceipt(line), f.receipt);
   assert.throws(() => readReceipt(line + line));
 });
@@ -474,7 +474,7 @@ test("receipt is an isolated immutable checkout with no secrets, artifacts, cach
   assert.ok(job.includes("ref: ${{ github.sha }}\n          persist-credentials: false"));
   assert.match(job, /uses: actions\/checkout@[a-f0-9]{40}/);
   assert.ok(job.includes('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'));
-  assert.ok(job.includes("QM_CI_TREE="));
+  assert.ok(job.includes("COS_CI_TREE="));
   assert.doesNotMatch(job, /secrets\.|npm |scripts\/|artifact|cache|id-token/);
 });
 
