@@ -98,12 +98,12 @@ function manageApp(app: AppView): void {
 }
 
 function confirmReset(): void {
-  if (confirm("Go back to QM's Calendar app? Your changes stay in its version history.")) void seed(true);
+  if (confirm("Go back to COS's Calendar app? Your changes stay in its version history.")) void seed(true);
 }
 
 function confirmUpdate(): void {
   if (
-    confirm("Replace your customized Calendar app with QM's latest version? Your changes stay in its version history.")
+    confirm("Replace your customized Calendar app with COS's latest version? Your changes stay in its version history.")
   )
     void seed(true);
 }
@@ -160,7 +160,7 @@ function bodyTpl(): TemplateResult {
     }${
       cal.updateAvailable
         ? html`<div class="inbox-notice cal-notice">
-            <span>QM has a newer Calendar app. Yours is customized, so it hasn't changed.</span>
+            <span>COS has a newer Calendar app. Yours is customized, so it hasn't changed.</span>
             <button class="btn" type="button" ?disabled=${cal.resetting} @click=${confirmUpdate}>Update</button>
           </div>`
         : nothing
@@ -176,5 +176,5 @@ window.addEventListener("message", (event: MessageEvent) => {
   const frame = host?.querySelector<HTMLIFrameElement>(".cal-app-frame");
   if (!frame || event.source !== frame.contentWindow) return;
   const data = event.data as { type?: unknown; connector?: unknown } | null;
-  if (data?.type === "qm:connect" && data.connector === "google") void connectGoogle();
+  if (data?.type === "cos:connect" && data.connector === "google") void connectGoogle();
 });
