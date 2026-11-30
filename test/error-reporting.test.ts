@@ -128,14 +128,14 @@ test("unhandled rejection flushes a fatal unhandled event and exits", async () =
 test("fatal reporting preserves the core drain handler and avoids duplicate console events", async () => {
   const { events, code, output, errors } = await runReporting(`
     const { shutdownOnUncaught } = await import('./src/util/process-guard.ts');
-    shutdownOnUncaught('qm', () => {
+    shutdownOnUncaught('cos', () => {
       setTimeout(async () => { console.log('drained'); await flushErrorReporting(); process.exit(1); }, 100);
     });
     setTimeout(() => { throw new TypeError('private-fatal'); }, 0);
   `);
   assert.equal(code, 1);
   assert.equal(output.trim(), "drained");
-  assert.match(errors, /^\[qm\] uncaught exception; draining and exiting: TypeError: private-fatal$/m);
+  assert.match(errors, /^\[cos\] uncaught exception; draining and exiting: TypeError: private-fatal$/m);
   assert.equal(events.length, 1);
   assert.equal(events[0]!.tags["request.surface"], undefined);
 });
@@ -146,7 +146,7 @@ test("fatal log and report name the core route and request id in flight", async 
     const { createInsecureTestServer } = await import('./src/api/server.ts');
     const { bindBootTenant } = await import('./src/tenants/boot.ts');
     await bindBootTenant(async () => '00000000-0000-4000-8000-0000000000a1');
-    shutdownOnUncaught('qm', () => setTimeout(async () => { await flushErrorReporting(); process.exit(1); }, 50));
+    shutdownOnUncaught('cos', () => setTimeout(async () => { await flushErrorReporting(); process.exit(1); }, 50));
     const blobTransfer = { open: () => new Promise(() => setTimeout(() => Promise.reject(new TypeError('terminated')), 0)) };
     const server = createInsecureTestServer({}, { blobTransfer });
     server.listen(0, '127.0.0.1', () => {
@@ -156,7 +156,7 @@ test("fatal log and report name the core route and request id in flight", async 
   assert.equal(code, 1);
   assert.match(
     errors,
-    /^\[qm\] unhandled rejection during core GET \/v1\/blobs\/:id \(request id req-42\); draining and exiting: TypeError: terminated$/m,
+    /^\[cos\] unhandled rejection during core GET \/v1\/blobs\/:id \(request id req-42\); draining and exiting: TypeError: terminated$/m,
   );
   assert.doesNotMatch(errors, /blob_7f3a9c|private-query/);
   assert.equal(events.length, 1);
@@ -173,7 +173,7 @@ test("fatal log marks a request that finished before its work failed", async () 
     const { withRequestContext } = await import('./plugins/chassis/src/error-reporting.ts');
     const { findRoute } = await import('./plugins/chassis/src/router.ts');
     const { shutdownOnUncaught } = await import('./src/util/process-guard.ts');
-    shutdownOnUncaught('qm', () => setTimeout(async () => { await flushErrorReporting(); process.exit(1); }, 50));
+    shutdownOnUncaught('cos', () => setTimeout(async () => { await flushErrorReporting(); process.exit(1); }, 50));
     const routes = [{ method: 'GET', path: '/api/files/:id/content' }];
     const server = createServer((req, res) => withRequestContext('web-ui', req, res, () => {
       findRoute(routes, req.method, new URL(req.url, 'http://local').pathname);
@@ -187,7 +187,7 @@ test("fatal log marks a request that finished before its work failed", async () 
   assert.equal(code, 1);
   assert.match(
     errors,
-    /^\[qm\] uncaught exception after web-ui GET \/api\/files\/:id\/content \(request id edge-7\) finished; draining and exiting:/m,
+    /^\[cos\] uncaught exception after web-ui GET \/api\/files\/:id\/content \(request id edge-7\) finished; draining and exiting:/m,
   );
   assert.doesNotMatch(errors, /f8c1e2|private-query|client-9/);
   assert.equal(events.length, 1);
@@ -259,14 +259,14 @@ const TRACED_REQUESTS = `
   const base = 'http://127.0.0.1:' + server.address().port;
   await fetch(collectorUrl + '/private-unparented-outbound/private-path?token=private-root', { headers: { 'x-outside': 'any-span' } }).catch(() => {});
   const forged = { 'sentry-trace': '0123456789abcdef0123456789abcdef-0123456789abcdef-1', baggage: 'sentry-sample_rand=0.00000001,sentry-transaction=private-dsc,sentry-user_id=private-user,sentry-private=private-key,sentry-release=private-release,sentry-environment=private-env,sentry-public_key=private-pk,sentry-trace_id=private-trace,third=private-third' };
-  await fetch(base + '/v1/things/private-id?token=private-token', { headers: { 'x-qm-signature': 'private-signature', cookie: 'private-cookie' } });
+  await fetch(base + '/v1/things/private-id?token=private-token', { headers: { 'x-cos-signature': 'private-signature', cookie: 'private-cookie' } });
   await fetch(base + '/v1/forged/private-id', { headers: forged });
   await fetch(base + '/v1/declined/1', { headers: { 'sentry-trace': 'fedcba9876543210fedcba9876543210-fedcba9876543210-0' } });
   console.log('declined-carrier ' + JSON.stringify(declinedCarrier ?? null));
   await traceQueued(declinedCarrier, 'declined-run', {}, async () => {});
   await fetch(base + '/healthz');
   await fetch(base + '/v1/runs/private-id/events');
-  await traceQueued(carrier, 'run', { 'messaging.message.id': 'run-1', 'qm.surface': 'web', private: 'private-attribute' }, async () => {
+  await traceQueued(carrier, 'run', { 'messaging.message.id': 'run-1', 'cos.surface': 'web', private: 'private-attribute' }, async () => {
     const dispatch = startDispatchTrace();
     await new Promise((resolve) => setTimeout(resolve, 20));
     dispatch.firstToken();
@@ -329,7 +329,7 @@ test("sampled requests and queued runs become scrubbed, connected segments", asy
     ["GET /v1/things/:id", "GET /v1/things/:id", "run", "stopped-run"],
     "detached and unparented work is never a segment of its own",
   );
-  assert.equal(on.segments.find((sent) => sent.name === "stopped-run")?.attributes["qm.cancelled"], true);
+  assert.equal(on.segments.find((sent) => sent.name === "stopped-run")?.attributes["cos.cancelled"], true);
   const [request] = on.segments.filter((sent) => sent.name === "GET /v1/things/:id");
   assert.ok(request, "the routed request is named by its template");
   assert.equal(request.op, "http.server");
@@ -344,14 +344,14 @@ test("sampled requests and queued runs become scrubbed, connected segments", asy
     "service.name": "test",
     deployment: "test-deployment",
     "messaging.message.id": "run-1",
-    "qm.surface": "web",
+    "cos.surface": "web",
     "sentry.release": "test-release",
     "sentry.environment": "verification",
   }))
     assert.equal(run.attributes[key], value, key);
 });
 
-test("trace context goes only to QM's own services", async () => {
+test("trace context goes only to COS's own services", async () => {
   const external = await runReporting(TRACED_REQUESTS, true, { SENTRY_TRACES_SAMPLE_RATE: "1" });
   assert.ok(external.outbound.length > 0);
   assert.ok(external.outbound.every((h) => h["sentry-trace"] === undefined && h.baggage === undefined));
@@ -455,12 +455,12 @@ test("human turns are always traced while other runs follow the configured rate"
     await fetch('http://127.0.0.1:' + server.address().port + '/v1/things', { headers: { 'sentry-trace': 'fedcba9876543210fedcba9876543210-fedcba9876543210-0' } });
     server.close();
     for (let i = 0; i < 20; i++) {
-      await traceQueued(undefined, 'human-run', { 'messaging.message.id': 'run-' + i, 'qm.surface': 'slack', 'qm.origin': 'human' }, async () => setRunAttribute('qm.started_by', 'person'));
-      await traceQueued(undefined, 'cron-run', { 'qm.surface': 'cron', 'qm.origin': 'automation' }, async () => {});
-      await traceQueued(undefined, 'subagent-run', { 'qm.origin': 'direct' }, async () => {});
+      await traceQueued(undefined, 'human-run', { 'messaging.message.id': 'run-' + i, 'cos.surface': 'slack', 'cos.origin': 'human' }, async () => setRunAttribute('cos.started_by', 'person'));
+      await traceQueued(undefined, 'cron-run', { 'cos.surface': 'cron', 'cos.origin': 'automation' }, async () => {});
+      await traceQueued(undefined, 'subagent-run', { 'cos.origin': 'direct' }, async () => {});
     }
-    await traceQueued(declined, 'human-after-unsampled-request', { 'qm.origin': 'human' }, async () => {});
-    await traceQueued(declined, 'cron-after-unsampled-request', { 'qm.origin': 'automation' }, async () => {});
+    await traceQueued(declined, 'human-after-unsampled-request', { 'cos.origin': 'human' }, async () => {});
+    await traceQueued(declined, 'cron-after-unsampled-request', { 'cos.origin': 'automation' }, async () => {});
     await flushErrorReporting();
   `,
     true,
@@ -481,9 +481,9 @@ test("human turns are always traced while other runs follow the configured rate"
   );
   const human = sampled.segments.find((sent) => sent.name === "human-run")!;
   assert.equal(human.attributes["sentry.sample_rate"], 1);
-  assert.equal(human.attributes["qm.origin"], "human");
-  assert.equal(human.attributes["qm.started_by"], "person");
-  assert.equal(human.attributes["qm.surface"], "slack");
+  assert.equal(human.attributes["cos.origin"], "human");
+  assert.equal(human.attributes["cos.started_by"], "person");
+  assert.equal(human.attributes["cos.surface"], "slack");
   assert.match(human.attributes["messaging.message.id"], /^run-\d+$/);
 });
 
@@ -491,9 +491,9 @@ test("execute stages keep their diagnostic attributes and the command's own run 
   const { spans } = await runReporting(
     `
     const { tracePhase, traceElapsed } = await import('./plugins/chassis/src/error-reporting.ts');
-    await traceQueued(undefined, 'run', { 'qm.origin': 'human' }, () =>
+    await traceQueued(undefined, 'run', { 'cos.origin': 'human' }, () =>
       tracePhase('exec.run', async () => { traceElapsed('exec.command', 250); return { code: 3 }; }, {
-        attributes: (ran) => ({ 'qm.exec.provider': 'sprites', 'qm.exec.exit_code': ran.code }),
+        attributes: (ran) => ({ 'cos.exec.provider': 'sprites', 'cos.exec.exit_code': ran.code }),
       }),
     );
     await flushErrorReporting();
@@ -502,8 +502,8 @@ test("execute stages keep their diagnostic attributes and the command's own run 
     { SENTRY_TRACES_SAMPLE_RATE: "1" },
   );
   const run = spans.find((span) => span.name === "exec.run")!;
-  assert.equal(run.attributes["qm.exec.provider"], "sprites");
-  assert.equal(run.attributes["qm.exec.exit_code"], 3);
+  assert.equal(run.attributes["cos.exec.provider"], "sprites");
+  assert.equal(run.attributes["cos.exec.exit_code"], 3);
   const command = spans.find((span) => span.name === "exec.command")!;
   assert.equal(command.parent_span_id, run.span_id);
   assert.ok(Math.abs(command.end_timestamp - command.start_timestamp - 0.25) < 0.01);
