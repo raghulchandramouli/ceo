@@ -33,7 +33,7 @@ async function selfServeTenant(
   org: ExternalOrg,
 ): Promise<ExternalOrgTenant | undefined> {
   const rows = await pg.q(
-    "SELECT tenant::text AS tenant, created, provisioned, serving FROM qm_self_serve_tenant($1, $2, $3)",
+    "SELECT tenant::text AS tenant, created, provisioned, serving FROM cos_self_serve_tenant($1, $2, $3)",
     [issuer, org.id, org.name],
   );
   const row = rows[0];
@@ -47,7 +47,7 @@ async function selfServeTenant(
 }
 
 async function markSelfServeProvisioned(pg: Pick<PgPool, "q">, tenant: string, modelGatewayKey: string): Promise<void> {
-  await pg.q("SELECT qm_self_serve_provisioned($1, $2)", [tenant, modelGatewayKey]);
+  await pg.q("SELECT cos_self_serve_provisioned($1, $2)", [tenant, modelGatewayKey]);
 }
 
 const provisionedSettings = z.object({
