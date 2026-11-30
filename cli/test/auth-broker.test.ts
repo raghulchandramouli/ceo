@@ -4,7 +4,7 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CONFIG_FILENAME, loadConfigAt, validatePortalTrust, type QmConfig } from "../src/config.ts";
+import { CONFIG_FILENAME, loadConfigAt, validatePortalTrust, type CosConfig } from "../src/config.ts";
 import { derivedTomlFor } from "../src/backends/fly.ts";
 import { serviceEnvironment } from "../src/backends/aws.ts";
 import { dockerServiceEnv } from "../src/backends/docker.ts";
@@ -13,11 +13,11 @@ import { stageFlyEmailAllowlist } from "../src/backends/fly.ts";
 import { isReservedContainerName, isVirtualService, SERVICE_NAMES, serviceDef, serviceHost } from "../src/services.ts";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const brokerStack = join(repoRoot, "deploy", "stacks", "broker", "qm.config.jsonc");
-const brokerConfig = (): QmConfig => loadConfigAt(brokerStack).config;
+const brokerStack = join(repoRoot, "deploy", "stacks", "broker", "cos.config.jsonc");
+const brokerConfig = (): CosConfig => loadConfigAt(brokerStack).config;
 
-function configWith(body: string): QmConfig {
-  const dir = mkdtempSync(join(tmpdir(), "qm-auth-cfg-"));
+function configWith(body: string): CosConfig {
+  const dir = mkdtempSync(join(tmpdir(), "cos-auth-cfg-"));
   try {
     writeFileSync(join(dir, CONFIG_FILENAME), body);
     return loadConfigAt(join(dir, CONFIG_FILENAME)).config;
@@ -66,7 +66,7 @@ test("fly derives core's whole OIDC block from the in-process broker", () => {
 });
 
 test("the external-IdP stack keeps its own OIDC endpoints and gains no broker wiring", () => {
-  const acme = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "qm.config.jsonc")).config;
+  const acme = loadConfigAt(join(repoRoot, "deploy", "stacks", "acme", "cos.config.jsonc")).config;
   assert.ok(!acme.services.includes("auth"));
   const core = derivedTomlFor(acme, "core", repoRoot);
   assert.match(core, /OIDC_ISSUER = "https:\/\/accounts\.google\.com"/);
@@ -107,12 +107,12 @@ test("docker and AWS wire the broker with parity", () => {
     "services": ["core", "auth"], "plugins": [], "skills": [],
     "env": { "core": { "AWS_DEPLOY_IMAGE": "acme-sandbox" }, "auth": { "AUTH_EMAIL_TRANSPORT": "smtp", "AUTH_ALLOWED_EMAIL_DOMAIN": "example.com" } },
     "aws": {
-      "accountId": "123456789012", "region": "us-west-2", "cluster": "acme-qm",
-      "deployRoleArn": "arn:aws:iam::123456789012:role/acme-qm-github-deploy",
-      "secretsPrefix": "acme/qm/", "imageLabel": "latest",
+      "accountId": "123456789012", "region": "us-west-2", "cluster": "acme-cos",
+      "deployRoleArn": "arn:aws:iam::123456789012:role/acme-cos-github-deploy",
+      "secretsPrefix": "acme/cos/", "imageLabel": "latest",
       "networking": { "cloudMapNamespace": "acme.internal" },
       "services": {
-        "core": { "ecrRepository": "acme-qm-core", "ecsService": "acme-qm-core", "cpu": 2048, "memory": 4096 }
+        "core": { "ecrRepository": "acme-cos-core", "ecsService": "acme-cos-core", "cpu": 2048, "memory": 4096 }
       }
     }
   }`);
@@ -134,11 +134,11 @@ test("docker local wires the host daemon coordinates only into core", () => {
   const local = configWith(
     configText().replace(
       '"plugins": [],',
-      '"sandbox": { "backend": "local", "image": "qm-sandbox-local:latest" }, "plugins": [],',
+      '"sandbox": { "backend": "local", "image": "cos-sandbox-local:latest" }, "plugins": [],',
     ),
   );
   assert.equal(dockerServiceEnv(local, "core").DOCKER_HOST, "unix:///var/run/docker.sock");
-  assert.equal(dockerServiceEnv(local, "core").QM_CORE_CONTAINER, "qm-acme-core");
+  assert.equal(dockerServiceEnv(local, "core").COS_CORE_CONTAINER, "cos-acme-core");
   assert.equal(dockerServiceEnv(local, "egress-proxy").DOCKER_HOST, undefined);
 });
 
@@ -235,7 +235,7 @@ test("a broker deployment with no allowlist at all is refused once secret values
 });
 
 test("fly up staging copies a changed .env email allowlist to core under both names", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-allowlist-up-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-allowlist-up-"));
   const fly = join(dir, "fly");
   const log = join(dir, "fly.log");
   writeFileSync(
