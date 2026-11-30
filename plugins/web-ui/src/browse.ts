@@ -45,16 +45,16 @@ export function destinations(): Destination[] {
   });
   const list: Destination[] = [
     to("contexts", Folder, "Projects", "Group chats, files, and automations"),
-    to("files", Files, "Files", "Everything you and QM have shared"),
+    to("files", Files, "Files", "Everything you and COS have shared"),
     to("crons", Clock, "Crons", "Work that runs on a schedule"),
-    to("webhooks", Webhook, "Webhooks", "Inbound events that wake QM"),
+    to("webhooks", Webhook, "Webhooks", "Inbound events that wake COS"),
     to("keychain", KeyRound, "Keychain", "Connected accounts and credentials"),
-    to("apps", Rocket, "Apps", "What QM has shipped for you"),
-    to("memory", Brain, "Memory", "What QM remembers about your work"),
-    to("skills", Box, "Skills", "Reusable procedures QM can follow"),
+    to("apps", Rocket, "Apps", "What COS has shipped for you"),
+    to("memory", Brain, "Memory", "What COS remembers about your work"),
+    to("skills", Box, "Skills", "Reusable procedures COS can follow"),
   ];
   if (personasState.enabled) list.push(to("personas", Bot, "Bots", "Reusable roles you can chat with"));
-  if (can("loops")) list.push(to("loops", Repeat, "Loops", "Standing work QM keeps pushing forward"));
+  if (can("loops")) list.push(to("loops", Repeat, "Loops", "Standing work COS keeps pushing forward"));
   if (can("admin") || can("owner")) {
     list.push({
       view: null,
