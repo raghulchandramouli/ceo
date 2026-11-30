@@ -31,7 +31,7 @@ async function text(stream: Readable): Promise<string> {
 }
 
 test("each deploy makes its bundled release live once, and restarts keep a later publish", async () => {
-  const root = mkdtempSync(join(tmpdir(), "qm-web-releases-"));
+  const root = mkdtempSync(join(tmpdir(), "cos-web-releases-"));
   const store = createLocalWebReleaseStore(join(root, "store"));
   const one = bundle(root, "one", "first");
   const two = bundle(root, "two", "second");
@@ -51,7 +51,7 @@ test("each deploy makes its bundled release live once, and restarts keep a later
 });
 
 test("the reader switches releases within one pointer refresh and keeps old assets", async () => {
-  const root = mkdtempSync(join(tmpdir(), "qm-web-releases-"));
+  const root = mkdtempSync(join(tmpdir(), "cos-web-releases-"));
   const store = createLocalWebReleaseStore(join(root, "store"));
   const one = bundle(root, "one", "first");
   const two = bundle(root, "two", "second");
@@ -80,7 +80,7 @@ test("the reader switches releases within one pointer refresh and keeps old asse
 });
 
 test("a failed pointer refresh keeps serving the last release and reports why", async () => {
-  const root = mkdtempSync(join(tmpdir(), "qm-web-releases-"));
+  const root = mkdtempSync(join(tmpdir(), "cos-web-releases-"));
   const real = createLocalWebReleaseStore(join(root, "store"));
   await deployBundledRelease(real, bundle(root, "one", "first"));
   let broken = false;
@@ -105,7 +105,7 @@ test("a failed pointer refresh keeps serving the last release and reports why", 
 });
 
 test("a core from another deploy line keeps serving its own bundled release", async () => {
-  const root = mkdtempSync(join(tmpdir(), "qm-web-releases-"));
+  const root = mkdtempSync(join(tmpdir(), "cos-web-releases-"));
   const store = createLocalWebReleaseStore(join(root, "store"));
   const old = bundle(root, "old", "old-core");
   const next = bundle(root, "next", "next-core");
@@ -132,7 +132,7 @@ test("a core from another deploy line keeps serving its own bundled release", as
 });
 
 test("assets are fetched from the release store once, then served from the local cache", async () => {
-  const root = mkdtempSync(join(tmpdir(), "qm-web-releases-"));
+  const root = mkdtempSync(join(tmpdir(), "cos-web-releases-"));
   const real = createLocalWebReleaseStore(join(root, "store"));
   await deployBundledRelease(real, bundle(root, "one", "first"));
   const opened: string[] = [];
