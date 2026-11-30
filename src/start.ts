@@ -53,7 +53,7 @@ function envSlackAccountRuntimes(
   );
 }
 
-export async function startQm(
+export async function startCos(
   config: Config,
   { env = {}, ...overrides }: Parameters<typeof buildApp>[1] & { env?: NodeJS.ProcessEnv } = {},
 ) {
@@ -69,11 +69,11 @@ export async function startQm(
   let slackEnvironmentState: "absent" | "configured" | "partial" =
     env.SLACK_BOT_TOKEN || env.SLACK_APP_TOKEN ? "partial" : "absent";
   if (slackConfig) slackEnvironmentState = "configured";
-  const managedSlack = env.QM_SLACK_SERVICE_URL
+  const managedSlack = env.COS_SLACK_SERVICE_URL
     ? createManagedSlack({
-        serviceUrl: env.QM_SLACK_SERVICE_URL,
-        ...(env.QM_SLACK_SERVICE_TOKEN ? { token: env.QM_SLACK_SERVICE_TOKEN } : {}),
-        appId: env.QM_SLACK_APP_ID ?? "",
+        serviceUrl: env.COS_SLACK_SERVICE_URL,
+        ...(env.COS_SLACK_SERVICE_TOKEN ? { token: env.COS_SLACK_SERVICE_TOKEN } : {}),
+        appId: env.COS_SLACK_APP_ID ?? "",
         store: built.slackInstallation,
         reconcile: config.backgroundWorkEnabled ? () => slackRuntime.reconcile() : undefined,
       })
@@ -122,16 +122,16 @@ export async function startQm(
   web?.events.start();
 
   console.log(
-    `[qm] listening on :${config.port} (org=${config.orgId}, ` +
+    `[cos] listening on :${config.port} (org=${config.orgId}, ` +
       `workers=${config.workers}, backgroundWork=${config.backgroundWorkEnabled})`,
   );
 
   if (config.deployAppsDomain) {
     const domain = config.deployAppsDomain;
-    const probe = `qm-probe-${randomBytes(4).toString("hex")}.${domain}`;
+    const probe = `cos-probe-${randomBytes(4).toString("hex")}.${domain}`;
     void lookup(probe).catch(() => {
       console.warn(
-        `[qm] app subdomains are configured but *.${domain} does not resolve (probed ${probe}) — ` +
+        `[cos] app subdomains are configured but *.${domain} does not resolve (probed ${probe}) — ` +
           `add a wildcard DNS record for *.${domain} pointing at this instance's ingress, or apps will only be reachable at /d/<app>/`,
       );
     });
@@ -139,7 +139,7 @@ export async function startQm(
 
   if (!config.adminGrants) {
     console.warn(
-      "[qm] ADMIN_GRANTS is unset with a durable store — if this deployment has never named an admin, the admin console is unreachable and cannot be unlocked from inside the product; set ADMIN_GRANTS=<email>:org_admin (ignore this if an admin was already promoted in the Users tab).",
+      "[cos] ADMIN_GRANTS is unset with a durable store — if this deployment has never named an admin, the admin console is unreachable and cannot be unlocked from inside the product; set ADMIN_GRANTS=<email>:org_admin (ignore this if an admin was already promoted in the Users tab).",
     );
   }
 
@@ -147,13 +147,13 @@ export async function startQm(
     void dockerDaemonFailure().then((failure) => {
       if (failure)
         console.warn(
-          `[qm] publishing is unavailable: the docker deploy provider is selected but no Docker daemon is reachable from core (${failure}) — make a daemon reachable, or set DEPLOY_PROVIDER to fly or aws`,
+          `[cos] publishing is unavailable: the docker deploy provider is selected but no Docker daemon is reachable from core (${failure}) — make a daemon reachable, or set DEPLOY_PROVIDER to fly or aws`,
         );
     });
   }
 
   if (!config.backgroundWorkEnabled)
-    console.log("[qm] background work disabled; scheduler and runtime loops will not start");
+    console.log("[cos] background work disabled; scheduler and runtime loops will not start");
 
   const slackRuntimeFor = (slackTenant: string) => {
     const base = createSlackRuntimeReconciler({
@@ -292,10 +292,10 @@ export async function startQm(
     async stop({ fatal }: { fatal?: boolean } = {}) {
       draining.abort();
       const deadline = sleep(config.shutdownDrainMs);
-      void slackRuntime.stop().catch((e: unknown) => console.error("[qm] slack plugin stop failed:", errMessage(e)));
+      void slackRuntime.stop().catch((e: unknown) => console.error("[cos] slack plugin stop failed:", errMessage(e)));
       for (const runtime of slackAccountRuntimes)
-        void runtime.stop().catch((e: unknown) => console.error("[qm] slack account stop failed:", errMessage(e)));
-      void built.scheduler.stop().catch((e: unknown) => console.error("[qm] scheduler stop failed:", errMessage(e)));
+        void runtime.stop().catch((e: unknown) => console.error("[cos] slack account stop failed:", errMessage(e)));
+      void built.scheduler.stop().catch((e: unknown) => console.error("[cos] scheduler stop failed:", errMessage(e)));
       await built.runtime.stop({
         fatal,
         beforeClose: async () => {
