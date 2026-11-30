@@ -180,9 +180,9 @@ export class MermaidBlock extends LitElement {
     if (this.pending || !this.code.trim()) return;
     const completion = Promise.withResolvers<void>();
     this.dispatchEvent(
-      new window.CustomEvent("qm-content-updating", { bubbles: true, composed: true, detail: completion.promise }),
+      new window.CustomEvent("cos-content-updating", { bubbles: true, composed: true, detail: completion.promise }),
     );
-    const id = `qm-mermaid-${++sequence}`;
+    const id = `cos-mermaid-${++sequence}`;
     const staging = document.createElement("div");
     staging.style.cssText = "position:fixed;left:-100000px;top:0;visibility:hidden;pointer-events:none";
     document.body.append(staging);
@@ -201,7 +201,7 @@ export class MermaidBlock extends LitElement {
     } finally {
       staging.remove();
       await this.updateComplete;
-      this.dispatchEvent(new window.Event("qm-content-updated", { bubbles: true, composed: true }));
+      this.dispatchEvent(new window.Event("cos-content-updated", { bubbles: true, composed: true }));
       completion.resolve();
     }
   }
@@ -220,4 +220,4 @@ export class MermaidBlock extends LitElement {
   }
 }
 
-if (!customElements.get("qm-mermaid")) customElements.define("qm-mermaid", MermaidBlock);
+if (!customElements.get("cos-mermaid")) customElements.define("cos-mermaid", MermaidBlock);
