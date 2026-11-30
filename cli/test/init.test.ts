@@ -45,7 +45,7 @@ function captureInit(opts: Parameters<typeof runInit>[0]): string {
 }
 
 test("init scaffolds a loadable config, generated local secrets, and a valid sandbox/ layer", () => {
-  const base = mkdtempSync(join(tmpdir(), "qm-init-"));
+  const base = mkdtempSync(join(tmpdir(), "cos-init-"));
   try {
     const dir = join(base, "nested", "acme");
     quiet(() => runInit({ dir, org: "acme", target: "docker" }));
@@ -92,13 +92,13 @@ test("init scaffolds a loadable config, generated local secrets, and a valid san
     assert.ok(gitignore.includes(".env"), ".gitignore should cover .env");
 
     const agentsMd = readFileSync(join(dir, "AGENTS.md"), "utf8");
-    for (const piece of [CONFIG_FILENAME, ".env.example", "sandbox/", "npm exec qm -- check", "npm exec qm -- up"]) {
+    for (const piece of [CONFIG_FILENAME, ".env.example", "sandbox/", "npm exec cos -- check", "npm exec cos -- up"]) {
       assert.ok(agentsMd.includes(piece), `AGENTS.md should mention ${piece}`);
     }
     assert.doesNotMatch(env, /ORG_ID=|PORT=|HARNESS=/);
     const manifest = readFileSync(join(dir, "slack-app-manifest.yml"), "utf8");
-    assert.match(manifest, /^ {2}name: qm$/m);
-    assert.match(manifest, /^ {4}display_name: qm$/m);
+    assert.match(manifest, /^ {2}name: cos$/m);
+    assert.match(manifest, /^ {4}display_name: cos$/m);
     assert.equal(existsSync(join(dir, "slack-sso-manifest.yml")), false);
 
     const skill = readFileSync(join(dir, "sandbox", "skills", "greet", "SKILL.md"), "utf8");
@@ -130,7 +130,7 @@ test("init scaffolds a loadable config, generated local secrets, and a valid san
 });
 
 test("init mints every locally mintable secret, including the broker signing key", () => {
-  const base = mkdtempSync(join(tmpdir(), "qm-init-"));
+  const base = mkdtempSync(join(tmpdir(), "cos-init-"));
   try {
     const dir = join(base, "acme");
     quiet(() => runInit({ dir, org: "acme", target: "fly" }));
@@ -149,7 +149,7 @@ test("init mints every locally mintable secret, including the broker signing key
 });
 
 test("init --target fly scaffolds the full hosted topology and both Slack apps", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-fly-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-fly-"));
   try {
     quiet(() => runInit({ dir, org: "acme", target: "fly" }));
     const { config } = loadConfigInDir(dir);
@@ -198,7 +198,7 @@ test("init --target fly scaffolds the full hosted topology and both Slack apps",
 });
 
 test("init --email-transport smtp scaffolds smtp keys only and a matching config", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-smtp-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-smtp-"));
   try {
     quiet(() => runInit({ dir, org: "acme", target: "fly", emailTransport: "smtp" }));
     const { config } = loadConfigInDir(dir);
@@ -219,15 +219,15 @@ test("init --email-transport smtp scaffolds smtp keys only and a matching config
   }
 });
 
-test("init keeps stable qm Slack branding for long org ids", () => {
+test("init keeps stable cos Slack branding for long org ids", () => {
   for (const org of ["a".repeat(34), `${"a".repeat(28)}-bcd`]) {
-    const dir = mkdtempSync(join(tmpdir(), "qm-init-"));
+    const dir = mkdtempSync(join(tmpdir(), "cos-init-"));
     try {
       quiet(() => runInit({ dir, org }));
       const manifest = readFileSync(join(dir, "slack-app-manifest.yml"), "utf8");
-      assert.match(manifest, /^ {2}name: qm$/m);
-      assert.match(manifest, /^ {4}display_name: qm$/m);
-      assert.ok(manifest.includes(`qm workspace agent for ${org}`));
+      assert.match(manifest, /^ {2}name: cos$/m);
+      assert.match(manifest, /^ {4}display_name: cos$/m);
+      assert.ok(manifest.includes(`cos workspace agent for ${org}`));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -235,7 +235,7 @@ test("init keeps stable qm Slack branding for long org ids", () => {
 });
 
 test("init scaffolds no sandbox block — sandboxes boot stock platform images", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-"));
   try {
     quiet(() => runInit({ dir, org: "globex" }));
     assert.equal(loadConfigInDir(dir).config.sandbox, undefined);
@@ -245,22 +245,22 @@ test("init scaffolds no sandbox block — sandboxes boot stock platform images",
 });
 
 test("init --target aws scaffolds the full hosted topology, Terraform, and the optional Slack bot manifest", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-"));
   try {
     quiet(() => runInit({ dir, org: "acme", target: "aws" }));
     const { config } = loadConfigInDir(dir);
     assert.equal(config.target, "aws");
     assert.equal(config.publicUrl, "https://acme.example.com");
     assert.deepEqual(config.services, ["core", "slack", "auth"]);
-    assert.equal(config.env.core?.AWS_DEPLOY_IMAGE, "acme-qm-sandbox");
+    assert.equal(config.env.core?.AWS_DEPLOY_IMAGE, "acme-cos-sandbox");
     assert.equal(config.env.core?.AWS_PUBLIC_ORIGIN_URL, "http://replace-with-alb-hostname");
     assert.equal(config.env.slack?.SLACK_IDENTITY_EMAIL, "1");
     assert.equal(config.sandbox, undefined);
-    assert.equal(config.aws?.cluster, "acme-qm");
+    assert.equal(config.aws?.cluster, "acme-cos");
     assert.equal(config.aws?.imageLabel, "latest");
     assert.deepEqual(config.aws?.services.core, {
-      ecrRepository: "acme-qm-core",
-      ecsService: "acme-qm-core",
+      ecrRepository: "acme-cos-core",
+      ecsService: "acme-cos-core",
       cpu: 2048,
       memory: 4096,
     });
@@ -269,9 +269,9 @@ test("init --target aws scaffolds the full hosted topology, Terraform, and the o
       assert.ok(existsSync(join(dir, "infra", name)), `infra/${name} is scaffolded`);
     }
     const tfvars = readFileSync(join(dir, "infra", "terraform.tfvars"), "utf8");
-    assert.match(tfvars, /cluster_name\s*= "acme-qm"/);
+    assert.match(tfvars, /cluster_name\s*= "acme-cos"/);
     assert.match(tfvars, /github_repository\s*= "replace-me\/repository"/);
-    assert.match(tfvars, /deploy_microvm_image\s*= "acme-qm-sandbox"/);
+    assert.match(tfvars, /deploy_microvm_image\s*= "acme-cos-sandbox"/);
     assert.match(tfvars, /certificate_arn\s*= ""/);
     assert.doesNotMatch(tfvars, /db_instance_class/);
     assert.match(readFileSync(join(dir, "infra", "main.tf"), "utf8"), /desired_count\s*= 0/);
@@ -289,7 +289,7 @@ test("init --target aws scaffolds the full hosted topology, Terraform, and the o
       assert.ok(env.includes(name), `hosted AWS scaffold offers deferred ${name}`);
     }
     const manifest = readFileSync(join(dir, "slack-app-manifest.yml"), "utf8");
-    assert.match(manifest, /^ {2}name: qm$/m);
+    assert.match(manifest, /^ {2}name: cos$/m);
     assert.equal(existsSync(join(dir, "slack-sso-manifest.yml")), false);
     const agents = readFileSync(join(dir, "AGENTS.md"), "utf8");
     assert.match(agents, /CloudFront/);
@@ -299,13 +299,13 @@ test("init --target aws scaffolds the full hosted topology, Terraform, and the o
       "aws iam create-open-id-connect-provider",
       "cloudfront_hostname",
       "alb_hostname",
-      "npm exec qm -- infra render",
+      "npm exec cos -- infra render",
       "terraform -chdir=infra apply",
-      "npm exec qm -- infra build-image",
-      "npm exec qm -- secrets push",
-      "npm exec qm -- up --yes",
-      "npm exec qm -- check --live",
-      "npm exec qm -- infra delete-task-definitions --yes",
+      "npm exec cos -- infra build-image",
+      "npm exec cos -- secrets push",
+      "npm exec cos -- up --yes",
+      "npm exec cos -- check --live",
+      "npm exec cos -- infra delete-task-definitions --yes",
       "secret_recovery_window_days=0",
     ]) {
       assert.match(agents, new RegExp(command.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
@@ -314,7 +314,7 @@ test("init --target aws scaffolds the full hosted topology, Terraform, and the o
     const destructiveApply = agents.indexOf("terraform -chdir=infra apply\n-var='ecr_force_delete=true'");
     const destructiveDestroy = agents.indexOf("terraform -chdir=infra destroy\n-var='ecr_force_delete=true'");
     assert.ok(destructiveApply >= 0, "destructive lifecycle settings are applied before teardown");
-    const taskDefinitionCleanup = agents.indexOf("npm exec qm -- infra delete-task-definitions --yes");
+    const taskDefinitionCleanup = agents.indexOf("npm exec cos -- infra delete-task-definitions --yes");
     assert.ok(
       taskDefinitionCleanup > destructiveApply,
       "task definitions are cleaned after the lifecycle apply recreates its bootstrap revision",
@@ -338,7 +338,7 @@ test("init --target aws scaffolds the full hosted topology, Terraform, and the o
 });
 
 test("init keeps long next-step commands separate from their explanations", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-"));
   try {
     const output = captureInit({ dir, org: "acme", target: "aws" });
     assert.match(output, /terraform -chdir=infra apply # create inert infrastructure/);
@@ -350,8 +350,8 @@ test("init keeps long next-step commands separate from their explanations", () =
 
 test("init --target aws derives stable valid AWS names for a maximum-length org id", () => {
   const org = `a${"b".repeat(62)}`;
-  const first = mkdtempSync(join(tmpdir(), "qm-init-long-"));
-  const second = mkdtempSync(join(tmpdir(), "qm-init-long-"));
+  const first = mkdtempSync(join(tmpdir(), "cos-init-long-"));
+  const second = mkdtempSync(join(tmpdir(), "cos-init-long-"));
   try {
     quiet(() => runInit({ dir: first, org, target: "aws" }));
     quiet(() => runInit({ dir: second, org, target: "aws" }));
@@ -369,7 +369,7 @@ test("init --target aws derives stable valid AWS names for a maximum-length org 
 });
 
 test("init refuses to clobber an existing config, and leaves present scaffold files untouched", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-"));
   try {
     quiet(() => runInit({ dir, org: "acme" }));
     assert.throws(() => quiet(() => runInit({ dir, org: "acme" })), /already exists/);
@@ -379,7 +379,7 @@ test("init refuses to clobber an existing config, and leaves present scaffold fi
 });
 
 test("init makes .env the final matching gitignore rule before generating signing keys", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-existing-ignore-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-existing-ignore-"));
   try {
     writeFileSync(join(dir, ".gitignore"), "node_modules/\n.env\n!.env\n");
     quiet(() => runInit({ dir, org: "acme" }));
@@ -391,7 +391,7 @@ test("init makes .env the final matching gitignore rule before generating signin
 });
 
 test("init refuses to generate keys into an absent but Git-tracked .env", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-tracked-env-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-tracked-env-"));
   try {
     execFileSync("git", ["init"], { cwd: dir, stdio: "ignore" });
     writeFileSync(join(dir, ".env"), "previous=value\n");
@@ -405,7 +405,7 @@ test("init refuses to generate keys into an absent but Git-tracked .env", () => 
 });
 
 test("init refuses a present tracked .env before writing the scaffold", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-present-tracked-env-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-present-tracked-env-"));
   try {
     execFileSync("git", ["init"], { cwd: dir, stdio: "ignore" });
     writeFileSync(join(dir, ".env"), "previous=value\n");
@@ -418,7 +418,7 @@ test("init refuses a present tracked .env before writing the scaffold", () => {
 });
 
 test("init merges every AWS secret and generated-state ignore into an existing file", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-aws-ignore-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-aws-ignore-"));
   try {
     writeFileSync(join(dir, ".gitignore"), ".DS_Store\n");
     quiet(() => runInit({ dir, org: "acme", target: "aws" }));
@@ -440,10 +440,10 @@ test("init merges every AWS secret and generated-state ignore into an existing f
 });
 
 test("Render init ignores the state file and its interrupted-write temporary file", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-render-ignore-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-render-ignore-"));
   try {
     execFileSync("git", ["init"], { cwd: dir, stdio: "ignore" });
-    quiet(() => runInit({ dir, org: "acme", target: "render", repo: "https://github.com/acme/qm", branch: "main" }));
+    quiet(() => runInit({ dir, org: "acme", target: "render", repo: "https://github.com/acme/cos", branch: "main" }));
     for (const name of ["render.resources.json", "render.resources.json.tmp"]) {
       writeFileSync(join(dir, name), "{}");
       assert.equal(execFileSync("git", ["check-ignore", name], { cwd: dir, encoding: "utf8" }).trim(), name);
@@ -460,8 +460,8 @@ test("Render init ignores the state file and its interrupted-write temporary fil
 });
 
 test("init preflights package.json and completes an install-first package manifest", () => {
-  const invalid = mkdtempSync(join(tmpdir(), "qm-init-invalid-package-"));
-  const existing = mkdtempSync(join(tmpdir(), "qm-init-existing-package-"));
+  const invalid = mkdtempSync(join(tmpdir(), "cos-init-invalid-package-"));
+  const existing = mkdtempSync(join(tmpdir(), "cos-init-existing-package-"));
   try {
     writeFileSync(join(invalid, "package.json"), "{ broken");
     assert.throws(() => quiet(() => runInit({ dir: invalid, org: "acme" })), /package\.json is not valid JSON/);
@@ -473,7 +473,7 @@ test("init preflights package.json and completes an install-first package manife
     writeFileSync(
       join(existing, "package.json"),
       JSON.stringify({
-        dependencies: { "qm-cli": "0.1.0", other: "1.0.0" },
+        dependencies: { "cos-cli": "0.1.0", other: "1.0.0" },
       }),
     );
     quiet(() => runInit({ dir: existing, org: "acme" }));
@@ -485,9 +485,9 @@ test("init preflights package.json and completes an install-first package manife
     };
     assert.equal(manifest.private, true);
     assert.equal(manifest.engines?.node, ">=24.0.0");
-    assert.equal(manifest.scripts?.deploy, "qm up");
-    assert.equal(manifest.dependencies?.["@yc-software/qm"], cliVersion());
-    assert.equal(manifest.dependencies?.["qm-cli"], undefined);
+    assert.equal(manifest.scripts?.deploy, "cos up");
+    assert.equal(manifest.dependencies?.["@yc-software/cos"], cliVersion());
+    assert.equal(manifest.dependencies?.["cos-cli"], undefined);
     assert.equal(manifest.dependencies?.other, "1.0.0");
   } finally {
     rmSync(invalid, { recursive: true, force: true });
@@ -496,13 +496,13 @@ test("init preflights package.json and completes an install-first package manife
 });
 
 test("init preserves an installed local package artifact", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-local-package-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-local-package-"));
   try {
     writeFileSync(
       join(dir, "package.json"),
       JSON.stringify({
         private: true,
-        dependencies: { "@yc-software/qm": "file:../packages/yc-software-qm-0.1.0.tgz" },
+        dependencies: { "@yc-software/cos": "file:../packages/yc-software-cos-0.1.0.tgz" },
       }),
     );
 
@@ -511,18 +511,18 @@ test("init preserves an installed local package artifact", () => {
     const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
       dependencies?: Record<string, string>;
     };
-    assert.equal(manifest.dependencies?.["@yc-software/qm"], "file:../packages/yc-software-qm-0.1.0.tgz");
+    assert.equal(manifest.dependencies?.["@yc-software/cos"], "file:../packages/yc-software-cos-0.1.0.tgz");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("init --target aws vendors a contract-valid Terraform deployment", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-aws-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-aws-"));
   try {
     quiet(() => runInit({ dir, org: "globex", target: "aws" }));
     const { config } = loadConfigInDir(dir);
-    assert.equal(config.aws?.cluster, "globex-qm");
+    assert.equal(config.aws?.cluster, "globex-cos");
     assert.equal(config.aws?.services.core?.cpu, 2048);
     for (const path of [
       ["infra", "versions.tf"],
@@ -562,7 +562,7 @@ test("init --target aws vendors a contract-valid Terraform deployment", () => {
 });
 
 test("the scaffold is an npm-backed deployment repository with no CI coupling and valid Slack YAML", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-init-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-init-"));
   try {
     quiet(() => runInit({ dir, org: "acme" }));
     const packageJson = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
@@ -571,12 +571,12 @@ test("the scaffold is an npm-backed deployment repository with no CI coupling an
       scripts?: Record<string, string>;
     };
     assert.equal(packageJson.private, true);
-    assert.equal(packageJson.dependencies?.["@yc-software/qm"], cliVersion());
-    assert.equal(packageJson.scripts?.check, "qm check");
+    assert.equal(packageJson.dependencies?.["@yc-software/cos"], cliVersion());
+    assert.equal(packageJson.scripts?.check, "cos check");
     assert.ok(existsSync(join(dir, "deployment.md")));
-    assert.ok(existsSync(join(dir, ".codex", "skills", "deploy-qm", "SKILL.md")));
+    assert.ok(existsSync(join(dir, ".codex", "skills", "deploy-cos", "SKILL.md")));
     for (const provider of ["fly", "aws", "slack", "email"]) {
-      assert.ok(existsSync(join(dir, ".codex", "skills", "deploy-qm", "references", `${provider}.md`)));
+      assert.ok(existsSync(join(dir, ".codex", "skills", "deploy-cos", "references", `${provider}.md`)));
     }
     assert.match(readFileSync(join(dir, ".gitignore"), "utf8"), /^node_modules\/$/m);
     assert.match(readFileSync(join(dir, "AGENTS.md"), "utf8"), /package\.json.*pins the exact CLI version/s);
@@ -586,7 +586,7 @@ test("the scaffold is an npm-backed deployment repository with no CI coupling an
     const manifest = readFileSync(join(dir, "slack-app-manifest.yml"), "utf8");
     assert.ok(!manifest.trimStart().startsWith("{"), "the .yml manifest holds YAML, not a JSON blob");
     assert.match(manifest, /^display_information:/m);
-    assert.match(manifest, /^ {2}name: qm$/m);
+    assert.match(manifest, /^ {2}name: cos$/m);
     assert.match(manifest, /^ {6}- chat:write$/m);
     assert.match(manifest, /background_color: "#1f2937"/, "values YAML would misread are quoted");
     assert.deepEqual(
