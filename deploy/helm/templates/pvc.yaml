@@ -3,9 +3,9 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "qm.fullname" . }}-core-data
+  name: {{ include "cos.fullname" . }}-core-data
   labels:
-    {{- include "qm.labels" . | nindent 4 }}
+    {{- include "cos.labels" . | nindent 4 }}
   annotations:
     helm.sh/resource-policy: keep
 spec:
