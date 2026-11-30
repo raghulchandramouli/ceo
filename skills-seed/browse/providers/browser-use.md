@@ -25,7 +25,7 @@ profile create, then continue with the keychain registration unchanged:
 ```bash
 PROFILE=$(curl -fsS -X POST https://api.browser-use.com/api/v4/profiles \
   -H "X-Browser-Use-API-Key: $BROWSER_USE_API_KEY" -H 'content-type: application/json' \
-  -d '{"name":"qm"}' \
+  -d '{"name":"cos"}' \
   | python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
 [ -n "$PROFILE" ] || { echo "profile create returned no id" >&2; exit 1; }
 export "$PROFILE_ENV"="$PROFILE"
