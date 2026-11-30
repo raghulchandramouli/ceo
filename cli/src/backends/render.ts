@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { appPrefixOf, isDigestPinned, renderPlanId, updateConfigUrls, type QmConfig } from "../config.ts";
+import { appPrefixOf, isDigestPinned, renderPlanId, updateConfigUrls, type CosConfig } from "../config.ts";
 import {
   deploymentLayerRequest,
   httpDeploymentLayerTransport,
@@ -69,14 +69,14 @@ import { doctorCommon, localDoctorSecrets } from "./doctor.ts";
 import type { DeployContext } from "./registry.ts";
 import type { Backend } from "./types.ts";
 
-function layerTransport(originOf: (config: QmConfig) => string): DeploymentLayerTransport {
+function layerTransport(originOf: (config: CosConfig) => string): DeploymentLayerTransport {
   return httpDeploymentLayerTransport({
     timeoutMs: 60_000,
     urlOf: (config) => new URL("/v1/deployment-layer", originOf(config)),
   });
 }
 export const renderDeploymentLayerTransport = layerTransport((config) => {
-  if (!config.apiUrl) throw new CliError("Render requires apiUrl; qm init --target render sets it");
+  if (!config.apiUrl) throw new CliError("Render requires apiUrl; cos init --target render sets it");
   const origin = httpsOrigin(config.apiUrl);
   if (!origin) throw new CliError("Render deployment-layer URL must be an HTTPS origin");
   return origin;
@@ -130,7 +130,7 @@ function credentialValues(ctx: DeployContext, envFile = ctx.envFile): Map<string
 }
 function apiKey(ctx: DeployContext, envFile?: string): string {
   const key = credentialValues(ctx, envFile ?? ctx.envFile).get("RENDER_API_KEY");
-  if (!key || isInvalidSecret("RENDER_API_KEY", key)) throw new CliError("RENDER_API_KEY is required; run qm setup");
+  if (!key || isInvalidSecret("RENDER_API_KEY", key)) throw new CliError("RENDER_API_KEY is required; run cos setup");
   return key;
 }
 function api(ctx: DeployContext, envFile?: string): RenderRequest {
@@ -141,7 +141,7 @@ function requireSecrets(ctx: DeployContext, values: ReadonlyMap<string, string>)
     computedSecrets(ctx.config).filter((secret) => secret.managedBy === "operator"),
     (name) => values.get(name),
   );
-  if (missing.length) throw new CliError(`Required secrets are missing: ${missing.join(", ")}; run qm setup`);
+  if (missing.length) throw new CliError(`Required secrets are missing: ${missing.join(", ")}; run cos setup`);
   step("required operator secret values: ok");
 }
 async function envVars(request: RenderRequest, id: string): Promise<Record<string, string>> {
@@ -182,7 +182,7 @@ async function inventory(ctx: DeployContext, request: RenderRequest, state: Stat
     project = await request<Project>(`/projects/${state.projectId}`);
     if (
       project.owner.id !== state.workspaceId ||
-      project.name !== `${state.appPrefix}-qm` ||
+      project.name !== `${state.appPrefix}-cos` ||
       project.id !== state.projectId
     )
       throw new CliError("The saved Render project does not match this deployment");
@@ -266,7 +266,7 @@ async function poll(
   while (!(await check())) {
     if (Date.now() >= deadline)
       throw new CliError(
-        `${label} did not become ready in 20 minutes${lastResult?.() ? ` (last result: ${lastResult()})` : ""}; use qm status and qm logs`,
+        `${label} did not become ready in 20 minutes${lastResult?.() ? ` (last result: ${lastResult()})` : ""}; use cos status and cos logs`,
       );
     if (Date.now() >= nextUpdate) {
       step(`waiting for ${label}`);
@@ -297,7 +297,7 @@ async function waitDeploy(
       lastStatus = deploy.status;
       if (failedDeployStatuses.includes(deploy.status))
         throw new CliError(
-          `${service.name} deploy ${deploy.id} ended with ${deploy.status}; fix the error and run qm up again`,
+          `${service.name} deploy ${deploy.id} ended with ${deploy.status}; fix the error and run cos up again`,
         );
       if (deploy.status === "live" && expectedCommit && deploy.commit?.id !== expectedCommit)
         throw new CliError(
@@ -409,7 +409,7 @@ async function provision(
 ): Promise<RenderPostgres> {
   const render = coordinates(ctx.config);
   if (!state.projectId) {
-    const name = `${state.appPrefix}-qm`;
+    const name = `${state.appPrefix}-cos`;
     await assertAvailable(request, "/projects", "project", name, state.workspaceId);
     const project = await createResource<Project>(ctx, request, state, "projects", {
       name,
@@ -571,14 +571,14 @@ async function reconcileService(
   return changed;
 }
 export function renderConfigErrors(
-  config: QmConfig,
+  config: CosConfig,
   plugins: readonly ResolvedPlugin[],
 ): Array<{ clause: string; message: string }> {
   const errors: Array<{ clause: string; message: string }> = [];
   const add = (message: string): void => {
     errors.push({ clause: "config.v1", message });
   };
-  if (!config.apiUrl) add("Render requires apiUrl; qm init --target render sets it");
+  if (!config.apiUrl) add("Render requires apiUrl; cos init --target render sets it");
   const origins = [config.publicUrl, config.apiUrl].map(httpsOrigin);
   for (const [index, url] of [config.publicUrl, config.apiUrl].entries()) {
     if (url && !origins[index]) add("Render publicUrl and apiUrl must be HTTPS origin URLs on port 443");
@@ -604,7 +604,7 @@ export function renderConfigErrors(
   const managed = config.render ? renderManagedCoreEnv(config.render, config.sandbox?.baseImage) : {};
   if (managed.RENDER_SANDBOX_IMAGE && isPlaceholderRef(managed.RENDER_SANDBOX_IMAGE))
     add(
-      "This qm build pins no published sandbox base image; set sandbox.baseImage to <repository>:<commit>@sha256:<digest>",
+      "This cos build pins no published sandbox base image; set sandbox.baseImage to <repository>:<commit>@sha256:<digest>",
     );
   const sandbox = config.sandbox ?? {};
   const ignored = (["app", "env", "secretEnv"] as const).filter((key) => sandbox[key] !== undefined);
@@ -650,7 +650,7 @@ export function createRenderBackend(ctx: DeployContext): Backend {
     up: async (opts) => {
       const desired = workloads(ctx);
       if (opts.dryRun) {
-        step(`create or reconcile Render project ${appPrefixOf(ctx.config)}-qm and its production environment`);
+        step(`create or reconcile Render project ${appPrefixOf(ctx.config)}-cos and its production environment`);
         step(`create or reconcile Postgres (${coordinates(ctx.config).postgresPlan})`);
         for (const workload of desired)
           step(
@@ -679,9 +679,9 @@ export function createRenderBackend(ctx: DeployContext): Backend {
         if (!commit || !/^[a-f0-9]{40}$/.test(commit) || ref !== `refs/heads/${source.branch}`)
           throw new CliError("Render Git source did not resolve to one branch commit");
         if (state.pendingPurge)
-          throw new CliError("Render cleanup is incomplete; run qm down --purge before deployment");
+          throw new CliError("Render cleanup is incomplete; run cos down --purge before deployment");
         if (state.rollbackProgress)
-          throw new CliError("Render rollback is incomplete; run qm rollback before deployment");
+          throw new CliError("Render rollback is incomplete; run cos rollback before deployment");
         const values = credentialValues(ctx);
         requireSecrets(ctx, values);
         await doctorCommon(ctx.config, values, { configDir: ctx.configDir });
@@ -735,9 +735,9 @@ export function createRenderBackend(ctx: DeployContext): Backend {
           }
           envs.set(workload.name, env);
           if (workload.name === "minio") {
-            if (!env.QM_STORAGE_SECRET_KEY)
-              throw new CliError("Saved MinIO has no QM_STORAGE_SECRET_KEY; restore it before deployment");
-            connections.storage = { endpoint: publicUrl(service), secretKey: env.QM_STORAGE_SECRET_KEY };
+            if (!env.COS_STORAGE_SECRET_KEY)
+              throw new CliError("Saved MinIO has no COS_STORAGE_SECRET_KEY; restore it before deployment");
+            connections.storage = { endpoint: publicUrl(service), secretKey: env.COS_STORAGE_SECRET_KEY };
           }
         }
         const coreOrigin = publicUrl(services.get("core")!);
@@ -840,7 +840,7 @@ export function createRenderBackend(ctx: DeployContext): Backend {
           note(
             `Retained services outside the current config: ${retained.join(", ")}. Remove them in Render when their data is no longer needed`,
           );
-        note(`QM: ${urls.publicUrl}`);
+        note(`COS: ${urls.publicUrl}`);
         note(`Core API: ${urls.apiUrl}`);
       });
     },
@@ -923,7 +923,7 @@ export function createRenderBackend(ctx: DeployContext): Backend {
         const request = api(ctx);
         const state = readState(ctx);
         await recoverPendingCreate(ctx, request, state, workloads(ctx));
-        if (state.pendingPurge && !opts.purge) throw new CliError("Render cleanup is incomplete; run qm down --purge");
+        if (state.pendingPurge && !opts.purge) throw new CliError("Render cleanup is incomplete; run cos down --purge");
         const bound = await inventory(ctx, request, state, !!opts.purge);
         const hosted = await list<RenderService>(
           request,
@@ -942,11 +942,11 @@ export function createRenderBackend(ctx: DeployContext): Backend {
           )
             continue;
           const env = await envVars(request, service.id);
-          if (/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(env.QM_DEPLOYMENT_ID ?? ""))
+          if (/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(env.COS_DEPLOYMENT_ID ?? ""))
             throw new CliError(
               opts.purge
-                ? "Published apps still use this deployment's object storage and SQLite backups. Back up app data and delete their Render services before qm down --purge"
-                : "Published apps still use this deployment. Archive or stop them before qm down",
+                ? "Published apps still use this deployment's object storage and SQLite backups. Back up app data and delete their Render services before cos down --purge"
+                : "Published apps still use this deployment. Archive or stop them before cos down",
             );
         }
         if (opts.purge) {
@@ -979,7 +979,7 @@ export function createRenderBackend(ctx: DeployContext): Backend {
             services: {},
           });
           note(
-            "QM services, Postgres, and the MinIO disk are deleted. The project and production environment are retained for future deployment",
+            "COS services, Postgres, and the MinIO disk are deleted. The project and production environment are retained for future deployment",
           );
         } else note("Postgres, persistent disks, and stored objects are retained. Storage charges continue");
       }),
@@ -1049,14 +1049,14 @@ export function createRenderBackend(ctx: DeployContext): Backend {
       locked(ctx, async () => {
         const request = api(ctx, envFile);
         const state = readState(ctx);
-        if (state.pendingPurge) throw new CliError("Render cleanup is incomplete; run qm down --purge");
+        if (state.pendingPurge) throw new CliError("Render cleanup is incomplete; run cos down --purge");
         const bound = await inventory(ctx, request, state);
         const values = credentialValues(ctx, envFile);
         requireSecrets(ctx, values);
         const plugins = ctx.config.plugins.filter((item) => item.coreAccess !== false).map((item) => item.name);
         for (const workload of renderWorkloads(ctx.config, ctx.configDir)) {
           const service = bound.services.get(workload.name);
-          if (!service) throw new CliError(`No Render service exists for ${workload.name}; run qm up`);
+          if (!service) throw new CliError(`No Render service exists for ${workload.name}; run cos up`);
           const entries = computedSecrets(ctx.config).flatMap((secret) => {
             const value = values.get(secret.name);
             if (secret.managedBy !== "operator" || value === undefined) return [];
@@ -1067,7 +1067,7 @@ export function createRenderBackend(ctx: DeployContext): Backend {
             await request(`/services/${service.id}/env-vars/${encodeURIComponent(key)}`, "PUT", { value });
           ok(`${workload.name}: secrets saved`);
         }
-        note("Run qm up to deploy the saved secrets");
+        note("Run cos up to deploy the saved secrets");
       }),
     checkLive: async (opts) => {
       const report = opts?.report ?? true;
@@ -1075,7 +1075,7 @@ export function createRenderBackend(ctx: DeployContext): Backend {
       const state = readState(ctx);
       const bound = await inventory(ctx, request, state);
       const core = bound.services.get("core");
-      if (!core) throw new CliError("The Render deployment has no core service; run qm up");
+      if (!core) throw new CliError("The Render deployment has no core service; run cos up");
       for (const [name, configured] of [
         ["core", ctx.config.apiUrl],
         ["web", ctx.config.publicUrl],
