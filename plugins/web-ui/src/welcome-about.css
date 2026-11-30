@@ -72,7 +72,7 @@
 .welcome-about .ava.round {
   border-radius: 50%;
 }
-.welcome-about .ava.qm {
+.welcome-about .ava.cos {
   position: relative;
   background: var(--brand-accent);
   font-size: calc(var(--s, 28px) * 0.36);
@@ -85,7 +85,7 @@
   flex: none;
   border-radius: inherit;
 }
-.welcome-about .wb-qm {
+.welcome-about .wb-cos {
   font-size: var(--font-13-5);
 }
 .welcome-about .wb-idle {
