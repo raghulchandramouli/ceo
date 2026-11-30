@@ -20,10 +20,10 @@ Publish a web UI change without deploying core:
 
 ```bash
 npm run build --prefix plugins/web-ui
-qm ui publish --dir plugins/web-ui/dist-web
+cos ui publish --dir plugins/web-ui/dist-web
 ```
 
-The command uploads the assets, then the documents, then switches `live.json`, and prints the previous release. Roll back with `qm ui publish --release <id>`. It writes with the operator's AWS CLI credentials: on AWS, the deployment's objects bucket; on any target whose `env.core` sets `SNAPSHOT_STORE=s3` and `S3_BUCKET`, that bucket (set `AWS_ENDPOINT_URL_S3` and the storage keys for Tigris or another S3-compatible store). Render's object storage is private to its project, and a core without S3 keeps releases in its data directory; those deployments ship web UI changes with `qm up`. A release must speak the API of the running core; publish bundles built from the deployed core's source line.
+The command uploads the assets, then the documents, then switches `live.json`, and prints the previous release. Roll back with `cos ui publish --release <id>`. It writes with the operator's AWS CLI credentials: on AWS, the deployment's objects bucket; on any target whose `env.core` sets `SNAPSHOT_STORE=s3` and `S3_BUCKET`, that bucket (set `AWS_ENDPOINT_URL_S3` and the storage keys for Tigris or another S3-compatible store). Render's object storage is private to its project, and a core without S3 keeps releases in its data directory; those deployments ship web UI changes with `cos up`. A release must speak the API of the running core; publish bundles built from the deployed core's source line.
 
 ## Configuration
 
@@ -33,8 +33,8 @@ The command uploads the assets, then the documents, then switches `live.json`, a
 
 1. Record the existing release's source, image digests, configuration and secret versions.
 2. Make the configuration edits above and update `publicUrl` if it named the retired portal host (for example `https://<prefix>-portal.fly.dev`); register the new callback URL with an external identity provider.
-3. Deploy with `qm up`. Core starts serving the front door and publishes its bundled web UI.
-4. Verify signed-in chat, `/settings`, login, logout, and a `qm ui publish` round trip.
+3. Deploy with `cos up`. Core starts serving the front door and publishes its bundled web UI.
+4. Verify signed-in chat, `/settings`, login, logout, and a `cos ui publish` round trip.
 5. Remove the retired web-ui, portal and auth workloads by hand, following the target's upgrade steps in its deployment reference. The CLI does not remove them.
 
 There is no database migration. Session keys, the auth broker's signing key and the token secret keep their values and move to core.
