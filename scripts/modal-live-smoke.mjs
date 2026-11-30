@@ -8,9 +8,9 @@ const el = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
 const errShape = (e) => `${e?.constructor?.name ?? "?"}/${e?.name ?? "?"}: ${String(e?.message ?? e).slice(0, 120)}`;
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
-const APP = process.env.MODAL_APP_NAME ?? "qm-smoke";
+const APP = process.env.MODAL_APP_NAME ?? "cos-smoke";
 const IMAGE = process.env.MODAL_IMAGE;
-const NAME = `qm-smoke-${Date.now().toString(36)}`;
+const NAME = `cos-smoke-${Date.now().toString(36)}`;
 
 info(
   "proxy posture",
@@ -94,7 +94,7 @@ try {
     await sleep(500);
     bgOk = (await sb.filesystem.readText("/root/bg.txt").catch(() => null)) === "detached-done\n";
   }
-  log("detached process survives across execs (QM's session model)", detOut.trim() === "launched" && bgOk);
+  log("detached process survives across execs (COS's session model)", detOut.trim() === "launched" && bgOk);
 
   try {
     racer = await modal.sandboxes.create(app, image, { name: NAME, timeoutMs: 5 * 60_000 });
@@ -111,7 +111,7 @@ try {
 
   try {
     await modal.sandboxes
-      .create(app, image, { name: `qm-smoke-clamp-${Date.now().toString(36)}`, timeoutMs: 48 * 3600_000 })
+      .create(app, image, { name: `cos-smoke-clamp-${Date.now().toString(36)}`, timeoutMs: 48 * 3600_000 })
       .then(async (x) => {
         info("timeoutMs > 24h", "accepted (silently clamped? check dashboard)");
         await x.terminate();
