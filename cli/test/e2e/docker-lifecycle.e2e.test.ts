@@ -33,7 +33,7 @@ test(
   "docker lifecycle: up → status → logs → re-up → down → up → down --purge",
   { skip: lifecycleSkip() },
   async (t) => {
-    const org = `qm-e2e-dl-${process.pid}`;
+    const org = `cos-e2e-dl-${process.pid}`;
     const basePort = 20000 + (process.pid % 5000);
     const dep = tmp("dl-dep");
     const checkout = standInCheckout(SERVICES);
@@ -43,7 +43,7 @@ test(
       join(dep, ".env"),
       [
         `CORE_SIGNING_SECRET=${sentinel}`,
-        `PUBLIC_API_URL=http://qm-${org}-core:8080`,
+        `PUBLIC_API_URL=http://cos-${org}-core:8080`,
         `CAPABILITY_SECRET=${sentinel}-capability`,
         `CONNECTOR_SECRET_KEY=${sentinel}-connector`,
         `PORTAL_IDENTITY_SECRET=${sentinel}-identity`,
@@ -63,7 +63,7 @@ test(
       botName: "straylight",
       orgName: "Straylight Industries",
       env: { core: {} },
-      sandbox: { backend: "local", image: "qm-sandbox-local:latest" },
+      sandbox: { backend: "local", image: "cos-sandbox-local:latest" },
     });
     standInPlugin(dep, "widget");
 
@@ -97,7 +97,7 @@ test(
           };
         const coreInfo = inspect(core);
         assert.ok(coreInfo.Config.Env.includes("DOCKER_HOST=unix:///var/run/docker.sock"));
-        assert.ok(coreInfo.Config.Env.includes(`QM_CORE_CONTAINER=${core}`));
+        assert.ok(coreInfo.Config.Env.includes(`COS_CORE_CONTAINER=${core}`));
         assert.equal(coreInfo.HostConfig.Sysctls["net.ipv4.ip_forward"], "0");
         assert.ok(coreInfo.Mounts.some((mount) => mount.Destination === "/var/run/docker.sock"));
         assert.ok(!inspect(widget).Mounts.some((mount) => mount.Destination === "/var/run/docker.sock"));
@@ -108,13 +108,13 @@ test(
         const aliases = JSON.parse(
           execFileSync(
             "docker",
-            ["inspect", "-f", `{{json (index .NetworkSettings.Networks "qm-${org}").Aliases}}`, core],
+            ["inspect", "-f", `{{json (index .NetworkSettings.Networks "cos-${org}").Aliases}}`, core],
             {
               encoding: "utf8",
             },
           ),
         ) as string[];
-        assert.ok(aliases.includes(`qm-${org}-core.internal`), aliases.join(", "));
+        assert.ok(aliases.includes(`cos-${org}-core.internal`), aliases.join(", "));
       });
 
       await t.test("computed secrets from the deployment ./.env reach the core container", () => {
@@ -126,7 +126,7 @@ test(
         const apiUrl = execFileSync("docker", ["exec", core, "printenv", "PUBLIC_API_URL"], {
           encoding: "utf8",
         }).trim();
-        assert.equal(apiUrl, `http://qm-${org}-core:8080`);
+        assert.equal(apiUrl, `http://cos-${org}-core:8080`);
       });
 
       await t.test("the configured bot identity reaches the core container and only the core container", () => {
@@ -142,8 +142,8 @@ test(
       await t.test("status enumerates exactly this deployment's containers with ports", () => {
         const r = runCli(["status"], { cwd: dep });
         assert.equal(r.code, 0, r.out);
-        assert.match(r.out, /qm status/);
-        assert.match(r.out, new RegExp(`qm-${org}-core\\b`));
+        assert.match(r.out, /cos status/);
+        assert.match(r.out, new RegExp(`cos-${org}-core\\b`));
         assert.match(r.out, /Up\b/);
         assert.match(r.out, new RegExp(`${basePort}->8080`));
         assert.match(r.out, new RegExp(`${basePort + 2}->8000`));
@@ -213,13 +213,13 @@ test(
   "status on a deployment that was never brought up reports nothing running",
   { skip: dockerAvailable() ? false : "no Docker daemon reachable" },
   () => {
-    const org = `qm-e2e-dl-empty-${process.pid}`;
+    const org = `cos-e2e-dl-empty-${process.pid}`;
     const dep = tmp("dl-empty");
     try {
       writeConfig(dep, { orgId: org, target: "docker", services: ["core"] });
       const r = runCli(["status"], { cwd: dep });
       assert.equal(r.code, 0, r.out);
-      assert.match(r.out, /qm status/);
+      assert.match(r.out, /cos status/);
       assert.deepEqual(deploymentContainers(org), []);
     } finally {
       dockerCleanup(org);
@@ -232,7 +232,7 @@ test(
   "down on a deployment that was never brought up is a clean no-op",
   { skip: dockerAvailable() ? false : "no Docker daemon reachable" },
   () => {
-    const org = `qm-e2e-dl-noop-${process.pid}`;
+    const org = `cos-e2e-dl-noop-${process.pid}`;
     const dep = tmp("dl-noop");
     try {
       writeConfig(dep, { orgId: org, target: "docker", services: ["core"] });
