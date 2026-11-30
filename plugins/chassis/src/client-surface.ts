@@ -1,6 +1,6 @@
 const CLIENT_SURFACES = ["browser", "desktop", "ios"] as const;
 export type ClientSurface = (typeof CLIENT_SURFACES)[number];
-export const CLIENT_SURFACE_HEADER = "x-qm-client";
+export const CLIENT_SURFACE_HEADER = "x-cos-client";
 
 export function isClientSurface(value: unknown): value is ClientSurface {
   return typeof value === "string" && (CLIENT_SURFACES as readonly string[]).includes(value);
