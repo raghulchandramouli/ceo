@@ -62,9 +62,9 @@ export interface DeployGitStoreOptions {
 }
 
 const CURRENT_REF = "refs/heads/current";
-const DEFAULT_REPO_ROOT = join(tmpdir(), "qm-deploy-git");
-const GIT_AUTHOR = ["-c", "user.name=QM", "-c", "user.email=deployments@qm.local"];
-const ARCHIVE_ETAG_FILE = "qm-archive-etag";
+const DEFAULT_REPO_ROOT = join(tmpdir(), "cos-deploy-git");
+const GIT_AUTHOR = ["-c", "user.name=COS", "-c", "user.email=deployments@cos.local"];
+const ARCHIVE_ETAG_FILE = "cos-archive-etag";
 
 interface GitResult {
   code: number;
@@ -129,7 +129,7 @@ export function createDeployGitStore(opts: DeployGitStoreOptions = {}): DeployGi
 
   async function restoreArchive(appId: string, archive: DeployGitArchive): Promise<string> {
     const repo = repoPath(appId);
-    const tmp = await mkdtemp(join(tmpdir(), "qm-deploy-git-bundle-"));
+    const tmp = await mkdtemp(join(tmpdir(), "cos-deploy-git-bundle-"));
     try {
       const bundle = join(tmp, "repo.bundle");
       const data = await archiveBundleBytes(archive);
@@ -163,7 +163,7 @@ export function createDeployGitStore(opts: DeployGitStoreOptions = {}): DeployGi
 
   async function persistArchive(appId: string, repo: string): Promise<void> {
     if (!archiveStore) return;
-    const tmp = await mkdtemp(join(tmpdir(), "qm-deploy-git-bundle-"));
+    const tmp = await mkdtemp(join(tmpdir(), "cos-deploy-git-bundle-"));
     try {
       const bundle = join(tmp, "repo.bundle");
       const refs = await gitResult(["--git-dir", repo, "show-ref"], { okExitCodes: [0, 1] });
@@ -217,7 +217,7 @@ export function createDeployGitStore(opts: DeployGitStoreOptions = {}): DeployGi
     keepParentFiles: boolean,
   ): Promise<{ repo: string; workdir: string }> {
     const repo = await ensureRepo(appId);
-    const workdir = await mkdtemp(join(tmpdir(), "qm-deploy-git-"));
+    const workdir = await mkdtemp(join(tmpdir(), "cos-deploy-git-"));
     await git(["clone", "--quiet", repo, workdir]);
     if (parent) await git(["checkout", "--quiet", parent], { cwd: workdir });
     if (!keepParentFiles) await clearWorktree(workdir);
@@ -328,7 +328,7 @@ export function createDeployGitStore(opts: DeployGitStoreOptions = {}): DeployGi
     filesIn,
     async bundle(appId, commitSha) {
       const repo = await ensureRepo(appId);
-      const tmp = await mkdtemp(join(tmpdir(), "qm-deploy-git-bundle-"));
+      const tmp = await mkdtemp(join(tmpdir(), "cos-deploy-git-bundle-"));
       try {
         const bundle = join(tmp, "repo.bundle");
         await git(["--git-dir", repo, "bundle", "create", bundle, `refs/deploy-commits/${commitSha}`]);
