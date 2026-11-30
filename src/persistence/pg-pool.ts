@@ -113,7 +113,7 @@ function pooledDatabaseUrl(connectionString: string): string {
   return pooled;
 }
 
-export const PG_MIGRATIONS_TABLE = "qm_schema_migrations";
+export const PG_MIGRATIONS_TABLE = "cos_schema_migrations";
 
 export interface PgMigration {
   id: string;
@@ -145,7 +145,7 @@ export interface PgPool {
 type PgSetting = readonly [name: string, value: string];
 
 function tenantSettings(tenant: string | undefined): PgSetting[] {
-  return tenant === undefined ? [] : [["qm.tenant_id", tenant]];
+  return tenant === undefined ? [] : [["cos.tenant_id", tenant]];
 }
 
 function querySettings(tenant: string | undefined, timeoutMs: number | undefined): PgSetting[] {
@@ -287,7 +287,7 @@ export async function applyPgMigrations(pool: Pool, migrations: readonly PgMigra
   const client = await pool.connect();
   let discard: Error | undefined;
   try {
-    await lockSchema(client, "qm:schema-migrations");
+    await lockSchema(client, "cos:schema-migrations");
     let owns: boolean | undefined;
     const mayMigrate = async (migration: PgMigration): Promise<void> => {
       owns ??=
@@ -358,7 +358,7 @@ export async function applyPgMigrations(pool: Pool, migrations: readonly PgMigra
       if (replaced && replaced < migration.replaces!.length) {
         const missing = migration.replaces!.filter((id) => !present.has(id));
         throw new Error(
-          `pg-pool: ${migration.id} replaces ${migration.replaces!.length} earlier migrations, but this database is missing ${missing.length} of them (${missing.join(", ")}); upgrade it with the last QM release that still shipped them first`,
+          `pg-pool: ${migration.id} replaces ${migration.replaces!.length} earlier migrations, but this database is missing ${missing.length} of them (${missing.join(", ")}); upgrade it with the last COS release that still shipped them first`,
         );
       }
       if (replaced) {
@@ -420,7 +420,7 @@ export async function applyPgMigrations(pool: Pool, migrations: readonly PgMigra
     }
   } finally {
     await client
-      .query("SELECT pg_advisory_unlock(hashtext('qm:schema-migrations'))")
+      .query("SELECT pg_advisory_unlock(hashtext('cos:schema-migrations'))")
       .catch(swallowAs("pg-pool: schema-migrations unlock", undefined));
     client.release(discard);
   }
