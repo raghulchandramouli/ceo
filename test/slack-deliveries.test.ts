@@ -183,7 +183,7 @@ for (const type of ["slack", "group", "principal"]) {
     assert.equal(uploads.length, 1);
     assert.equal(posts.length, 1);
     assert.deepEqual(posts[0]!.metadata, {
-      event_type: "qm_delivery",
+      event_type: "cos_delivery",
       event_payload: { idempotency_key: "D1" },
     });
     assert.equal(uploads[0]!.channel_id, "C1");
@@ -437,12 +437,12 @@ test("an approval too long for Slack links its Deny-only card to the conversatio
   const out = await deliver(
     { type: "principal", target: "U1", commandApprovalId: "A1" },
     undefined,
-    "https://qm.example.com/",
+    "https://cos.example.com/",
     "Approval needed",
     { approval },
   );
   const rendered = JSON.stringify(out.posts[0]!.blocks);
-  assert.match(rendered, /<https:\/\/qm\.example\.com\/s\/S%201\|this conversation in QM>/);
+  assert.match(rendered, /<https:\/\/cos\.example\.com\/s\/S%201\|this conversation in COS>/);
   assert.doesNotMatch(rendered, /hilo_allow_once|attacker@example\.com/);
 });
 
