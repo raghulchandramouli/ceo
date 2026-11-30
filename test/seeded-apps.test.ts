@@ -55,7 +55,7 @@ function fakeDeploy() {
     setAppConnectors: async (id: string, connectors: string[]) => Object.assign(apps.get(id)!, { connectors }),
   } as unknown as DeployService;
   const lock = { withLock: (_key: string, fn: () => Promise<unknown>) => fn() } as unknown as AdvisoryLock;
-  return { deps: { deploy, lock, publicWebUrl: "https://qm.example.com/ui" }, calls };
+  return { deps: { deploy, lock, publicWebUrl: "https://cos.example.com/ui" }, calls };
 }
 
 test("a person's seeded calendar is created once, lent Google, and reset in place", async () => {
@@ -71,8 +71,8 @@ test("a person's seeded calendar is created once, lent Google, and reset in plac
       personalScope("ada@example.com"),
       "Calendar",
       ["www.googleapis.com"],
-      ["https://qm.example.com"],
-      { QM_APP_OWNER: "ada@example.com" },
+      ["https://cos.example.com"],
+      { COS_APP_OWNER: "ada@example.com" },
     ],
   );
   assert.ok(first.paths?.includes("server.mjs") && first.paths.includes("public/app.js"));
@@ -122,7 +122,7 @@ function realDeploy() {
   return { deploy, deps: { deploy, lock } };
 }
 
-test("a seeded calendar follows QM's version until the person changes it, then waits for them", async () => {
+test("a seeded calendar follows COS's version until the person changes it, then waits for them", async () => {
   const { deploy, deps } = realDeploy();
   const ada = "ada@example.com";
   const open = (reset = false) => ensureSeededApp(deps, ada, "calendar", { signOff, reset });
@@ -135,21 +135,21 @@ test("a seeded calendar follows QM's version until the person changes it, then w
 
   const first = await open();
   const original = await fingerprint(first.app.id);
-  assert.equal(first.app.seedHash, original, "the copy remembers which QM version it came from");
+  assert.equal(first.app.seedHash, original, "the copy remembers which COS version it came from");
   assert.deepEqual([first.customized, first.updateAvailable], [false, false]);
 
   await edit(first.app.id, "body { color: teal; }\n");
   await deploy.setAppSeedHash(first.app.id, await fingerprint(first.app.id));
   const followed = await open();
   assert.deepEqual([followed.app.id, followed.customized, followed.updateAvailable], [first.app.id, false, false]);
-  assert.equal(await fingerprint(first.app.id), original, "it now runs QM's current calendar");
+  assert.equal(await fingerprint(first.app.id), original, "it now runs COS's current calendar");
 
   await edit(first.app.id, "body { color: plum; }\n");
   const mine = await open();
   assert.deepEqual([mine.customized, mine.updateAvailable], [true, false]);
   assert.notEqual(await fingerprint(first.app.id), original);
 
-  await deploy.setAppSeedHash(first.app.id, "an-older-qm-version");
+  await deploy.setAppSeedHash(first.app.id, "an-older-cos-version");
   const offered = await open();
   assert.deepEqual([offered.customized, offered.updateAvailable], [true, true]);
   assert.notEqual(await fingerprint(first.app.id), original, "their edits are still live");
