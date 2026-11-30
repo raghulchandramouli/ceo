@@ -24,7 +24,7 @@ const DEV_SECURITY_SECRET_KEYS = [
 
 export function completeDevSecuritySecrets(env: Record<string, string>, seed: string): void {
   for (const key of DEV_SECURITY_SECRET_KEYS) {
-    if (!env[key]) env[key] = sha256Hex(`qm-dev\0${seed}\0${key}`);
+    if (!env[key]) env[key] = sha256Hex(`cos-dev\0${seed}\0${key}`);
   }
   const seen = new Set(DEV_SECURITY_SECRET_KEYS.map((key) => env[key]));
   if (seen.size !== DEV_SECURITY_SECRET_KEYS.length) {
