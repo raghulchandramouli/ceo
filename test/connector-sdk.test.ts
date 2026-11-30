@@ -13,7 +13,7 @@ import type { LayerToolInstallIo } from "../src/sandbox/layer-tool-install.ts";
 const exec = promisify(execFile);
 
 async function localIo(t: TestContext) {
-  const home = await mkdtemp(join(tmpdir(), "qm-sdk-"));
+  const home = await mkdtemp(join(tmpdir(), "cos-sdk-"));
   t.after(() => rm(home, { recursive: true, force: true }));
   const bin = join(home, "bin");
   await mkdir(bin);
@@ -53,7 +53,7 @@ test("SDK installation verifies and activates bytes without starting Node", asyn
   await writeFile(join(bin, "node"), "#!/bin/sh\nexit 91\n", { mode: 0o755 });
   const bundle = fixture();
   await installConnectorSdk(io, home, bundle);
-  assert.deepEqual(await readFile(`${home}/.qm/composio/current/sdk.cjs`), bundle.sdk);
+  assert.deepEqual(await readFile(`${home}/.cos/composio/current/sdk.cjs`), bundle.sdk);
 });
 
 test("SDK installation cleans staging after a lost preparation response", async (t) => {
@@ -73,21 +73,21 @@ test("SDK installation cleans staging after a lost preparation response", async 
     ),
     /connection lost/,
   );
-  assert.ok((await readdir(`${home}/.qm/composio`)).every((name) => !name.startsWith(".")));
+  assert.ok((await readdir(`${home}/.cos/composio`)).every((name) => !name.startsWith(".")));
 });
 
 test("concurrent installation activates complete bytes and subsequent provision does not upload", async (t) => {
   const { home, io, writes } = await localIo(t);
   const bundle = fixture();
   await Promise.all([installConnectorSdk(io, home, bundle), installConnectorSdk(io, home, bundle)]);
-  assert.deepEqual(await readFile(`${home}/.qm/composio/current/sdk.cjs`), bundle.sdk);
+  assert.deepEqual(await readFile(`${home}/.cos/composio/current/sdk.cjs`), bundle.sdk);
   const before = writes();
   await installConnectorSdk(io, home, bundle);
   assert.equal(writes(), before);
-  await writeFile(`${home}/.qm/composio/current/sdk.cjs`, "broken");
+  await writeFile(`${home}/.cos/composio/current/sdk.cjs`, "broken");
   await installConnectorSdk(io, home, bundle);
   assert.equal(writes(), before + 2);
-  assert.deepEqual(await readFile(`${home}/.qm/composio/current/sdk.cjs`), bundle.sdk);
+  assert.deepEqual(await readFile(`${home}/.cos/composio/current/sdk.cjs`), bundle.sdk);
 });
 
 test("corrupt transfers never replace the previously active bundle", async (t) => {
@@ -100,9 +100,9 @@ test("corrupt transfers never replace the previously active bundle", async (t) =
     installConnectorSdk({ ...io, writeAbs: (path) => writeFile(path, "corrupt") }, home, next),
     /installation failed/,
   );
-  assert.deepEqual(await readFile(`${home}/.qm/composio/current/sdk.cjs`), first.sdk);
+  assert.deepEqual(await readFile(`${home}/.cos/composio/current/sdk.cjs`), first.sdk);
   await installConnectorSdk(io, home, next);
-  assert.deepEqual(await readFile(`${home}/.qm/composio/current/sdk.cjs`), sdk);
+  assert.deepEqual(await readFile(`${home}/.cos/composio/current/sdk.cjs`), sdk);
 });
 
 test("SDK setup follows layer preparation and rejects invalid local bytes before remote commands", async () => {
@@ -144,7 +144,7 @@ test("built bundle performs an SDK request without node_modules or external netw
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   assert.ok(address && typeof address !== "string");
-  const script = `const { Composio } = await import(${JSON.stringify(`${home}/.qm/composio/current/sdk.cjs`)});
+  const script = `const { Composio } = await import(${JSON.stringify(`${home}/.cos/composio/current/sdk.cjs`)});
 const c = new Composio({apiKey:'test-only',allowTracking:false,disableVersionCheck:true,dangerouslyAllowAutoUploadDownloadFiles:false});
 const client = c.getClient(); client.baseURL = 'http://127.0.0.1:${address.port}'; client.maxRetries = 0;
 const result = await client.toolkits.list({limit:1}); if(result.items.length !== 0) process.exit(1);`;
