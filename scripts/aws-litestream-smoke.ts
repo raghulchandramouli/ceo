@@ -82,7 +82,7 @@ async function main(): Promise<void> {
   const ls = await client.execRaw(
     body1.microvmId,
     body1.endpoint,
-    "tail -5 /tmp/qm-litestream.log; [ -d /proc/$(cat /tmp/qm-litestream.pid) ] && echo LS-ALIVE",
+    "tail -5 /tmp/cos-litestream.log; [ -d /proc/$(cat /tmp/cos-litestream.pid) ] && echo LS-ALIVE",
     30,
   );
   log("litestream:", ls.stdout.trim().split("\n").pop());
