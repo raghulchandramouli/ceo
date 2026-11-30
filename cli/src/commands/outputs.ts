@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { QmConfig } from "../config.ts";
+import type { CosConfig } from "../config.ts";
 import { hostingProvider } from "../backends/registry.ts";
 import { CliError, note, ok } from "../log.ts";
 import { renderSlackManifests, slackManifestCreationUrl, usesSlackOidc } from "../slack-manifests.ts";
 
 export interface DeploymentOutputs {
-  provider: QmConfig["target"];
+  provider: CosConfig["target"];
   providerAccountOrOrganization?: string;
   region?: string;
   webUiUrl: string;
@@ -22,23 +22,23 @@ export interface DeploymentOutputs {
 
 function manifestPath(configDir: string, name: "slack-app-manifest.yml" | "slack-sso-manifest.yml"): string {
   const path = join(configDir, name);
-  if (!existsSync(path)) throw new CliError(`${name} is missing; run \`qm slack render\``);
+  if (!existsSync(path)) throw new CliError(`${name} is missing; run \`cos slack render\``);
   return path;
 }
 
-export function deploymentOutputs(config: QmConfig, configDir: string): DeploymentOutputs {
+export function deploymentOutputs(config: CosConfig, configDir: string): DeploymentOutputs {
   if (!config.services.includes("slack")) throw new CliError("outputs requires the slack service");
   const botPath = manifestPath(configDir, "slack-app-manifest.yml");
   const bot = readFileSync(botPath, "utf8");
   const expected = renderSlackManifests(config);
   if (bot !== expected.bot) {
-    throw new CliError(`Slack manifests do not match the current configuration; run \`qm slack render\``);
+    throw new CliError(`Slack manifests do not match the current configuration; run \`cos slack render\``);
   }
   const slackSso = usesSlackOidc(config);
   const ssoPath = slackSso ? manifestPath(configDir, "slack-sso-manifest.yml") : undefined;
   const sso = ssoPath ? readFileSync(ssoPath, "utf8") : undefined;
   if (sso !== undefined && sso !== expected.sso) {
-    throw new CliError(`Slack manifests do not match the current configuration; run \`qm slack render\``);
+    throw new CliError(`Slack manifests do not match the current configuration; run \`cos slack render\``);
   }
   const base = config.publicUrl.replace(/\/$/, "");
   const redirectUrl = `${base}/auth/callback`;
@@ -68,7 +68,7 @@ export function deploymentOutputs(config: QmConfig, configDir: string): Deployme
   };
 }
 
-export function runOutputs(config: QmConfig, configDir: string, json: boolean): void {
+export function runOutputs(config: CosConfig, configDir: string, json: boolean): void {
   const output = deploymentOutputs(config, configDir);
   if (json) {
     note(JSON.stringify(output));
@@ -82,15 +82,15 @@ export function runOutputs(config: QmConfig, configDir: string, json: boolean): 
   note(`Admin connector setup: ${output.adminConnectorsUrl}`);
   note(`User connections: ${output.userConnectionsUrl}`);
   note(`Health check: ${output.healthUrl}`);
-  note(`qm Slack app: ${output.slack.bot.createUrl}`);
+  note(`cos Slack app: ${output.slack.bot.createUrl}`);
   if (output.slack.sso) {
-    note(`qm SSO app: ${output.slack.sso.createUrl}`);
+    note(`cos SSO app: ${output.slack.sso.createUrl}`);
     note(`Slack sign-in: ${output.slack.sso.signInUrl}`);
     note(`Slack SSO callback: ${output.slack.sso.redirectUrl}`);
   }
 }
 
-export function renderSlackFiles(config: QmConfig, configDir: string): void {
+export function renderSlackFiles(config: CosConfig, configDir: string): void {
   const manifests = renderSlackManifests(config);
   const ssoPath = join(configDir, "slack-sso-manifest.yml");
   writeFileSync(join(configDir, "slack-app-manifest.yml"), manifests.bot);
