@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { getSentEmail, listSentEmails } from "../src/connectors/gmail-sent.ts";
 import { GmailApiError } from "../src/connectors/gmail-api.ts";
 
-test("sent mail reads only SENT messages, paginates, and includes mail sent outside QM", async () => {
+test("sent mail reads only SENT messages, paginates, and includes mail sent outside COS", async () => {
   const calls: URL[] = [];
   const fakeFetch: typeof fetch = async (input, init) => {
     const url = new URL(String(input));
@@ -22,7 +22,7 @@ test("sent mail reads only SENT messages, paginates, and includes mail sent outs
       payload: {
         headers: [
           { name: "To", value: "recipient@example.com" },
-          { name: "Subject", value: "Outside QM" },
+          { name: "Subject", value: "Outside COS" },
         ],
       },
     });
