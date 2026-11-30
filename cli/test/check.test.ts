@@ -4,10 +4,10 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync }
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runChecks, runCheckCommand } from "../src/commands/check.ts";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 import { computedSecrets, renderEnvExample } from "../src/secrets.ts";
 
-const CONFIG: QmConfig = {
+const CONFIG: CosConfig = {
   contract: 1,
   orgId: "acme",
   publicUrl: "http://localhost:8080",
@@ -20,8 +20,8 @@ const CONFIG: QmConfig = {
   sandbox: { app: "acme-sandboxes" },
 };
 
-function deployment(setup: (dir: string) => void, config: Partial<QmConfig> = {}): { dir: string; config: QmConfig } {
-  const dir = mkdtempSync(join(tmpdir(), "qm-check-"));
+function deployment(setup: (dir: string) => void, config: Partial<CosConfig> = {}): { dir: string; config: CosConfig } {
+  const dir = mkdtempSync(join(tmpdir(), "cos-check-"));
   setup(dir);
   return { dir, config: { ...CONFIG, ...config } };
 }
@@ -41,7 +41,7 @@ function writeSkill(dir: string, id: string, frontmatter: string): void {
   writeFileSync(join(dir, "sandbox", "skills", id, "SKILL.md"), `---\n${frontmatter}\n---\nbody\n`);
 }
 
-function check(d: { dir: string; config: QmConfig }): ReturnType<typeof runChecks> {
+function check(d: { dir: string; config: CosConfig }): ReturnType<typeof runChecks> {
   return runChecks(d.config, d.dir, join(d.dir, "sandbox"), { report: false });
 }
 
@@ -69,7 +69,7 @@ test("every Fly deployment requires durable S3-compatible stores", () => {
     target: "fly" as const,
     region: "sjc",
     flyOrg: "personal",
-    services: ["core", "portal"] as QmConfig["services"],
+    services: ["core", "portal"] as CosConfig["services"],
   };
   const ephemeral = deployment(() => {}, base);
   const durable = deployment(() => {}, {
@@ -177,7 +177,7 @@ test("a bare deployment (no sandbox/, no plugins) passes", () => {
 });
 
 test("docker with sandbox.backend local passes without a Fly sandbox app", () => {
-  const d = deployment(() => {}, { sandbox: { backend: "local", image: "qm-sandbox-local:latest" } });
+  const d = deployment(() => {}, { sandbox: { backend: "local", image: "cos-sandbox-local:latest" } });
   try {
     assert.doesNotThrow(() => check(d));
   } finally {
@@ -251,7 +251,7 @@ test("AWS accepts retained bundled coordinates only when their host is enabled",
 });
 
 test("optional plugin secrets remain in the computed contract without becoming required", () => {
-  const optional: QmConfig = {
+  const optional: CosConfig = {
     ...CONFIG,
     plugins: [{ name: "linear", image: "ghcr.io/acme/linear:1", secrets: [{ name: "LINEAR_TOKEN", required: false }] }],
   };
@@ -474,7 +474,7 @@ test("a delivered secret name shadowing renderer-derived env fails config.secret
     deployRoleArn: "arn:aws:iam::123456789012:role/deploy",
     secretsPrefix: "acme/",
     networking: { cloudMapNamespace: "acme.internal" },
-    services: { core: { ecrRepository: "qm-core", ecsService: "acme-core", cpu: 2048, memory: 4096 } },
+    services: { core: { ecrRepository: "cos-core", ecsService: "acme-core", cpu: 2048, memory: 4096 } },
   } as const;
   const base = { target: "aws" as const, aws, env: { core: { AWS_DEPLOY_IMAGE: "acme-sandbox" } } };
   const shadowed = deployment(() => {}, { ...base, secretEnv: { core: { S3_BUCKET: "SOME_SECRET_BUCKET_URL" } } });
