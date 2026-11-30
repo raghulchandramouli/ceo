@@ -16,7 +16,7 @@ test("desktop app gets back/forward buttons that follow navigation state; the si
   const forward = history.forward.bind(history);
   history.back = () => moves.push("back");
   history.forward = () => moves.push("forward");
-  Object.assign(window, { qmDesktop: {}, navigation });
+  Object.assign(window, { cosDesktop: {}, navigation });
   try {
     h.releaseSessions();
     await h.boot();
@@ -34,7 +34,7 @@ test("desktop app gets back/forward buttons that follow navigation state; the si
   } finally {
     history.back = back;
     history.forward = forward;
-    Reflect.deleteProperty(window, "qmDesktop");
+    Reflect.deleteProperty(window, "cosDesktop");
     Reflect.deleteProperty(window, "navigation");
     await h.close();
   }
