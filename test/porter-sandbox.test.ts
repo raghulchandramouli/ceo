@@ -13,12 +13,12 @@ import { singleProcessDeps } from "./support/single-process.ts";
 let fake: FakePorter;
 let sandbox: Sandbox;
 const scope = scopeId("personal", "tester");
-const slug = porterScopeSlug("qmt", scope);
+const slug = porterScopeSlug("cost", scope);
 
 function make(extra: Record<string, unknown> = {}): Sandbox {
   return createPorterSandbox({
     ...singleProcessDeps(),
-    namePrefix: "qmt",
+    namePrefix: "cost",
     client: fake.client,
     ...extra,
   });
@@ -77,33 +77,33 @@ test("volume survives body replacement and coldStart stays false", async () => {
 });
 
 test("egress proxy mode pins allowlist and injects proxy env; the pin is sticky", async () => {
-  const proxied = make({ egressProxyUrl: "https://egress.qm.internal:48080" });
+  const proxied = make({ egressProxyUrl: "https://egress.cos.internal:48080" });
   const h = await proxied.provision(scope, { egressToken: "tok-1" });
-  assert.match(h.env?.HTTPS_PROXY ?? "", /x:tok-1@egress\.qm\.internal/);
-  const withEgress = fake.bodies().filter((b) => b.phase === "running" && b.tags["qm-scope"] === slug);
+  assert.match(h.env?.HTTPS_PROXY ?? "", /x:tok-1@egress\.cos\.internal/);
+  const withEgress = fake.bodies().filter((b) => b.phase === "running" && b.tags["cos-scope"] === slug);
   assert.equal(withEgress.length, 1);
-  assert.deepEqual(withEgress[0]!.egress, ["egress.qm.internal"]);
-  assert.equal(withEgress[0]!.tags["qm-egress"], "proxy");
+  assert.deepEqual(withEgress[0]!.egress, ["egress.cos.internal"]);
+  assert.equal(withEgress[0]!.tags["cos-egress"], "proxy");
   const h2 = await proxied.provision(scope);
   assert.equal(h2.id, h.id);
   assert.equal(h2.env, undefined);
-  const still = fake.bodies().filter((b) => b.phase === "running" && b.tags["qm-scope"] === slug);
+  const still = fake.bodies().filter((b) => b.phase === "running" && b.tags["cos-scope"] === slug);
   assert.equal(still.length, 1);
-  assert.equal(still[0]!.tags["qm-egress"], "proxy");
+  assert.equal(still[0]!.tags["cos-egress"], "proxy");
 });
 
 test("a tokened turn on an open body rotates it into the proxy pin", async () => {
-  const proxied = make({ egressProxyUrl: "https://egress.qm.internal:48080" });
+  const proxied = make({ egressProxyUrl: "https://egress.cos.internal:48080" });
   const h = await proxied.provision(scope);
   assert.equal(h.env, undefined);
-  const open = fake.bodies().filter((b) => b.phase === "running" && b.tags["qm-scope"] === slug);
-  assert.equal(open[0]!.tags["qm-egress"], "open");
+  const open = fake.bodies().filter((b) => b.phase === "running" && b.tags["cos-scope"] === slug);
+  assert.equal(open[0]!.tags["cos-egress"], "open");
   const h2 = await proxied.provision(scope, { egressToken: "tok-2" });
   assert.notEqual(h2.id, h.id);
-  assert.match(h2.env?.HTTPS_PROXY ?? "", /x:tok-2@egress\.qm\.internal/);
-  const pinned = fake.bodies().filter((b) => b.phase === "running" && b.tags["qm-scope"] === slug);
+  assert.match(h2.env?.HTTPS_PROXY ?? "", /x:tok-2@egress\.cos\.internal/);
+  const pinned = fake.bodies().filter((b) => b.phase === "running" && b.tags["cos-scope"] === slug);
   assert.equal(pinned.length, 1);
-  assert.equal(pinned[0]!.tags["qm-egress"], "proxy");
+  assert.equal(pinned[0]!.tags["cos-egress"], "proxy");
 });
 
 test("process sessions capability works end to end", async () => {
@@ -170,7 +170,7 @@ test("restartComputer replaces the body but keeps the home volume", async () => 
   assert.deepEqual(await sandbox.computerStatus!(scope), { machine: "running", guestResponsive: true });
 });
 
-const liveMemory = () => fake.bodies().find((b) => b.phase === "running" && b.tags["qm-scope"] === slug)?.memory;
+const liveMemory = () => fake.bodies().find((b) => b.phase === "running" && b.tags["cos-scope"] === slug)?.memory;
 
 test("bodies are created at the computer's memory size, else the cluster default", async () => {
   await sandbox.provision(scope);
@@ -217,7 +217,7 @@ test("destroy waits for a slowly terminating body before deleting its volume", a
 
 test("restart and egress rotation drain the old body before mounting the volume again", async () => {
   fake = installFakePorter({ terminateLag: 1 });
-  const proxied = make({ egressProxyUrl: "https://egress.qm.internal:48080" });
+  const proxied = make({ egressProxyUrl: "https://egress.cos.internal:48080" });
   const h1 = await proxied.provision(scope);
   await proxied.writeFile(h1, "keep.txt", "kept");
   await proxied.restartComputer!(scope);
@@ -227,20 +227,20 @@ test("restart and egress rotation drain the old body before mounting the volume 
   assert.equal(await proxied.readFile(h2, "keep.txt"), "kept");
   const running = fake.bodies().filter((b) => b.phase === "running");
   assert.equal(running.length, 1);
-  assert.equal(running[0]!.tags["qm-egress"], "proxy");
+  assert.equal(running[0]!.tags["cos-egress"], "proxy");
 });
 
 test("scratch bodies without an egress token stay open even when a proxy is configured", async () => {
-  const proxied = make({ egressProxyUrl: "https://egress.qm.internal:48080" });
+  const proxied = make({ egressProxyUrl: "https://egress.cos.internal:48080" });
   const h = await proxied.provision(scope, { scratch: { key: "k-open" } });
   assert.equal(h.env, undefined);
   const body = fake.bodies().find((b) => b.name === h.id)!;
-  assert.equal(body.tags["qm-egress"], "open");
+  assert.equal(body.tags["cos-egress"], "open");
   assert.equal(body.egress, undefined);
   await proxied.teardown(h);
   const hp = await proxied.provision(scope, { scratch: { key: "k-proxy" }, egressToken: "tok" });
   assert.match(hp.env?.HTTPS_PROXY ?? "", /tok@/);
-  assert.deepEqual(fake.bodies().find((b) => b.name === hp.id)!.egress, ["egress.qm.internal"]);
+  assert.deepEqual(fake.bodies().find((b) => b.name === hp.id)!.egress, ["egress.cos.internal"]);
 });
 
 test("a running body past the first list page is still found", async () => {
@@ -270,11 +270,11 @@ test("coldStart tracks whether the home volume was just created", async () => {
 });
 
 test("scratch bodies never share across egress modes", async () => {
-  const proxied = make({ egressProxyUrl: "https://egress.qm.internal:48080" });
+  const proxied = make({ egressProxyUrl: "https://egress.cos.internal:48080" });
   const open = await proxied.provision(scope, { scratch: { key: "shared" } });
   const locked = await proxied.provision(scope, { scratch: { key: "shared" }, egressToken: "tok" });
   assert.notEqual(open.id, locked.id);
-  assert.deepEqual(fake.bodies().find((b) => b.name === locked.id)!.egress, ["egress.qm.internal"]);
+  assert.deepEqual(fake.bodies().find((b) => b.name === locked.id)!.egress, ["egress.cos.internal"]);
   await proxied.teardown(open);
   await proxied.teardown(locked);
   assert.equal(fake.bodies().filter((b) => b.phase === "running").length, 0);
@@ -283,7 +283,7 @@ test("scratch bodies never share across egress modes", async () => {
 test("a computer's chosen image is used for its bodies, including after a restart", async () => {
   const images: unknown[] = [];
   const s = make({
-    image: "qm-base:1",
+    image: "cos-base:1",
     imageFor: async (id: string) => (id === scope ? "toolchain:1" : undefined),
     client: {
       ...fake.client,
@@ -299,5 +299,5 @@ test("a computer's chosen image is used for its bodies, including after a restar
   await s.provision(scope);
   await s.restartComputer!(scope);
   await s.provision(scopeId("personal", "other"));
-  assert.deepEqual(images, ["toolchain:1", "toolchain:1", "qm-base:1"]);
+  assert.deepEqual(images, ["toolchain:1", "toolchain:1", "cos-base:1"]);
 });
