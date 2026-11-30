@@ -39,7 +39,7 @@ test("exemplar (piratey X-link): the worker gets the standing order verbatim and
         },
       ],
       "slack",
-      { name: "qm", mentionId: "UBOT" },
+      { name: "cos", mentionId: "UBOT" },
     );
 
     const deadline = Date.now() + 5_000;
