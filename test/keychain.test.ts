@@ -541,7 +541,7 @@ test("standing grants are reusable, revocable, and die with the credential", asy
     ownerId: "U1",
     audienceScopeId: "channel:C1",
     mode: "standing",
-    purpose: "gh in this channel for qm PRs",
+    purpose: "gh in this channel for cos PRs",
   });
 
   assert.equal((await k.materializeStanding("channel:C1")).length, 1);
