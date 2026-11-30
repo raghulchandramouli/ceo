@@ -52,7 +52,7 @@ test("app proxy preserves uploads and app headers while stripping identity and h
           "x-signature": "forged",
           "x-as-principal": "admin",
           "x-agent-capability": "forged",
-          "x-qm-client-ip": "203.0.113.66",
+          "x-cos-client-ip": "203.0.113.66",
           connection: "x-remove-me",
           "x-remove-me": "secret",
           cookie: "portal_session=test",
@@ -79,8 +79,8 @@ test("app proxy preserves uploads and app headers while stripping identity and h
   assert.equal(body.headers["if-match"], '"version-2"');
   assert.equal(body.headers["x-app-key"], "app-key");
   assert.equal(body.headers.cookie, "portal_session=test");
-  assert.equal(body.headers["x-qm-app-host"], "1");
-  assert.equal(body.headers["x-qm-client-ip"], "198.51.100.1", "the gateway, not the visitor, supplies the client IP");
+  assert.equal(body.headers["x-cos-app-host"], "1");
+  assert.equal(body.headers["x-cos-client-ip"], "198.51.100.1", "the gateway, not the visitor, supplies the client IP");
   for (const header of ["x-signature", "x-as-principal", "x-agent-capability", "x-remove-me"])
     assert.equal(body.headers[header], undefined);
 });
@@ -98,7 +98,7 @@ test("app proxy relays WebSocket upgrades to the app host with identity headers 
         "sec-websocket-key": "dGhlIHNhbXBsZSBub25jZQ==",
         "sec-websocket-version": "13",
         "x-agent-capability": "forged",
-        "x-qm-client-ip": "203.0.113.66",
+        "x-cos-client-ip": "203.0.113.66",
       },
     });
     req.on("upgrade", (res, socket) => {
@@ -116,7 +116,7 @@ test("app proxy relays WebSocket upgrades to the app host with identity headers 
   const headers = upgrades[0]!;
   assert.equal(headers.upgrade, "websocket");
   assert.equal(headers["sec-websocket-key"], "dGhlIHNhbXBsZSBub25jZQ==");
-  assert.equal(headers["x-qm-app-host"], "1");
-  assert.equal(headers["x-qm-client-ip"], "198.51.100.1");
+  assert.equal(headers["x-cos-app-host"], "1");
+  assert.equal(headers["x-cos-client-ip"], "198.51.100.1");
   assert.equal(headers["x-agent-capability"], undefined);
 });
