@@ -83,7 +83,7 @@ export async function startMcpTestServer(
 
   function mcpServer(): Server {
     const server = new Server(
-      { name: "qm-test", version: "1.0.0", ...(opts.description ? { description: opts.description } : {}) },
+      { name: "cos-test", version: "1.0.0", ...(opts.description ? { description: opts.description } : {}) },
       { capabilities: { tools: {} }, ...(opts.instructions ? { instructions: opts.instructions } : {}) },
     );
     server.setRequestHandler(ListToolsRequestSchema, (req) => {
@@ -95,7 +95,7 @@ export async function startMcpTestServer(
       const { name } = req.params;
       if (!tools.some((tool) => tool.name === name))
         throw new McpError(ErrorCode.InvalidParams, `Unknown tool: ${name}`);
-      const { authorization, "x-qm-actor": actor } = extra.requestInfo?.headers ?? {};
+      const { authorization, "x-cos-actor": actor } = extra.requestInfo?.headers ?? {};
       const args = req.params.arguments ?? {};
       return (
         opts.call?.(
@@ -147,9 +147,9 @@ export async function startMcpTestServer(
       path,
       ...(parsed?.method ? { rpc: parsed.method } : {}),
       ...(authorization ? { authorization } : {}),
-      aliases: req.headers["x-qm-actor-aliases"] as string | undefined,
-      ...(typeof req.headers["x-qm-actor"] === "string" ? { actor: req.headers["x-qm-actor"] } : {}),
-      ...(typeof req.headers["x-qm-approval"] === "string" ? { approval: req.headers["x-qm-approval"] } : {}),
+      aliases: req.headers["x-cos-actor-aliases"] as string | undefined,
+      ...(typeof req.headers["x-cos-actor"] === "string" ? { actor: req.headers["x-cos-actor"] } : {}),
+      ...(typeof req.headers["x-cos-approval"] === "string" ? { approval: req.headers["x-cos-approval"] } : {}),
     });
     if (!authorized(authorization)) {
       return json(res, 401, { error: "unauthorized" }, { "www-authenticate": 'Bearer error="invalid_token"' });
