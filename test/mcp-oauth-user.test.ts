@@ -46,7 +46,7 @@ test("oauth-user servers register a PKCE public client that exchanges and refres
   const client = await resolve("orders", {});
   assert.equal(client.secret, "");
   const consent = new URL(
-    authorizeUrl("orders", { redirectUri: "https://qm/cb", state: "s", client, codeChallenge: "cc" }),
+    authorizeUrl("orders", { redirectUri: "https://cos/cb", state: "s", client, codeChallenge: "cc" }),
   );
   assert.equal(consent.origin + consent.pathname, "https://id.example.com/authorize");
   assert.equal(consent.searchParams.get("client_id"), "public-client");
@@ -63,7 +63,7 @@ test("oauth-user servers register a PKCE public client that exchanges and refres
       json: async () => ({ access_token: `a${bodies.length}`, refresh_token: "r", expires_in: 60 }),
     };
   };
-  const { hosts, token } = await exchangeCode("orders", "code", "https://qm/cb", {
+  const { hosts, token } = await exchangeCode("orders", "code", "https://cos/cb", {
     client,
     fetchImpl,
     codeVerifier: "v",
@@ -101,7 +101,7 @@ test("oauth-user tools offer a sign-in link until the caller connects, then use 
       connectorAccessToken: async (_host, principalId) => tokens.get(principalId) ?? null,
       connectorTokenStatus: async (_host, principalId) => ({ connected: tokens.has(principalId) }),
     },
-    signInUrl: (id) => `https://qm.example/connect/${id}/self-connect`,
+    signInUrl: (id) => `https://cos.example/connect/${id}/self-connect`,
   });
   t.after(() => {
     service.close();
@@ -117,7 +117,7 @@ test("oauth-user tools offer a sign-in link until the caller connects, then use 
   assert.equal(mcp.requests.length, 0, "no unauthenticated discovery");
   assert.match(
     await service.call("orders_sign_in", {}, "internal:alice"),
-    /\[Connect Orders\]\(https:\/\/qm\.example\/connect\/orders\/self-connect\)/,
+    /\[Connect Orders\]\(https:\/\/cos\.example\/connect\/orders\/self-connect\)/,
   );
 
   tokens.set("internal:alice", "alice-token");
