@@ -48,7 +48,7 @@ test("the security screen proxy sends the neutral classifier contract and maps i
     metadata: {
       origin: "automation",
       surface: "webhook",
-      qm: { request_id: "request-1", input_index: 0, chunk_index: 0, chunk_count: 1 },
+      cos: { request_id: "request-1", input_index: 0, chunk_index: 0, chunk_count: 1 },
       "example-screen": { request_id: "request-1", input_index: 0, chunk_index: 0, chunk_count: 1 },
     },
   });
@@ -57,7 +57,7 @@ test("the security screen proxy sends the neutral classifier contract and maps i
 test("the security screen proxy classifies long input in overlapping bounded windows", async () => {
   const bodies: Array<{
     text: string;
-    metadata: { qm: { request_id: string; input_index: number; chunk_index: number; chunk_count: number } };
+    metadata: { cos: { request_id: string; input_index: number; chunk_index: number; chunk_count: number } };
   }> = [];
   let active = 0;
   let maxActive = 0;
@@ -102,22 +102,22 @@ test("the security screen proxy classifies long input in overlapping bounded win
       truncated: false,
     });
   }
-  const ordered = bodies.toSorted((a, b) => a.metadata.qm.chunk_index - b.metadata.qm.chunk_index);
+  const ordered = bodies.toSorted((a, b) => a.metadata.cos.chunk_index - b.metadata.cos.chunk_index);
   assert.equal(ordered[0]!.text.slice(-256), ordered[1]!.text.slice(0, 256));
   assert.ok(
     ordered.every(
       (body, index) =>
-        body.metadata.qm.request_id === ordered[0]!.metadata.qm.request_id &&
-        body.metadata.qm.input_index === 0 &&
-        body.metadata.qm.chunk_index === index &&
-        body.metadata.qm.chunk_count === 12,
+        body.metadata.cos.request_id === ordered[0]!.metadata.cos.request_id &&
+        body.metadata.cos.input_index === 0 &&
+        body.metadata.cos.chunk_index === index &&
+        body.metadata.cos.chunk_count === 12,
     ),
   );
   assert.ok(
     ordered.every(
       (body) =>
         JSON.stringify((body.metadata as Record<string, unknown>)["example-screen"]) ===
-        JSON.stringify(body.metadata.qm),
+        JSON.stringify(body.metadata.cos),
     ),
   );
 });
@@ -215,8 +215,8 @@ test("the security screen proxy aborts sibling chunks after a terminal failure",
     token: "test-token",
     timeoutMs: 100,
     fetch: async (_input, init) => {
-      const body = JSON.parse(String(init?.body)) as { metadata: { qm: { chunk_index: number } } };
-      const index = body.metadata.qm.chunk_index;
+      const body = JSON.parse(String(init?.body)) as { metadata: { cos: { chunk_index: number } } };
+      const index = body.metadata.cos.chunk_index;
       started.push(index);
       if (started.length === 2) ready();
       await bothStarted;
