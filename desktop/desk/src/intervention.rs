@@ -15,8 +15,8 @@ use std::sync::{mpsc, Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-const TAP_HELP: &str = "In System Settings > Privacy & Security, turn on QM under Input Monitoring and Accessibility, \
-then quit and reopen QM. If QM runs from Downloads, move it to Applications first.";
+const TAP_HELP: &str = "In System Settings > Privacy & Security, turn on COS under Input Monitoring and Accessibility, \
+then quit and reopen COS. If COS runs from Downloads, move it to Applications first.";
 
 type ReleaseKeyFocus = unsafe extern "C" fn(u32) -> i32;
 type GetFrontProcess = unsafe extern "C" fn(*mut ProcessSerialNumber) -> i16;
