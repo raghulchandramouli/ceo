@@ -316,7 +316,7 @@ test("set_standing_order writes the channel policy the ambient judge reads (reco
 
 test("successful Slack reads preserve partial-context and rate-limit guidance in model tool results", async () => {
   const guidance =
-    "Some context is missing. Slack history is rate-limited; retry in 60 seconds or set up your own Slack app at https://qm.test/admin/?setup=slack";
+    "Some context is missing. Slack history is rate-limited; retry in 60 seconds or set up your own Slack app at https://cos.test/admin/?setup=slack";
   const tool = surfaceTool({
     async readThread() {
       return { ok: true, messages: [{ text: "available thread context" }], message: guidance };
