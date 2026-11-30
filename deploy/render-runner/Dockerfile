@@ -11,10 +11,10 @@ RUN ARCH="$(uname -m)" && case "$ARCH" in \
   && tar -xzf /tmp/litestream.tgz -C /usr/local/bin litestream \
   && rm /tmp/litestream.tgz \
   && litestream version
-COPY start.mjs sqlite.mjs /opt/qm/
+COPY start.mjs sqlite.mjs /opt/cos/
 WORKDIR /app
 RUN chown -R app:app /app
 ENV PORT=8080
 EXPOSE 8080
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["node", "/opt/qm/start.mjs"]
+CMD ["node", "/opt/cos/start.mjs"]
