@@ -48,6 +48,6 @@ export const SHARE_JS = String.raw`
     shareDialog.focus();
   });
   share.addEventListener("load", () => {
-    if (shareDialog.open) share.contentWindow.postMessage({ type: "qm:theme-request" }, portalOrigin);
+    if (shareDialog.open) share.contentWindow.postMessage({ type: "cos:theme-request" }, portalOrigin);
   });
 `;
