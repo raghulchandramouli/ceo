@@ -29,7 +29,7 @@ function reqEnv(name: string): string {
 async function main(): Promise<void> {
   const region = process.env.AWS_SANDBOX_REGION ?? process.env.AWS_REGION ?? "us-west-2";
   const profile = process.env.AWS_SANDBOX_PROFILE;
-  const imageName = process.env.AWS_SANDBOX_IMAGE ?? "qm-microvm-sandbox";
+  const imageName = process.env.AWS_SANDBOX_IMAGE ?? "cos-microvm-sandbox";
   const bucket = reqEnv("AWS_SANDBOX_BUILD_BUCKET");
   const buildRoleArn = reqEnv("AWS_SANDBOX_BUILD_ROLE_ARN");
   const baseImageArn = process.env.AWS_SANDBOX_BASE_IMAGE_ARN ?? `arn:aws:lambda:${region}:aws:microvm-image:al2023-1`;
