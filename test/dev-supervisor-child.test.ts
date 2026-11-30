@@ -25,7 +25,7 @@ function spec(lock: string, port: number, extraArgs: string[] = []): ChildSpec {
 }
 
 test("child starts, reports ready via log pattern, and stops with the port released", async () => {
-  const lock = mkdtempSync(join(tmpdir(), "qm-child-"));
+  const lock = mkdtempSync(join(tmpdir(), "cos-child-"));
   const port = await freePort();
   const child = new Child(
     spec(lock, port),
@@ -45,7 +45,7 @@ test("child starts, reports ready via log pattern, and stops with the port relea
 });
 
 test("a crashed child is auto-restarted with backoff", async () => {
-  const lock = mkdtempSync(join(tmpdir(), "qm-child-"));
+  const lock = mkdtempSync(join(tmpdir(), "cos-child-"));
   const port = await freePort();
   const crashes: number[] = [];
   const child = new Child(
@@ -66,7 +66,7 @@ test("a crashed child is auto-restarted with backoff", async () => {
 });
 
 test("startup leaves occupied ports untouched and retries after they become free", async () => {
-  const lock = mkdtempSync(join(tmpdir(), "qm-child-"));
+  const lock = mkdtempSync(join(tmpdir(), "cos-child-"));
   const port = await freePort();
   const server = createServer();
   await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
@@ -112,7 +112,7 @@ test("port availability rejects IPv6 listeners", async () => {
 });
 
 test("stop escalates to SIGKILL for a TERM-ignoring child", async () => {
-  const lock = mkdtempSync(join(tmpdir(), "qm-child-"));
+  const lock = mkdtempSync(join(tmpdir(), "cos-child-"));
   const port = await freePort();
   const child = new Child(
     spec(lock, port, ["--ignoreTerm"]),
@@ -130,7 +130,7 @@ test("stop escalates to SIGKILL for a TERM-ignoring child", async () => {
 });
 
 test("port ownership excludes clients connected to the listener", async () => {
-  const lock = mkdtempSync(join(tmpdir(), "qm-child-"));
+  const lock = mkdtempSync(join(tmpdir(), "cos-child-"));
   const port = await freePort();
   const child = new Child(
     spec(lock, port),
