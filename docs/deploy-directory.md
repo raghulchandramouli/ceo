@@ -1,10 +1,10 @@
 # Deployment directory contract
 
-Contract v1 makes a QM deployment a committed, portable directory. The `qm` CLI is the only interpreter of that directory: it validates the same inputs it uses to render containers, task definitions, secret routing, and the agent-computer layer.
+Contract v1 makes a COS deployment a committed, portable directory. The `cos` CLI is the only interpreter of that directory: it validates the same inputs it uses to render containers, task definitions, secret routing, and the agent-computer layer.
 
 ## Layout
 
-`package.json` pins the `@yc-software/qm` deployment engine at the exact version that scaffolded the directory, so the directory records which CLI interprets it rather than drifting with whatever version an operator has installed; `contract: 1` remains only the compatibility floor. `package-lock.json` records the installed artifact. `qm.config.jsonc` is the deployment config. `deployment.md` and `.codex/skills/deploy-qm/` are materialized package assets an operator can hand to an agent. `sandbox/` adds tools and skills to agent computers; `plugins/` adds services; `.env.example` documents the computed secret names; `.env` supplies local values and is never committed. `qm init` writes `slack-app-manifest.yml` for the optional Socket Mode bot. It also writes `slack-sso-manifest.yml` only when the portal is configured to use Slack OpenID. `qm slack render` refreshes the applicable manifests after `publicUrl` changes, and `qm outputs` returns their creation links and the web coordinates. `qm init --target aws` also vendors the reference `infra/` Terraform module and its derived `terraform.tfvars`; the copy belongs to the deployment after generation. Init never overwrites an existing deployment config.
+`package.json` pins the `@yc-software/cos` deployment engine at the exact version that scaffolded the directory, so the directory records which CLI interprets it rather than drifting with whatever version an operator has installed; `contract: 1` remains only the compatibility floor. `package-lock.json` records the installed artifact. `cos.config.jsonc` is the deployment config. `deployment.md` and `.codex/skills/deploy-cos/` are materialized package assets an operator can hand to an agent. `sandbox/` adds tools and skills to agent computers; `plugins/` adds services; `.env.example` documents the computed secret names; `.env` supplies local values and is never committed. `cos init` writes `slack-app-manifest.yml` for the optional Socket Mode bot. It also writes `slack-sso-manifest.yml` only when the portal is configured to use Slack OpenID. `cos slack render` refreshes the applicable manifests after `publicUrl` changes, and `cos outputs` returns their creation links and the web coordinates. `cos init --target aws` also vendors the reference `infra/` Terraform module and its derived `terraform.tfvars`; the copy belongs to the deployment after generation. Init never overwrites an existing deployment config.
 
 The sandbox layout is:
 
@@ -40,7 +40,7 @@ The proxy endpoint receives one or more HTTPS `POST`s per bounded classification
   "metadata": {
     "surface": "webhook",
     "origin": "automation",
-    "qm": {
+    "cos": {
       "request_id": "uuid",
       "input_index": 0,
       "chunk_index": 0,
@@ -78,7 +78,7 @@ The same token turns on `GET /v1/apps/export?principalId=<id>`, so an external d
 
 First-party services publish a typed `SecretSpec` schema. The CLI combines the enabled services and feature predicates with plugin `secrets` and `sandbox.secretEnv` to form the computed secret set. That same schema determines which task receives each secret. Core validates its own required runtime secrets at production boot.
 
-`init` renders the set as `.env.example`; that file has names and descriptions, never values, and is not an input to deployment. Operators place values in gitignored `.env`. Docker reads the file locally. `qm secrets push` uploads supplied operator-managed values to Fly secrets or AWS Secrets Manager without printing them. Terraform owns `DATABASE_URL` on AWS because it owns RDS. `doctor` treats missing and placeholder required values as failures and reports absent optional plugin secrets without blocking deployment.
+`init` renders the set as `.env.example`; that file has names and descriptions, never values, and is not an input to deployment. Operators place values in gitignored `.env`. Docker reads the file locally. `cos secrets push` uploads supplied operator-managed values to Fly secrets or AWS Secrets Manager without printing them. Terraform owns `DATABASE_URL` on AWS because it owns RDS. `doctor` treats missing and placeholder required values as failures and reports absent optional plugin secrets without blocking deployment.
 
 ## Tool descriptors
 
@@ -106,13 +106,13 @@ When `sandbox/` exists, every `up` sends its descriptors and complete text skill
 
 The sandbox handoff is a layer content hash. Sprites boxes boot the platform's stock image; the layer's tool descriptors and skills arrive through the deployment-layer sync. AWS with `sandbox.backend: "aws"` (or no sandbox block) uses `infra build-image` to package the guest agent as a Lambda MicroVM image and records its immutable image version and execution role. Service task definitions use immutable pins, not mutable tags.
 
-Postgres stores create their tables lazily with idempotent DDL through the shared pool. The Terraform module creates RDS and its `DATABASE_URL` secret. On AWS, `up` records a point-in-time restore point before its first mutation — refusing an unavailable database, one whose automated-backup retention is below `aws.dbRetentionMinDays` (default 1), or one whose `LatestRestorableTime` lags more than `QM_AWS_DB_MAX_RESTORE_LAG_MS` (default 10 minutes) — timestamped in the deployment manifest it precedes, and re-checked after the roll (a note while the backup stream is still inside the allowed lag, a loud warning once the restore point has gone uncovered longer than that, since a point is restorable only once the stream covers it and only within the retention window); `aws.predeployDbSnapshot: false` opts a deployment out. Restore remains operator-run: `rollback` prints the restore point (or the legacy snapshot on older manifests) alongside the code it rolls back.
+Postgres stores create their tables lazily with idempotent DDL through the shared pool. The Terraform module creates RDS and its `DATABASE_URL` secret. On AWS, `up` records a point-in-time restore point before its first mutation — refusing an unavailable database, one whose automated-backup retention is below `aws.dbRetentionMinDays` (default 1), or one whose `LatestRestorableTime` lags more than `COS_AWS_DB_MAX_RESTORE_LAG_MS` (default 10 minutes) — timestamped in the deployment manifest it precedes, and re-checked after the roll (a note while the backup stream is still inside the allowed lag, a loud warning once the restore point has gone uncovered longer than that, since a point is restorable only once the stream covers it and only within the retention window); `aws.predeployDbSnapshot: false` opts a deployment out. Restore remains operator-run: `rollback` prints the restore point (or the legacy snapshot on older manifests) alongside the code it rolls back.
 
 ## Targets and prerequisites
 
 | Requirement                                                                                |                          Docker |                             Fly |                                             AWS |
 | ------------------------------------------------------------------------------------------ | ------------------------------: | ------------------------------: | ----------------------------------------------: |
-| Node 24 and `qm` CLI                                                                       |                             yes |                             yes |                                             yes |
+| Node 24 and `cos` CLI                                                                      |                             yes |                             yes |                                             yes |
 | Docker daemon                                                                              |                             yes |                      build path |                       image transfer/build path |
 | Agent-computer image and credentials                                                       |      Fly app for real execution |        Fly app and scoped token | Lambda MicroVM image/version and execution role |
 | Slack bot app created from generated manifest, bot token, app token                        |              when Slack enabled |              when Slack enabled |                              when Slack enabled |
@@ -121,40 +121,40 @@ Postgres stores create their tables lazily with idempotent DDL through the share
 | Postgres                                                                                   | local container or supplied DSN |       Fly Postgres/supplied DSN |                                   Terraform RDS |
 | AWS credentials, ECS/ECR/RDS/ALB/Cloud Map, exact GitHub OIDC trust                        |                              no |                              no |                                             yes |
 
-`doctor` checks target resources read-only. When user-owned CI is requested, the AWS account must already have the account-level GitHub provider at `arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com`; check it with `aws iam get-open-id-connect-provider --open-id-connect-provider-arn <arn>` and, if absent, have an account administrator run `aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com --client-id-list sts.amazonaws.com`. The AWS doctor verifies ECS, ECR, RDS, CloudFront-to-ALB routing, the deploy role and its exact operator-owned GitHub repository plus configured branch or environment trust, required secret values, and the Lambda MicroVM image pin. Environment-based trust must be paired with GitHub deployment-branch restrictions because its OIDC subject does not contain a branch. Fork pull requests cannot assume the deploy role. No workflow in the qm source repository deploys a production stack.
+`doctor` checks target resources read-only. When user-owned CI is requested, the AWS account must already have the account-level GitHub provider at `arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com`; check it with `aws iam get-open-id-connect-provider --open-id-connect-provider-arn <arn>` and, if absent, have an account administrator run `aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com --client-id-list sts.amazonaws.com`. The AWS doctor verifies ECS, ECR, RDS, CloudFront-to-ALB routing, the deploy role and its exact operator-owned GitHub repository plus configured branch or environment trust, required secret values, and the Lambda MicroVM image pin. Environment-based trust must be paired with GitHub deployment-branch restrictions because its OIDC subject does not contain a branch. Fork pull requests cannot assume the deploy role. No workflow in the cos source repository deploys a production stack.
 
 ## Commands, conformance, and versioning
 
 The normal gate order is `check`, `doctor`, `plan`, `up --yes`, then `check --live`. On AWS with MicroVM sandboxes, `infra build-image` precedes `plan`. First-party services come from the package's matching image manifest; `--build-from` explicitly builds modified services from a source fork or contributor checkout; use the checkout's CLI when changing deployment logic too. `check` is static and has JSON output keyed to clause ids. `doctor` makes read-only external checks. `plan` renders without mutation. On AWS, rollback restores the prior recorded deployment manifest as one unit under the deployment lease; `--to` selects another complete manifest by manifest id or recorded release label. Because rollback restores code and configuration but never data, it prints the pre-deploy database point-in-time restore timestamp recorded on the deployment it rolls back (or the legacy snapshot for older manifests). On Render, rollback builds and deploys the selected commit with the current service settings and secret values. It can take as long as a normal deployment. `--to` selects a recorded release by label, commit, or deploy ID, or selects a full commit. Without `--to`, an interrupted rollback resumes its saved target. An explicit `--to` replaces that target and deploys all services in the selected release. Render accepts operator-owned HTTPS origins for `publicUrl` and `apiUrl` and manages them as Render custom domains. Fly and Docker do not claim rollback.
 
-Render Sandboxes require `DATABASE_URL` in production, including when credentials enable Render as a secondary backend. They also require `RENDER_SANDBOX_IMAGE`, which `qm up` sets from `sandbox.baseImage` or the package's pinned sandbox base; a CLI built from source pins none, so set `sandbox.baseImage` there. `SANDBOX_TIMEOUT_SEC` must stay at least 60 seconds below the 24-hour lifetime of disposable Render sandboxes whenever Render is enabled. Unconfirmed resource and storage-job submissions remain pending until Render reports their result. A retry or purge stops while a submission is unresolved. A crash before submission can require operator reconciliation; clear a pending record only after its outcome is confirmed.
+Render Sandboxes require `DATABASE_URL` in production, including when credentials enable Render as a secondary backend. They also require `RENDER_SANDBOX_IMAGE`, which `cos up` sets from `sandbox.baseImage` or the package's pinned sandbox base; a CLI built from source pins none, so set `sandbox.baseImage` there. `SANDBOX_TIMEOUT_SEC` must stay at least 60 seconds below the 24-hour lifetime of disposable Render sandboxes whenever Render is enabled. Unconfirmed resource and storage-job submissions remain pending until Render reports their result. A retry or purge stops while a submission is unresolved. A crash before submission can require operator reconciliation; clear a pending record only after its outcome is confirmed.
 
-AWS `aws.dbInstanceClass` selects the RDS class rendered as `db_instance_class` and defaults to `db.t4g.small`. Operators set `db_backup_retention_days` in `infra/terraform.tfvars` to override its 35-day default. `aws.dbRetentionMinDays` is separate: it is the minimum retention that `qm up` accepts for its restore-point safety check and does not configure RDS. Before applying, the account must permit the chosen class and retention in the selected region and account plan; AWS availability and plan restrictions vary, and the rest of the deployment is not guaranteed to fit any free tier.
+AWS `aws.dbInstanceClass` selects the RDS class rendered as `db_instance_class` and defaults to `db.t4g.small`. Operators set `db_backup_retention_days` in `infra/terraform.tfvars` to override its 35-day default. `aws.dbRetentionMinDays` is separate: it is the minimum retention that `cos up` accepts for its restore-point safety check and does not configure RDS. Before applying, the account must permit the chosen class and retention in the selected region and account plan; AWS availability and plan restrictions vary, and the rest of the deployment is not guaranteed to fit any free tier.
 
-Upgrading the CLI alone does not update vendored Terraform. Existing deployments must preserve their customized Terraform and tfvars, copy only the validated `db_instance_class` variable (including its `db.t4g.small` default) from the current `infra/variables.tf` scaffold, and change only the RDS assignment to `instance_class = var.db_instance_class` before setting `aws.dbInstanceClass`; then run `qm infra render` and review the Terraform plan before applying.
+Upgrading the CLI alone does not update vendored Terraform. Existing deployments must preserve their customized Terraform and tfvars, copy only the validated `db_instance_class` variable (including its `db.t4g.small` default) from the current `infra/variables.tf` scaffold, and change only the RDS assignment to `instance_class = var.db_instance_class` before setting `aws.dbInstanceClass`; then run `cos infra render` and review the Terraform plan before applying.
 
-AWS `up` is mutually excluded by a DynamoDB lease, verifies RDS continuous backups and records the exact pre-mutation restore point, registers digest-pinned task definitions, enables the ECS circuit breaker, updates services, and waits stable. AWS `check --live` compares environment, secret routing, task definitions, and the configured release label in both directions. Fly `check --live` verifies every configured workload has a live image-bearing machine and the public health endpoint responds. `qm conformance` remains the later cross-check between the static contract and core's resolved deployment-layer descriptors.
+AWS `up` is mutually excluded by a DynamoDB lease, verifies RDS continuous backups and records the exact pre-mutation restore point, registers digest-pinned task definitions, enables the ECS circuit breaker, updates services, and waits stable. AWS `check --live` compares environment, secret routing, task definitions, and the configured release label in both directions. Fly `check --live` verifies every configured workload has a live image-bearing machine and the public health endpoint responds. `cos conformance` remains the later cross-check between the static contract and core's resolved deployment-layer descriptors.
 
-The semver-stable `@yc-software/qm/contract` export contains only config loading, layer validation/parsing, env derivation, approval compilation, and the contract version; AWS task rendering joins it with the AWS backend. A new incompatible directory shape increments the contract major. A CLI may add optional fields within a major.
+The semver-stable `@yc-software/cos/contract` export contains only config loading, layer validation/parsing, env derivation, approval compilation, and the contract version; AWS task rendering joins it with the AWS backend. A new incompatible directory shape increments the contract major. A CLI may add optional fields within a major.
 
 Built-in targets live in one registry that owns discovery, initialization files and ignores, accepted deploy flags, backend creation, and provider output coordinates. To add one, implement that provider contract and backend lifecycle (`up`, status, logs, down, rollback, doctor, secret delivery, and live checking), add a namespaced config block and templates, render through the shared environment and secret pipelines, document prerequisites honestly, and add conformance fixtures. Loading arbitrary provider packages at runtime is outside contract v1.
 
 ## Clause status
 
-| Clause                            | Status         | Verifier                                                                         |
-| --------------------------------- | -------------- | -------------------------------------------------------------------------------- |
-| `config.v1`                       | ENFORCED       | `loadConfigAt`, `qm check`                                                       |
-| `config.no-secret-values`         | ENFORCED       | `qm check`                                                                       |
-| `secrets.computed-set`            | ENFORCED       | typed schema, `qm check`                                                         |
-| `sandbox.descriptors`             | ENFORCED       | `validateSandboxLayer`, core PUT validation                                      |
-| `sandbox.approvals-tighten`       | ENFORCED       | descriptor parsers, command-policy composition                                   |
-| `runtime.layer-resolved`          | ENFORCED       | deployment-layer store/API and core PUT validation, `qm conformance` cross-check |
-| `aws.rendered-task`               | ENFORCED       | `renderTaskDefinition`, AWS `plan`/`up`, digest and task-diff tests              |
-| `aws.live-drift`                  | ENFORCED       | `qm check --live`, bidirectional task/environment/secret/release checks          |
-| `sandbox.egress`                  | VALIDATED-ONLY | wildcard/host warnings in `qm check`; no runtime enforcement claimed             |
-| `sandbox.aws-substrate`           | ENFORCED       | Lambda MicroVM image/version validation and live drift                           |
-| `target.provider-registry`        | ENFORCED       | provider registry and packed-artifact tests                                      |
-| `extension.deployment-data-proxy` | RESERVED       | optional env-gated org adapter; not part of contract v1                          |
+| Clause                            | Status         | Verifier                                                                          |
+| --------------------------------- | -------------- | --------------------------------------------------------------------------------- |
+| `config.v1`                       | ENFORCED       | `loadConfigAt`, `cos check`                                                       |
+| `config.no-secret-values`         | ENFORCED       | `cos check`                                                                       |
+| `secrets.computed-set`            | ENFORCED       | typed schema, `cos check`                                                         |
+| `sandbox.descriptors`             | ENFORCED       | `validateSandboxLayer`, core PUT validation                                       |
+| `sandbox.approvals-tighten`       | ENFORCED       | descriptor parsers, command-policy composition                                    |
+| `runtime.layer-resolved`          | ENFORCED       | deployment-layer store/API and core PUT validation, `cos conformance` cross-check |
+| `aws.rendered-task`               | ENFORCED       | `renderTaskDefinition`, AWS `plan`/`up`, digest and task-diff tests               |
+| `aws.live-drift`                  | ENFORCED       | `cos check --live`, bidirectional task/environment/secret/release checks          |
+| `sandbox.egress`                  | VALIDATED-ONLY | wildcard/host warnings in `cos check`; no runtime enforcement claimed             |
+| `sandbox.aws-substrate`           | ENFORCED       | Lambda MicroVM image/version validation and live drift                            |
+| `target.provider-registry`        | ENFORCED       | provider registry and packed-artifact tests                                       |
+| `extension.deployment-data-proxy` | RESERVED       | optional env-gated org adapter; not part of contract v1                           |
 
 ENFORCED means code rejects or tests the clause today. VALIDATED-ONLY means the directory is checked but runtime enforcement is explicitly absent. RESERVED names a compatibility slot without claiming implementation.
 
@@ -184,7 +184,7 @@ later reaches an app on its next deploy.
 
 The destination host, HTTP methods, and paths remain constrained by the credential
 record. If its injection configuration enables actor attestation, the broker sets
-`x-qm-actor` from the stored publisher. Caller-supplied actor headers are rejected.
+`x-cos-actor` from the stored publisher. Caller-supplied actor headers are rejected.
 The destination receives the configured credential, never the deployment token.
 
 ### Lending a publisher's connected apps to their app
@@ -232,15 +232,15 @@ vendored Terraform with the `public_paths` service attribute and
 `public_path_services` routing before enabling this setting.
 
 Preflight rejects any other listener rule unless it carries the
-`qm:operator-managed` tag. Tag a rule only when you run the service behind it
-and keep it correct yourself; qm does not check what a tagged rule matches or
+`cos:operator-managed` tag. Tag a rule only when you run the service behind it
+and keep it correct yourself; cos does not check what a tagged rule matches or
 where it sends traffic. Shared ALBs never skip rules. The deploy role needs
 `elasticloadbalancing:DescribeTags`.
 
 ### Sandbox egress proxy
 
 Add `"egress-proxy"` to `services` to deploy the sandbox egress proxy
-(`deploy/egress-proxy`) with every `qm up`, from the same release as core. It
+(`deploy/egress-proxy`) with every `cos up`, from the same release as core. It
 receives `CAPABILITY_SECRET` and `CORE_SIGNING_SECRET` from the computed secret
 set and relays its audit records to core.
 
