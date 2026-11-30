@@ -186,7 +186,7 @@ test("MCP clients, OAuth discovery, and OAuth token exchange refuse private netw
     },
   ]);
   await assert.rejects(
-    exchangeCode("internal-crm", "code", "https://qm.example/cb", {
+    exchangeCode("internal-crm", "code", "https://cos.example/cb", {
       client: { id: "public-client", secret: "", clientRef: "public:internal-crm" },
     }),
     PrivateNetworkAddressError,
