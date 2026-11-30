@@ -221,7 +221,7 @@ export function createRoutedMemoryService(opts: {
 
     async lookup(scopeId, tool, args, by, context) {
       if (!brainActsAsPerson(by, scopeId, context?.audienceScopeId))
-        throw brainRefused("Only the person, in their own DM with QM, can look things up in their brain.");
+        throw brainRefused("Only the person, in their own DM with COS, can look things up in their brain.");
       const ref = parseProviderRef(tool);
       const route = ref && brainRoutes(scopeId).find((candidate) => candidate.provider === ref.provider);
       if (!ref || !route) throw brainRefused(`${tool} isn't a tool of a brain connected to this conversation.`);
@@ -270,7 +270,7 @@ export function createRoutedMemoryService(opts: {
         const provider = route && opts.providers[parsed.provider];
         if (!route || !provider)
           throw new MemoryForgetRefused(
-            `Memory provider ${parsed.provider} doesn't serve this conversation's memory here, so QM can't forget ${ref}. Nothing was changed.`,
+            `Memory provider ${parsed.provider} doesn't serve this conversation's memory here, so COS can't forget ${ref}. Nothing was changed.`,
           );
         if (!provider.delete)
           throw new MemoryForgetRefused(
@@ -280,7 +280,7 @@ export function createRoutedMemoryService(opts: {
       });
       if (refs.length && !brainActsAsPerson(by, scopeId, context?.audienceScopeId))
         throw new MemoryForgetRefused(
-          "Only the person, in their own DM with QM, can forget a brain fact; admin, maintenance, self-service, bot and ambient changes reach the notebook only. Nothing was changed.",
+          "Only the person, in their own DM with COS, can forget a brain fact; admin, maintenance, self-service, bot and ambient changes reach the notebook only. Nothing was changed.",
         );
       if (refs.length > MAX_FACTS_PER_WRITE)
         throw new MemoryForgetRefused(
