@@ -33,7 +33,7 @@ test("core requests are named by route template and carry no URL, query or heade
   try {
     await fetch(`${base}/healthz`);
     await fetch(`${base}/v1/sessions/private-session-id?token=private-token`, {
-      headers: { "x-qm-signature": "private-signature", cookie: "private-cookie" },
+      headers: { "x-cos-signature": "private-signature", cookie: "private-cookie" },
     });
     await fetch(`${base}/v1/no-such-route/private-segment-9f3a/deep`, { method: "POST" });
     const coreRequests = () =>
