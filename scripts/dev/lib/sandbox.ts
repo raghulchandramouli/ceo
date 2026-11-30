@@ -44,7 +44,7 @@ export async function resolveSandbox(opts: {
     if (!(await ensureDockerDaemon(opts.log))) {
       throw new Error("SANDBOX_BACKEND=local requires a running Docker daemon (is Docker Desktop running?)");
     }
-    const image = opts.baseEnv.LOCAL_SANDBOX_IMAGE || "qm-sandbox-local:latest";
+    const image = opts.baseEnv.LOCAL_SANDBOX_IMAGE || "cos-sandbox-local:latest";
     if (!(await localImagePresent(image))) {
       warnings.push(
         `local sandbox image ${image} not built -- execute turns will fail until you run: npm run sandbox:local:build`,
@@ -78,7 +78,7 @@ export async function resolveSandbox(opts: {
     const e2bEnv: Record<string, string> = {
       SANDBOX_BACKEND: "e2b",
       E2B_API_KEY: e2bKey,
-      E2B_NAME_PREFIX: opts.baseEnv.E2B_NAME_PREFIX || "qmdev",
+      E2B_NAME_PREFIX: opts.baseEnv.E2B_NAME_PREFIX || "cosdev",
     };
     if (opts.baseEnv.E2B_TEMPLATE_ID) e2bEnv.E2B_TEMPLATE_ID = opts.baseEnv.E2B_TEMPLATE_ID;
     if (e2bApiUrl) e2bEnv.PUBLIC_API_URL = e2bApiUrl;
@@ -102,7 +102,7 @@ export async function resolveSandbox(opts: {
     const smolEnv: Record<string, string> = {
       SANDBOX_BACKEND: "smolmachines",
       SMOLMACHINES_TOKEN: smolToken,
-      SMOLMACHINES_NAME_PREFIX: opts.baseEnv.SMOLMACHINES_NAME_PREFIX || "qmdev",
+      SMOLMACHINES_NAME_PREFIX: opts.baseEnv.SMOLMACHINES_NAME_PREFIX || "cosdev",
     };
     if (opts.baseEnv.SMOLMACHINES_IMAGE) smolEnv.SMOLMACHINES_IMAGE = opts.baseEnv.SMOLMACHINES_IMAGE;
     if (smolApiUrl) smolEnv.PUBLIC_API_URL = smolApiUrl;
@@ -132,7 +132,7 @@ export async function resolveSandbox(opts: {
     const env: Record<string, string> = {
       SANDBOX_BACKEND: "agent37",
       AGENT37_API_KEY: apiKey,
-      AGENT37_NAME_PREFIX: opts.baseEnv.AGENT37_NAME_PREFIX || "qmdev",
+      AGENT37_NAME_PREFIX: opts.baseEnv.AGENT37_NAME_PREFIX || "cosdev",
     };
     if (opts.baseEnv.AGENT37_API_BASE_URL) env.AGENT37_API_BASE_URL = opts.baseEnv.AGENT37_API_BASE_URL;
     if (opts.baseEnv.AGENT37_TEMPLATE) env.AGENT37_TEMPLATE = opts.baseEnv.AGENT37_TEMPLATE;
@@ -149,7 +149,7 @@ export async function resolveSandbox(opts: {
       );
     if (!template)
       throw new Error(
-        "--sandbox superserve requires SUPERSERVE_TEMPLATE in the environment (the ready qm-agent-<release> template that carries the agent toolchain)",
+        "--sandbox superserve requires SUPERSERVE_TEMPLATE in the environment (the ready cos-agent-<release> template that carries the agent toolchain)",
       );
     let apiUrl = opts.baseEnv.PUBLIC_API_URL || null;
     if (!apiUrl) {
@@ -165,7 +165,7 @@ export async function resolveSandbox(opts: {
       SUPERSERVE_TEMPLATE: template,
       SUPERSERVE_NAME_PREFIX:
         opts.baseEnv.SUPERSERVE_NAME_PREFIX ||
-        `qmdev-${createHash("sha1").update(opts.worktree).digest("hex").slice(0, 12)}`,
+        `cosdev-${createHash("sha1").update(opts.worktree).digest("hex").slice(0, 12)}`,
     };
     if (opts.baseEnv.SUPERSERVE_BASE_URL) env.SUPERSERVE_BASE_URL = opts.baseEnv.SUPERSERVE_BASE_URL;
     if (opts.baseEnv.SUPERSERVE_EGRESS_ALLOW) env.SUPERSERVE_EGRESS_ALLOW = opts.baseEnv.SUPERSERVE_EGRESS_ALLOW;
@@ -221,7 +221,7 @@ export async function resolveSandbox(opts: {
     const env: Record<string, string> = {
       SANDBOX_BACKEND: "do-managed-agents",
       DO_AGENTS_API_TOKEN: managedAgentsToken,
-      DO_AGENTS_NAME_PREFIX: opts.baseEnv.DO_AGENTS_NAME_PREFIX || "qmdev",
+      DO_AGENTS_NAME_PREFIX: opts.baseEnv.DO_AGENTS_NAME_PREFIX || "cosdev",
     };
     if (opts.baseEnv.DO_AGENTS_API_BASE_URL) env.DO_AGENTS_API_BASE_URL = opts.baseEnv.DO_AGENTS_API_BASE_URL;
     if (opts.baseEnv.DO_AGENTS_TEMPLATE) env.DO_AGENTS_TEMPLATE = opts.baseEnv.DO_AGENTS_TEMPLATE;
@@ -257,7 +257,7 @@ export async function resolveSandbox(opts: {
       PORTER_DEPLOY_API_TOKEN: porterToken,
       PORTER_DEPLOY_PROJECT_ID: projectId,
       PORTER_DEPLOY_CLUSTER_ID: clusterId,
-      PORTER_SANDBOX_NAME_PREFIX: opts.baseEnv.PORTER_SANDBOX_NAME_PREFIX || "qmdev",
+      PORTER_SANDBOX_NAME_PREFIX: opts.baseEnv.PORTER_SANDBOX_NAME_PREFIX || "cosdev",
       PORTER_DEPLOY_VISIBILITY: opts.baseEnv.PORTER_DEPLOY_VISIBILITY || "private",
     };
     if (opts.baseEnv.PORTER_DEPLOY_URL) env.PORTER_DEPLOY_URL = opts.baseEnv.PORTER_DEPLOY_URL;
@@ -286,7 +286,7 @@ export async function resolveSandbox(opts: {
   const env: Record<string, string> = {
     SANDBOX_BACKEND: "sprites",
     SPRITES_TOKEN: token,
-    SPRITES_NAME_PREFIX: opts.baseEnv.SPRITES_NAME_PREFIX || "qmdev",
+    SPRITES_NAME_PREFIX: opts.baseEnv.SPRITES_NAME_PREFIX || "cosdev",
   };
   if (publicApiUrl) env.PUBLIC_API_URL = publicApiUrl;
   return { backend: "sprites", env, detail: "Fly Sprites (api.sprites.dev)", publicApiUrl, warnings };
@@ -331,7 +331,7 @@ export async function destroyLocalDevSandboxes(log: (msg: string) => void): Prom
       "ps",
       "-aq",
       "--filter",
-      "label=qm.sandbox=1",
+      "label=cos.sandbox=1",
       "--filter",
       "label=agent_env=dev",
       "--filter",
