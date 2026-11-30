@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the QM sandbox image and register it as a Managed Agents template
+# Build the COS sandbox image and register it as a Managed Agents template
 # on your own DigitalOcean team. Run once per team, and again after the
 # Dockerfile changes.
 #
@@ -8,11 +8,11 @@
 #
 # Usage: deploy/do-managed-agents/register-template.sh [tag]
 #   DO_REGISTRY      registry name (default: first registry on the account)
-#   TEMPLATE_NAME    template name (default: qm-sandbox)
+#   TEMPLATE_NAME    template name (default: cos-sandbox)
 set -euo pipefail
 
 TAG="${1:-$(date +%Y%m%d%H%M%S)}"
-TEMPLATE_NAME="${TEMPLATE_NAME:-qm-sandbox}"
+TEMPLATE_NAME="${TEMPLATE_NAME:-cos-sandbox}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
 for bin in docker doctl jq; do
@@ -42,7 +42,7 @@ for _ in $(seq 1 60); do
   status="$(doctl harness-runtime template list-builds "$TEMPLATE_NAME" -o json \
     | jq -r 'sort_by(.created_at) | last | .status')"
   case "$status" in
-    SUCCEEDED) echo "ready. Set DO_AGENTS_TEMPLATE=$TEMPLATE_NAME in your QM config."; exit 0 ;;
+    SUCCEEDED) echo "ready. Set DO_AGENTS_TEMPLATE=$TEMPLATE_NAME in your COS config."; exit 0 ;;
     FAILED) echo "template build failed" >&2; exit 1 ;;
   esac
   sleep 20
