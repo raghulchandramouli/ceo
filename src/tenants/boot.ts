@@ -4,7 +4,7 @@ import { type Tenant, withTenant } from "./context.ts";
 export async function readBootTenant(databaseUrl: string): Promise<string | undefined> {
   const db = createPgPool(databaseUrl);
   try {
-    return ((await db.q("SELECT qm_boot_tenant()::text AS id"))[0]?.id as string | null) ?? undefined;
+    return ((await db.q("SELECT cos_boot_tenant()::text AS id"))[0]?.id as string | null) ?? undefined;
   } finally {
     await db.close();
   }
