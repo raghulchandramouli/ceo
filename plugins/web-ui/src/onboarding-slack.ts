@@ -112,7 +112,7 @@ export class OnboardingSlack extends LitElement {
     }
     const popup = window.open("", "_blank");
     if (!popup) {
-      this.error = "Allow a new tab to install QM, then try again.";
+      this.error = "Allow a new tab to install COS, then try again.";
       return;
     }
     popup.opener = null;
@@ -159,12 +159,12 @@ export class OnboardingSlack extends LitElement {
   protected render() {
     let label = this.busy ? "Opening Slack…" : "Add to Slack";
     if (this.installAvailable === undefined) label = "Checking Slack…";
-    let status = html`<div class="slack-connected" role="status">${icon(Check, 14)} QM added to Slack</div>`;
+    let status = html`<div class="slack-connected" role="status">${icon(Check, 14)} COS added to Slack</div>`;
     if (this.justInstalled)
       status = html`<div class="welcome-slack slack-installed" role="status">
         <span class="slack-installed-mark"
           >${slackMark(24)}<span class="slack-installed-check">${icon(Check, 10)}</span></span
-        ><span><strong>QM added to Slack</strong><small>Your team can now work with QM in Slack.</small></span>
+        ><span><strong>COS added to Slack</strong><small>Your team can now work with COS in Slack.</small></span>
       </div>`;
     return html`${
       this.connected
@@ -185,4 +185,4 @@ export class OnboardingSlack extends LitElement {
   }
 }
 
-if (!customElements.get("qm-onboarding-slack")) customElements.define("qm-onboarding-slack", OnboardingSlack);
+if (!customElements.get("cos-onboarding-slack")) customElements.define("cos-onboarding-slack", OnboardingSlack);
