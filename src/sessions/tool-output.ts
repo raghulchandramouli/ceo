@@ -129,7 +129,7 @@ export function createPostgresToolOutputStore(opts: {
   return {
     async inlineTokens() {
       if (setting && now() - setting.at < SETTING_CACHE_MS) return setting.value;
-      const rows = await opts.pool.q("SELECT value FROM qm_settings WHERE key = $1", [TOOL_OUTPUT_SETTING]);
+      const rows = await opts.pool.q("SELECT value FROM cos_settings WHERE key = $1", [TOOL_OUTPUT_SETTING]);
       setting = { value: inlineTokensFrom(rows[0]?.value), at: now() };
       return setting.value;
     },
@@ -157,7 +157,7 @@ export function createPostgresToolOutputStore(opts: {
         `SELECT b.storage_key, i.tenant_id::text AS tenant, i.created_at <= now() - make_interval(days => $4) AS expired
            FROM items i
       LEFT JOIN blobs b ON b.tenant_id = i.tenant_id AND b.sha256 = i.blob_sha
-          WHERE i.tenant_id = qm_bound_tenant() AND i.session_id = $1 AND i.kind = 'ToolResult'
+          WHERE i.tenant_id = cos_bound_tenant() AND i.session_id = $1 AND i.kind = 'ToolResult'
             AND md5(i.call_id) = $2 AND ($3::text IS NULL OR i.call_id = $3)
             AND i.blob_sha IS NOT NULL`,
         [sessionId, ref.digest, ref.callId ?? null, TOOL_OUTPUT_RETENTION_DAYS],
