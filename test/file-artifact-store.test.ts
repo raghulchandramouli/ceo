@@ -230,7 +230,7 @@ test("document listing keeps unknown hashes separate and picks deterministic rep
 });
 
 test("local stream failure removes partial bytes and publishes nothing", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "qm-file-failure-"));
+  const dir = await mkdtemp(join(tmpdir(), "cos-file-failure-"));
   try {
     const bytes = createLocalDurableByteStore(dir);
     async function* failing() {
