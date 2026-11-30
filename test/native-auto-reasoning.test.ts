@@ -24,8 +24,8 @@ test("gateway capability is determined by the real API and metadata, not its mod
   t.after(() => setGatewayModels([]));
   const model = getRequiredModel(adaptiveId);
   setGatewayModels([
-    { ...model, provider: "qm:gateway", id: "gateway/opaque", api: "anthropic-messages" },
-    { ...model, provider: "qm:gateway", id: "gateway/claude-sonnet-4-6", api: "openai-completions", compat: {} },
+    { ...model, provider: "cos:gateway", id: "gateway/opaque", api: "anthropic-messages" },
+    { ...model, provider: "cos:gateway", id: "gateway/claude-sonnet-4-6", api: "openai-completions", compat: {} },
   ]);
   assert.ok(thinkingLevelsFor("gateway/opaque").includes("adaptive"));
   assert.ok(!thinkingLevelsFor("gateway/claude-sonnet-4-6").includes("adaptive"));
