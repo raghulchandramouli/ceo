@@ -105,7 +105,7 @@ for (const fixture of [
     { skip: !databaseUrl, timeout: 900_000 },
     async () => {
       const admin = new pg.Pool({ connectionString: ownerUrl(databaseUrl!).toString(), max: 1 });
-      const dataDir = await mkdtemp(join(tmpdir(), "qm-upgrade-test-"));
+      const dataDir = await mkdtemp(join(tmpdir(), "cos-upgrade-test-"));
       try {
         await withDatabase(admin, async (url, db) => {
           await load(db, fixture);
@@ -114,7 +114,7 @@ for (const fixture of [
           await assert.rejects(migrate(url, dataDir), (error: { stderr?: string }) => {
             assert.match(
               error.stderr ?? "",
-              /schema replaces \d+ earlier migrations, but this database is missing \d+ of them \(0000-tenancy\/[^)]*\); upgrade it with the last QM release that still shipped them first/,
+              /schema replaces \d+ earlier migrations, but this database is missing \d+ of them \(0000-tenancy\/[^)]*\); upgrade it with the last COS release that still shipped them first/,
             );
             return true;
           });
