@@ -3,13 +3,13 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CONFIG_FILENAME, type QmConfig } from "../../src/config.ts";
+import { CONFIG_FILENAME, type CosConfig } from "../../src/config.ts";
 import { deploymentDir } from "../../src/state.ts";
 import { readEnvFile } from "../../src/util.ts";
 
 export const cliDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const repoRoot = join(cliDir, "..");
-export const bin = join(cliDir, "bin", "qm.ts");
+export const bin = join(cliDir, "bin", "cos.ts");
 export const repoEnvFile = join(repoRoot, ".env");
 
 const stripAnsi = (s: string): string => s.replace(/\x1b\[[0-9;]*m/g, "");
@@ -55,7 +55,7 @@ export function runCli(args: string[], opts: RunOpts = {}): CliResult {
 }
 
 export function tmp(prefix: string): string {
-  return mkdtempSync(join(tmpdir(), `qm-e2e-${prefix}-`));
+  return mkdtempSync(join(tmpdir(), `cos-e2e-${prefix}-`));
 }
 
 export function tmpGitRepo(prefix: string): string {
@@ -70,7 +70,7 @@ export function rmDir(path: string): void {
 
 export function writeConfig(
   dir: string,
-  config: Partial<QmConfig> & { orgId: string; target: "docker" | "fly" | "aws" },
+  config: Partial<CosConfig> & { orgId: string; target: "docker" | "fly" | "aws" },
 ): string {
   const full = {
     contract: 1,
@@ -124,7 +124,7 @@ export function dockerAvailable(): boolean {
 
 export function deploymentContainers(orgId: string): string[] {
   try {
-    return execFileSync("docker", ["ps", "-a", "--filter", `label=qm.org=${orgId}`, "--format", "{{.Names}}"], {
+    return execFileSync("docker", ["ps", "-a", "--filter", `label=cos.org=${orgId}`, "--format", "{{.Names}}"], {
       encoding: "utf8",
     })
       .split("\n")
@@ -148,8 +148,8 @@ const existingDockerNames = (kind: "volume" | "network", candidates: string[]): 
   }
 };
 export const deploymentVolumes = (orgId: string): string[] =>
-  existingDockerNames("volume", [`qm-${orgId}-pgdata`, `qm-${orgId}-coredata`]);
-export const deploymentNetworks = (orgId: string): string[] => existingDockerNames("network", [`qm-${orgId}`]);
+  existingDockerNames("volume", [`cos-${orgId}-pgdata`, `cos-${orgId}-coredata`]);
+export const deploymentNetworks = (orgId: string): string[] => existingDockerNames("network", [`cos-${orgId}`]);
 
 export function preexistingServiceImages(services: readonly string[]): string[] {
   try {
@@ -158,7 +158,7 @@ export function preexistingServiceImages(services: readonly string[]): string[] 
         .split("\n")
         .map((s) => s.trim()),
     );
-    return services.map((s) => `qm-${s}:local`).filter((t) => present.has(t));
+    return services.map((s) => `cos-${s}:local`).filter((t) => present.has(t));
   } catch {
     return [];
   }
@@ -194,7 +194,7 @@ export function dockerCleanup(orgId: string): void {
 }
 
 export function removeStandInImages(services: readonly string[], orgId: string): void {
-  const tags = [...services.map((s) => `qm-${s}:local`), `qm-${orgId}-widget:local`];
+  const tags = [...services.map((s) => `cos-${s}:local`), `cos-${orgId}-widget:local`];
   for (const tag of tags) {
     try {
       execFileSync("docker", ["rmi", "-f", tag], { stdio: "ignore" });
@@ -236,7 +236,7 @@ else if (has("mpg", "list")) { console.log("pg-1 test-pg"); }
 else if (args[0] === "status") {
   const app = args[args.indexOf("-a") + 1];
   const owner = ${appOwners}[app];
-  if (args.includes("--json")) console.log(JSON.stringify({ Machines: [{ config: { image: "registry.fly.io/fake:latest", env: owner ? { QM_DEPLOYMENT_ID: owner } : {} } }] }));
+  if (args.includes("--json")) console.log(JSON.stringify({ Machines: [{ config: { image: "registry.fly.io/fake:latest", env: owner ? { COS_DEPLOYMENT_ID: owner } : {} } }] }));
   else console.log("App status: running");
 }
 else if (args[0] === "logs") { console.log("log line from fake fly"); }
