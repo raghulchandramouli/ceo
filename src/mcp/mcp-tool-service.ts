@@ -213,7 +213,7 @@ function refuseOutsideAudience(
 function headersFor(server: McpServer, principalId: string | undefined, approval?: string): Record<string, string> {
   if (!server.attestActor || server.credentialScope === "per-user") return {};
   const actor = attestedPerson(principalId, `MCP server ${server.id}`);
-  return { ...attestedActorHeaders(actor), ...(approval ? { "x-qm-approval": approval } : {}) };
+  return { ...attestedActorHeaders(actor), ...(approval ? { "x-cos-approval": approval } : {}) };
 }
 
 function catalogSearch(server: McpServer, tools: RemoteTool[], query: string): string {
