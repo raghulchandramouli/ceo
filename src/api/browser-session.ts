@@ -223,7 +223,7 @@ export function appHostRequest(
   req: IncomingMessage,
   deps: Pick<ServerDeps, "deployAppsDomain" | "deployGateSecret">,
 ): boolean {
-  if (req.headers["x-qm-app-host"] === "1") return true;
+  if (req.headers["x-cos-app-host"] === "1") return true;
   return !!deps.deployGateSecret && labelOfAppHost(req.headers.host, deps.deployAppsDomain) !== undefined;
 }
 
