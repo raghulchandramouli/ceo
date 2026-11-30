@@ -10,7 +10,7 @@ const resolve = (worktree: string, env: Record<string, string> = {}) =>
     tunnel: async () => null,
     baseEnv: {
       SUPERSERVE_API_KEY: "test-key",
-      SUPERSERVE_TEMPLATE: "qm-agent-test",
+      SUPERSERVE_TEMPLATE: "cos-agent-test",
       PUBLIC_API_URL: "https://core.example.com",
       ...env,
     },
@@ -23,7 +23,7 @@ test("Superserve dev namespaces isolate worktrees and survive instance restarts"
   const second = await resolve("/worktrees/template-b");
   const prefix = first.env.SUPERSERVE_NAME_PREFIX;
   assert.ok(prefix);
-  assert.match(prefix, /^qmdev-[a-f0-9]{12}$/);
+  assert.match(prefix, /^cosdev-[a-f0-9]{12}$/);
   assert.equal(restarted.env.SUPERSERVE_NAME_PREFIX, prefix);
   assert.notEqual(second.env.SUPERSERVE_NAME_PREFIX, prefix);
 });
@@ -36,10 +36,10 @@ test("Superserve dev namespaces preserve an explicit override", async () => {
 test("Superserve dev settings trim credentials and template and reject blank values before boot", async () => {
   const result = await resolve("/worktrees/template-a", {
     SUPERSERVE_API_KEY: " test-key ",
-    SUPERSERVE_TEMPLATE: " qm-agent-test ",
+    SUPERSERVE_TEMPLATE: " cos-agent-test ",
   });
   assert.equal(result.env.SUPERSERVE_API_KEY, "test-key");
-  assert.equal(result.env.SUPERSERVE_TEMPLATE, "qm-agent-test");
+  assert.equal(result.env.SUPERSERVE_TEMPLATE, "cos-agent-test");
   for (const key of ["SUPERSERVE_API_KEY", "SUPERSERVE_TEMPLATE"]) {
     await assert.rejects(resolve("/worktrees/template-a", { [key]: "  " }), new RegExp(`requires ${key}`));
   }
