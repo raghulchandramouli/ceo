@@ -2,8 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-BASE_TAG="qm-sandbox-base:dev"
-LOCAL_TAG="${LOCAL_SANDBOX_IMAGE:-qm-sandbox-local:latest}"
+BASE_TAG="cos-sandbox-base:dev"
+LOCAL_TAG="${LOCAL_SANDBOX_IMAGE:-cos-sandbox-local:latest}"
 PLATFORM="linux/amd64"
 
 FINGERPRINT="$(node --input-type=module -e '
@@ -28,7 +28,7 @@ fi
 
 echo "==> building ${LOCAL_TAG} from local/Dockerfile (fingerprint ${FINGERPRINT})"
 docker build --platform "${PLATFORM}" -f local/Dockerfile --build-arg "BASE=${BASE_TAG}" \
-  --label "qm.sandbox-fingerprint=${FINGERPRINT}" \
+  --label "cos.sandbox-fingerprint=${FINGERPRINT}" \
   -t "${LOCAL_TAG}" .
 
 echo "==> done: ${LOCAL_TAG}"
