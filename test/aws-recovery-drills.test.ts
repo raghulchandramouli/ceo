@@ -5,21 +5,21 @@ import { execFileSync } from "node:child_process";
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { QmConfig } from "../cli/src/config.ts";
+import type { CosConfig } from "../cli/src/config.ts";
 import { deleteDrill, validateDrillIdentifier, verifyScript } from "../scripts/aws/rds-restore-drill.ts";
 
 test("restore drills accept only scoped temporary database identifiers", () => {
   assert.equal(
-    validateDrillIdentifier("acme-qm-core", "acme-qm-core-restore-drill-1234"),
-    "acme-qm-core-restore-drill-1234",
+    validateDrillIdentifier("acme-cos-core", "acme-cos-core-restore-drill-1234"),
+    "acme-cos-core-restore-drill-1234",
   );
   for (const identifier of [
     "other-restore-drill-1234",
-    "acme-qm-core",
-    "acme-qm-core-restore-drill-1234;drop",
-    `acme-qm-core-restore-drill-${"x".repeat(64)}`,
+    "acme-cos-core",
+    "acme-cos-core-restore-drill-1234;drop",
+    `acme-cos-core-restore-drill-${"x".repeat(64)}`,
   ]) {
-    assert.throws(() => validateDrillIdentifier("acme-qm-core", identifier));
+    assert.throws(() => validateDrillIdentifier("acme-cos-core", identifier));
   }
 });
 
@@ -35,12 +35,12 @@ test("restore verification points the task's database URL at the restored host a
   assert.throws(() => verifyScript("restore; echo compromised"));
   for (const [databaseUrl, restoreUrl] of [
     [
-      "postgres://qm:p%40ss@source.rds.amazonaws.com:5432/qm?sslmode=no-verify",
-      `postgres://qm:p%40ss@source.rds.amazonaws.com:5432/qm?host=${host}&sslmode=require`,
+      "postgres://cos:p%40ss@source.rds.amazonaws.com:5432/cos?sslmode=no-verify",
+      `postgres://cos:p%40ss@source.rds.amazonaws.com:5432/cos?host=${host}&sslmode=require`,
     ],
     [
-      "postgresql://qm:secret@source.rds.amazonaws.com/qm",
-      `postgresql://qm:secret@source.rds.amazonaws.com/qm?host=${host}&sslmode=require`,
+      "postgresql://cos:secret@source.rds.amazonaws.com/cos",
+      `postgresql://cos:secret@source.rds.amazonaws.com/cos?host=${host}&sslmode=require`,
     ],
   ]) {
     const bin = mkdtempSync(join(tmpdir(), "rds-verify-"));
@@ -58,8 +58,8 @@ test("restore verification points the task's database URL at the restored host a
 
 test("deleting a drill database that does not exist is a no-op, and an existing one is deleted", () => {
   const bin = mkdtempSync(join(tmpdir(), "rds-delete-"));
-  const config = { target: "aws", aws: { region: "us-west-2" } } as unknown as QmConfig;
-  const identifier = "acme-qm-core-restore-drill-1";
+  const config = { target: "aws", aws: { region: "us-west-2" } } as unknown as CosConfig;
+  const identifier = "acme-cos-core-restore-drill-1";
   const previous = process.env.AWS_BIN;
   process.env.AWS_BIN = join(bin, "aws");
   try {
