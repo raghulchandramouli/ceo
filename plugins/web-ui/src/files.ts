@@ -58,7 +58,7 @@ let filesNextCursor: string | null = null;
 let filesHost: HTMLElement | null = null;
 let filesRequestSeq = 0;
 let filesLoadAllQueued = false;
-const FILES_LAYOUT_KEY = "qm.files.layout";
+const FILES_LAYOUT_KEY = "cos.files.layout";
 let filesLayout: ListLayout = readListLayout(FILES_LAYOUT_KEY);
 
 function setFilesLayout(layout: ListLayout): void {
