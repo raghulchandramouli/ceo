@@ -67,7 +67,7 @@ process.exit(0);
 }
 
 test("docker up delivers secrets via a 0600 env-file, never on the docker argv", { timeout: 60_000 }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-docker-secrets-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-docker-secrets-"));
   const priorPath = process.env.PATH;
   const priorDb = process.env.DATABASE_URL;
   const priorSecrets = new Map(Object.keys(SECRETS).map((name) => [name, process.env[name]]));
@@ -159,7 +159,7 @@ test("docker up delivers secrets via a 0600 env-file, never on the docker argv",
       .split("\n")
       .filter(Boolean)
       .map((line) => JSON.parse(line) as string[])
-      .find((args) => args.includes("qm-sekrit-signer"));
+      .find((args) => args.includes("cos-sekrit-signer"));
     assert.ok(signerArgs, "coreless plugin starts");
     assert.ok(!signerArgs.includes("CORE_API_URL=http://core:8080"), "coreless plugin gets no core endpoint");
     assert.ok(!signerArgs.includes("--env-file"), "coreless plugin gets no source-auth secret");
@@ -250,8 +250,8 @@ test(
   "managed Postgres: the generated password and DATABASE_URL never reach the docker argv; state.json is 0600",
   { timeout: 60_000 },
   async () => {
-    const dir = mkdtempSync(join(tmpdir(), "qm-docker-secrets-pg-"));
-    const xdg = mkdtempSync(join(tmpdir(), "qm-docker-secrets-xdg-"));
+    const dir = mkdtempSync(join(tmpdir(), "cos-docker-secrets-pg-"));
+    const xdg = mkdtempSync(join(tmpdir(), "cos-docker-secrets-xdg-"));
     const priorPath = process.env.PATH;
     const priorDb = process.env.DATABASE_URL;
     const priorXdg = process.env.XDG_CONFIG_HOME;
@@ -281,7 +281,7 @@ test(
       const { config } = loadConfigAt(join(dir, CONFIG_FILENAME));
       await dockerUp(config, dir, {});
 
-      const statePath = join(xdg, "qm", "deployments", "sekritpg", "state.json");
+      const statePath = join(xdg, "cos", "deployments", "sekritpg", "state.json");
       const password = (JSON.parse(readFileSync(statePath, "utf8")) as { pgPassword?: string }).pgPassword;
       assert.ok(password, "the generated pg password is recorded in deployment state");
       assert.equal(statSync(statePath).mode & 0o777, 0o600, "state.json holds the pg password and must be 0600");
@@ -294,7 +294,7 @@ test(
       const envFiles = readFileSync(fake.envCopy, "utf8");
       assert.ok(envFiles.includes(`POSTGRES_PASSWORD=${password}`), "pg gets its password via the env-file");
       assert.ok(
-        envFiles.includes(`DATABASE_URL=postgres://postgres:${password}@pg:5432/qm`),
+        envFiles.includes(`DATABASE_URL=postgres://postgres:${password}@pg:5432/cos`),
         "the core gets DATABASE_URL via the env-file",
       );
     } finally {
@@ -315,7 +315,7 @@ test(
   "docker up gates missing required secrets before any container starts while Slack setup remains optional",
   { timeout: 60_000 },
   async () => {
-    const dir = mkdtempSync(join(tmpdir(), "qm-docker-secrets-gate-"));
+    const dir = mkdtempSync(join(tmpdir(), "cos-docker-secrets-gate-"));
     const priorPath = process.env.PATH;
     const priorDb = process.env.DATABASE_URL;
     const priorBot = process.env.SLACK_BOT_TOKEN;
@@ -364,7 +364,7 @@ test(
   "a multi-line secret value fails loudly, naming the key (docker --env-file cannot carry newlines)",
   { timeout: 60_000 },
   async () => {
-    const dir = mkdtempSync(join(tmpdir(), "qm-docker-secrets-nl-"));
+    const dir = mkdtempSync(join(tmpdir(), "cos-docker-secrets-nl-"));
     const priorPath = process.env.PATH;
     const priorDb = process.env.DATABASE_URL;
     const priorSecret = process.env.CORE_SIGNING_SECRET;
