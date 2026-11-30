@@ -15,7 +15,7 @@ function visit(path: string): { status: number; location?: string } {
     writeHead: (status: number, headers?: { location?: string }) => Object.assign(sent, { status }, headers),
     end() {},
   } as unknown as ServerResponse;
-  void route.handle({ res, url: new URL(path, "https://qm.example") } as unknown as ApiCtx);
+  void route.handle({ res, url: new URL(path, "https://cos.example") } as unknown as ApiCtx);
   return sent;
 }
 
@@ -24,7 +24,7 @@ test("a finished app sign-in reopens the app with its attempt, context and outco
   const done = visit(`${start}&status=success&error=access%20denied&code=abc`);
   assert.equal(done.status, 303);
   const location = new URL(done.location!);
-  assert.equal(`${location.protocol}//${location.host}${location.pathname}`, "qm://connection/callback");
+  assert.equal(`${location.protocol}//${location.host}${location.pathname}`, "cos://connection/callback");
   assert.equal(location.searchParams.get("state"), state);
   assert.equal(
     location.searchParams.get("returnTo"),
