@@ -1,22 +1,22 @@
 {
-  "name": "@yc-software/qm",
+  "name": "@yc-software/cos",
   "version": "0.1.6",
   "license": "MIT",
-  "description": "Control-plane CLI for portable QM deployments on Docker, Fly, and AWS.",
+  "description": "Control-plane CLI for portable COS deployments on Docker, Fly, and AWS.",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yc-software/qm.git",
+    "url": "git+https://github.com/yc-software/cos.git",
     "directory": "cli"
   },
-  "homepage": "https://github.com/yc-software/qm/tree/main/cli#readme",
-  "bugs": "https://github.com/yc-software/qm/issues",
+  "homepage": "https://github.com/yc-software/cos/tree/main/cli#readme",
+  "bugs": "https://github.com/yc-software/cos/issues",
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "bin": {
-    "qm": "dist/bin/qm.js"
+    "cos": "dist/bin/cos.js"
   },
   "exports": {
     "./contract": {
@@ -34,7 +34,7 @@
     "README.md"
   ],
   "scripts": {
-    "qm": "node -- bin/qm.ts",
+    "cos": "node -- bin/cos.ts",
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "prepack": "npm run build",
     "typecheck": "tsrs -p tsconfig.json",
