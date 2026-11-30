@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import type { QmConfig } from "../config.ts";
+import type { CosConfig } from "../config.ts";
 import { CliError, note, ok, step, warn } from "../log.ts";
 import { awsObjectStoreBucket } from "../terraform.ts";
 import {
@@ -30,7 +30,7 @@ interface ReleaseStore {
 
 const s3Uri = (store: ReleaseStore, key = ""): string => `s3://${store.bucket}/${store.prefix}${key}`;
 
-function webReleaseStore(config: QmConfig): ReleaseStore {
+function webReleaseStore(config: CosConfig): ReleaseStore {
   const core = config.env.core ?? {};
   const prefix = core.S3_PREFIX?.trim() ?? "";
   if (config.target === "aws" && config.aws) {
@@ -39,17 +39,17 @@ function webReleaseStore(config: QmConfig): ReleaseStore {
   }
   if (config.target === "render")
     throw new CliError(
-      "Render keeps the credentials for the deployment's MinIO storage only in its Render services, so qm ui publish has none to write the web UI with; ship web UI changes with `qm up`",
+      "Render keeps the credentials for the deployment's MinIO storage only in its Render services, so cos ui publish has none to write the web UI with; ship web UI changes with `cos up`",
     );
   const bucket = core.S3_BUCKET?.trim();
   if (core.SNAPSHOT_STORE !== "s3" || !bucket)
     throw new CliError(
-      "qm ui publish writes to the deployment's S3 bucket, but env.core does not set SNAPSHOT_STORE=s3 and S3_BUCKET; core serves the web UI from its data directory, so ship web UI changes with `qm up`",
+      "cos ui publish writes to the deployment's S3 bucket, but env.core does not set SNAPSHOT_STORE=s3 and S3_BUCKET; core serves the web UI from its data directory, so ship web UI changes with `cos up`",
     );
   const endpoint = core.AWS_ENDPOINT_URL_S3?.trim();
   if (config.target === "fly" && !endpoint && !process.env.AWS_ENDPOINT_URL_S3?.trim())
     throw new CliError(
-      `the fly target keeps ${bucket} in Tigris, not AWS S3: export AWS_ENDPOINT_URL_S3=https://fly.storage.tigris.dev and an AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY pair for the bucket (create one with \`fly storage dashboard ${bucket}\`), then rerun qm ui publish`,
+      `the fly target keeps ${bucket} in Tigris, not AWS S3: export AWS_ENDPOINT_URL_S3=https://fly.storage.tigris.dev and an AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY pair for the bucket (create one with \`fly storage dashboard ${bucket}\`), then rerun cos ui publish`,
     );
   const region = core.S3_REGION?.trim() || core.AWS_REGION?.trim();
   const viaEndpoint = Boolean(endpoint || process.env.AWS_ENDPOINT_URL_S3?.trim());
@@ -148,13 +148,13 @@ function upload(store: ReleaseStore, dir: string, bundle: WebBundleLayout): void
   ]);
 }
 
-export function runUiPublish(config: QmConfig, o: UiPublishOptions): void {
+export function runUiPublish(config: CosConfig, o: UiPublishOptions): void {
   if (Boolean(o.dir) === Boolean(o.release))
-    throw new CliError("qm ui publish takes exactly one of --dir <built web UI> or --release <id>", {
+    throw new CliError("cos ui publish takes exactly one of --dir <built web UI> or --release <id>", {
       clause: "cli.invocation",
     });
   if (o.release !== undefined && !RELEASE_ID.test(o.release))
-    throw new CliError("--release takes a 64-character release id printed by an earlier qm ui publish", {
+    throw new CliError("--release takes a 64-character release id printed by an earlier cos ui publish", {
       clause: "cli.invocation",
     });
   const started = Date.now();
@@ -190,5 +190,5 @@ export function runUiPublish(config: QmConfig, o: UiPublishOptions): void {
     warn(
       `no deployed core has claimed ${s3Uri(store)} yet; only cores built without a bundled web UI serve this release until one does`,
     );
-  if (previous && previous.release !== id) note(`  roll back with: qm ui publish --release ${previous.release}`);
+  if (previous && previous.release !== id) note(`  roll back with: cos ui publish --release ${previous.release}`);
 }
