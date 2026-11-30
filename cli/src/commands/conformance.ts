@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { type Target, type QmConfig } from "../config.ts";
+import { type Target, type CosConfig } from "../config.ts";
 import { deploymentLayerBundle, deploymentLayerRequest, type DeploymentLayerBundle } from "../deployment-layer.ts";
 import { CliError, errMessage, header, ok, step } from "../log.ts";
 import { parseToolDescriptor, type ToolDescriptor } from "../tool-descriptor.ts";
@@ -14,7 +14,7 @@ export function expectedDescriptors(bundle: DeploymentLayerBundle): ToolDescript
 }
 
 export interface ConformanceDeployment {
-  config: QmConfig;
+  config: CosConfig;
   configDir: string;
   sandboxDir: string;
   target: Target;
@@ -26,7 +26,7 @@ export async function runConformance(
   opts: { runtime?: boolean } = {},
 ): Promise<void> {
   const { config, configDir, sandboxDir, target, envFile } = deployment;
-  header(`qm conformance — ${config.orgId}`);
+  header(`cos conformance — ${config.orgId}`);
   const checked = runChecks(config, configDir, sandboxDir, { report: false });
   step("config.v1: pass");
   step(`sandbox.descriptors: pass (${checked.layer.tools.length} tools, ${checked.layer.skills.length} skills)`);
