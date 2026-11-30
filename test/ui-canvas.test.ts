@@ -251,7 +251,7 @@ describe("ui canvas and ui observe", () => {
     assert.equal(script.headers.get("cache-control"), "no-store");
     assert.equal(
       await script.text(),
-      `((canvas) => {\ncanvas.send('hi')\n})(window.qmUiCanvasTake?.(${JSON.stringify(sessionId)}, ${rev}));\n`,
+      `((canvas) => {\ncanvas.send('hi')\n})(window.cosUiCanvasTake?.(${JSON.stringify(sessionId)}, ${rev}));\n`,
     );
     for (const site of ["cross-site", "same-site"]) {
       const included = await fetch(`${browserBase}/api/ui-canvas/${sessionId}/script.js?rev=${rev}`, {
