@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { repoRoot, runCli, tmp, rmDir, writeConfig, fakeFlyEnv, fakeFlyCommands } from "./harness.ts";
 
-const APP_PREFIX = "qm-e2e";
+const APP_PREFIX = "cos-e2e";
 const ALL_SECRETS = [
   "ANTHROPIC_API_KEY",
   "AWS_ACCESS_KEY_ID",
@@ -35,7 +35,7 @@ function flyConfig(label: string): string {
     flyOrg: "e2e-org",
     region: "sjc",
     services: ["core", "egress-proxy"],
-    env: { core: { SNAPSHOT_STORE: "s3", TRANSFER_STORE: "s3", S3_BUCKET: "qm-e2e-data", S3_REGION: "auto" } },
+    env: { core: { SNAPSHOT_STORE: "s3", TRANSFER_STORE: "s3", S3_BUCKET: "cos-e2e-data", S3_REGION: "auto" } },
   });
 }
 
@@ -44,10 +44,10 @@ function fly(
   cfg: string,
   fakeOpts: Parameters<typeof fakeFlyEnv>[0] = {},
 ): { result: ReturnType<typeof runCli>; logPath: string } {
-  const identity = "qm-v2:e2e-org:acme:qm-e2e";
+  const identity = "cos-v2:e2e-org:acme:cos-e2e";
   const defaults = {
-    apps: ["qm-e2e-core", "qm-e2e-egress-proxy"],
-    appOwners: { "qm-e2e-core": identity, "qm-e2e-egress-proxy": identity },
+    apps: ["cos-e2e-core", "cos-e2e-egress-proxy"],
+    appOwners: { "cos-e2e-core": identity, "cos-e2e-egress-proxy": identity },
   };
   const { env, logPath } = fakeFlyEnv({
     ...defaults,
@@ -66,8 +66,8 @@ test("plan (fly) reports MISSING secrets when none are staged, and changes nothi
   assert.match(result.out, /MISSING secrets/);
   assert.match(result.out, /Plan only\. Re-run without --dry-run to deploy\./);
   const cmds = fakeFlyCommands(logPath);
-  assert.ok(cmds.some((c) => c[0] === "secrets" && c[1] === "list" && c.includes("qm-e2e-core")));
-  assert.ok(cmds.some((c) => c[0] === "secrets" && c[1] === "list" && c.includes("qm-e2e-egress-proxy")));
+  assert.ok(cmds.some((c) => c[0] === "secrets" && c[1] === "list" && c.includes("cos-e2e-core")));
+  assert.ok(cmds.some((c) => c[0] === "secrets" && c[1] === "list" && c.includes("cos-e2e-egress-proxy")));
   assert.ok(!cmds.some((c) => c[0] === "deploy"), "plan must not deploy");
 });
 
@@ -88,7 +88,7 @@ test("--target fly overrides a docker config's target for one run", () => {
     flyOrg: "e2e-org",
     region: "sjc",
     services: ["core"],
-    env: { core: { SNAPSHOT_STORE: "s3", TRANSFER_STORE: "s3", S3_BUCKET: "qm-e2e-data", S3_REGION: "auto" } },
+    env: { core: { SNAPSHOT_STORE: "s3", TRANSFER_STORE: "s3", S3_BUCKET: "cos-e2e-data", S3_REGION: "auto" } },
   });
   const { result } = fly(["plan", "--target", "fly"], cfg, { secrets: [] });
   assert.equal(result.code, 0, result.out);
@@ -103,9 +103,9 @@ test("--target fly overrides a docker config's target for one run", () => {
 
 test("an explicit Fly --build-from path never falls back to another checkout", () => {
   const cfg = flyConfig("fly-explicit-build-from");
-  const { result } = fly(["plan", "--build-from", "/definitely/not/a/qm/checkout"], cfg, { secrets: [] });
+  const { result } = fly(["plan", "--build-from", "/definitely/not/a/cos/checkout"], cfg, { secrets: [] });
   assert.equal(result.code, 1, result.out);
-  assert.match(result.out, /--build-from requires a QM checkout/);
+  assert.match(result.out, /--build-from requires a COS checkout/);
 });
 
 test("Fly rejects conflicting image-source flags instead of silently ignoring one", () => {
@@ -133,7 +133,7 @@ test("explicit --build-from overrides a configured imageFrom default", () => {
     region: "sjc",
     imageFrom: "configured-source",
     services: ["core"],
-    env: { core: { SNAPSHOT_STORE: "s3", TRANSFER_STORE: "s3", S3_BUCKET: "qm-e2e-data", S3_REGION: "auto" } },
+    env: { core: { SNAPSHOT_STORE: "s3", TRANSFER_STORE: "s3", S3_BUCKET: "cos-e2e-data", S3_REGION: "auto" } },
   });
   const { result } = fly(["plan", "--build-from", repoRoot], cfg, { secrets: [] });
   assert.equal(result.code, 0, result.out);
@@ -146,10 +146,10 @@ test("--only narrows a fly plan to the named component (and rejects unknown name
   assert.equal(result.code, 0, result.out);
   const cmds = fakeFlyCommands(logPath);
   assert.ok(
-    cmds.some((c) => c.includes("qm-e2e-core")),
+    cmds.some((c) => c.includes("cos-e2e-core")),
     "gated core",
   );
-  assert.ok(!cmds.some((c) => c.includes("qm-e2e-egress-proxy")), "did NOT touch egress-proxy");
+  assert.ok(!cmds.some((c) => c.includes("cos-e2e-egress-proxy")), "did NOT touch egress-proxy");
 
   const bad = fly(["plan", "--only", "nope"], cfg, { secrets: [] });
   assert.equal(bad.result.code, 1);
@@ -164,10 +164,10 @@ test("status (fly) shells flyctl status per app", () => {
   const cfg = flyConfig("fly-status");
   const { result, logPath } = fly(["status"], cfg);
   assert.equal(result.code, 0, result.out);
-  assert.match(result.out, /qm status — qm-e2e \(target: fly\)/);
+  assert.match(result.out, /cos status — cos-e2e \(target: fly\)/);
   const cmds = fakeFlyCommands(logPath);
-  assert.ok(cmds.some((c) => c[0] === "status" && c.includes("qm-e2e-core")));
-  assert.ok(cmds.some((c) => c[0] === "status" && c.includes("qm-e2e-egress-proxy")));
+  assert.ok(cmds.some((c) => c[0] === "status" && c.includes("cos-e2e-core")));
+  assert.ok(cmds.some((c) => c[0] === "status" && c.includes("cos-e2e-egress-proxy")));
 });
 
 test("logs (fly) shells flyctl logs, and notes that --tail is docker-only", () => {
@@ -175,13 +175,13 @@ test("logs (fly) shells flyctl logs, and notes that --tail is docker-only", () =
   const one = fly(["logs", "core", "--tail", "10"], cfg);
   assert.equal(one.result.code, 0, one.result.out);
   assert.match(one.result.out, /--tail is a docker-only line count/);
-  assert.ok(fakeFlyCommands(one.logPath).some((c) => c[0] === "logs" && c.includes("qm-e2e-core")));
+  assert.ok(fakeFlyCommands(one.logPath).some((c) => c[0] === "logs" && c.includes("cos-e2e-core")));
 
   const all = fly(["logs"], cfg);
   assert.equal(all.result.code, 0, all.result.out);
   const cmds = fakeFlyCommands(all.logPath);
-  assert.ok(cmds.some((c) => c[0] === "logs" && c.includes("qm-e2e-core")));
-  assert.ok(cmds.some((c) => c[0] === "logs" && c.includes("qm-e2e-egress-proxy")));
+  assert.ok(cmds.some((c) => c[0] === "logs" && c.includes("cos-e2e-core")));
+  assert.ok(cmds.some((c) => c[0] === "logs" && c.includes("cos-e2e-egress-proxy")));
 });
 
 test("logs -f/--follow streams (flyctl's default: no --no-tail)", () => {
@@ -201,7 +201,7 @@ test("down (fly) scales every app to 0", () => {
   assert.equal(result.code, 0, result.out);
   assert.match(result.out, /scaling every app to 0/);
   const cmds = fakeFlyCommands(logPath);
-  for (const app of ["qm-e2e-core", "qm-e2e-egress-proxy"]) {
+  for (const app of ["cos-e2e-core", "cos-e2e-egress-proxy"]) {
     assert.ok(
       cmds.some((c) => c[0] === "scale" && c[1] === "count" && c[2] === "0" && c.includes(app)),
       `scaled ${app} to 0`,
@@ -213,61 +213,64 @@ test("down (fly) scales a removed-but-running plugin, but never a sibling/deploy
   const cfg = flyConfig("fly-down-removed");
   const { result, logPath } = fly(["down"], cfg, {
     apps: [
-      "qm-e2e-core",
-      "qm-e2e-egress-proxy",
-      "qm-e2e-linear",
-      "qm-e2e-2-core",
-      "qm-e2e-2-slack",
-      "qm-e2e-2-billing",
-      "qm-e2e-payments",
-      "qm-e2e-d-acme-blog",
+      "cos-e2e-core",
+      "cos-e2e-egress-proxy",
+      "cos-e2e-linear",
+      "cos-e2e-2-core",
+      "cos-e2e-2-slack",
+      "cos-e2e-2-billing",
+      "cos-e2e-payments",
+      "cos-e2e-d-acme-blog",
       "other-deploy-core",
     ],
     appOwners: {
-      "qm-e2e-core": "qm-v2:e2e-org:acme:qm-e2e",
-      "qm-e2e-egress-proxy": "qm-v2:e2e-org:acme:qm-e2e",
-      "qm-e2e-linear": "qm-v2:e2e-org:acme:qm-e2e",
-      "qm-e2e-2-core": "qm-v2:e2e-org:acme:qm-e2e-2",
-      "qm-e2e-2-slack": "qm-v2:e2e-org:acme:qm-e2e-2",
-      "qm-e2e-2-billing": "qm-v2:e2e-org:acme:qm-e2e-2",
+      "cos-e2e-core": "cos-v2:e2e-org:acme:cos-e2e",
+      "cos-e2e-egress-proxy": "cos-v2:e2e-org:acme:cos-e2e",
+      "cos-e2e-linear": "cos-v2:e2e-org:acme:cos-e2e",
+      "cos-e2e-2-core": "cos-v2:e2e-org:acme:cos-e2e-2",
+      "cos-e2e-2-slack": "cos-v2:e2e-org:acme:cos-e2e-2",
+      "cos-e2e-2-billing": "cos-v2:e2e-org:acme:cos-e2e-2",
     },
   });
   assert.equal(result.code, 0, result.out);
   const scaled = fakeFlyCommands(logPath)
     .filter((c) => c[0] === "scale" && c[1] === "count" && c[2] === "0")
     .map((c) => c[c.indexOf("-a") + 1]);
-  for (const app of ["qm-e2e-core", "qm-e2e-egress-proxy", "qm-e2e-linear"]) {
+  for (const app of ["cos-e2e-core", "cos-e2e-egress-proxy", "cos-e2e-linear"]) {
     assert.ok(scaled.includes(app), `scaled ${app} to 0 (incl. the removed plugin still on Fly)`);
   }
-  for (const app of ["qm-e2e-2-core", "qm-e2e-2-slack", "qm-e2e-2-billing"]) {
+  for (const app of ["cos-e2e-2-core", "cos-e2e-2-slack", "cos-e2e-2-billing"]) {
     assert.ok(!scaled.includes(app), `nested sibling app ${app} must NOT be touched`);
   }
-  assert.ok(!scaled.includes("qm-e2e-payments"), "a same-prefix app without our deployment marker must NOT be touched");
-  assert.ok(!scaled.includes("qm-e2e-d-acme-blog"), "published deploy apps have their own lifecycle — not torn down");
+  assert.ok(
+    !scaled.includes("cos-e2e-payments"),
+    "a same-prefix app without our deployment marker must NOT be touched",
+  );
+  assert.ok(!scaled.includes("cos-e2e-d-acme-blog"), "published deploy apps have their own lifecycle — not torn down");
   assert.ok(!scaled.includes("other-deploy-core"), "another deployment's apps (different prefix) are never touched");
 });
 
 test("down (fly) continues known apps but fails honestly when a same-prefix candidate cannot be inspected", () => {
   const cfg = flyConfig("fly-down-unverified");
   const { result, logPath } = fly(["down"], cfg, {
-    apps: ["qm-e2e-core", "qm-e2e-egress-proxy", "qm-e2e-linear", "qm-e2e-payments"],
+    apps: ["cos-e2e-core", "cos-e2e-egress-proxy", "cos-e2e-linear", "cos-e2e-payments"],
     appOwners: {
-      "qm-e2e-core": "qm-v2:e2e-org:acme:qm-e2e",
-      "qm-e2e-egress-proxy": "qm-v2:e2e-org:acme:qm-e2e",
-      "qm-e2e-linear": "qm-v2:e2e-org:acme:qm-e2e",
+      "cos-e2e-core": "cos-v2:e2e-org:acme:cos-e2e",
+      "cos-e2e-egress-proxy": "cos-v2:e2e-org:acme:cos-e2e",
+      "cos-e2e-linear": "cos-v2:e2e-org:acme:cos-e2e",
     },
-    failStatusApps: ["qm-e2e-payments"],
+    failStatusApps: ["cos-e2e-payments"],
   });
   assert.equal(result.code, 1, result.out);
   assert.match(
     result.out,
-    /down incomplete — could not verify deployment ownership for 1 app; left untouched:[\s\S]*qm-e2e-payments/,
+    /down incomplete — could not verify deployment ownership for 1 app; left untouched:[\s\S]*cos-e2e-payments/,
   );
   assert.doesNotMatch(result.out, /down — all apps scaled to 0/);
   const scaled = fakeFlyCommands(logPath)
     .filter((command) => command[0] === "scale")
     .map((command) => command[command.indexOf("-a") + 1]);
-  assert.deepEqual(scaled, ["qm-e2e-core", "qm-e2e-egress-proxy", "qm-e2e-linear"]);
+  assert.deepEqual(scaled, ["cos-e2e-core", "cos-e2e-egress-proxy", "cos-e2e-linear"]);
 });
 
 test("up --build-only and --image-repo-prefix require --image-label", () => {
@@ -276,7 +279,7 @@ test("up --build-only and --image-repo-prefix require --image-label", () => {
   assert.equal(buildOnly.result.code, 1);
   assert.match(buildOnly.result.out, /--build-only requires --image-label/);
 
-  const repoPrefix = fly(["up", "--only", "core", "--image-repo-prefix", "qm"], cfg);
+  const repoPrefix = fly(["up", "--only", "core", "--image-repo-prefix", "cos"], cfg);
   assert.equal(repoPrefix.result.code, 1);
   assert.match(repoPrefix.result.out, /--image-repo-prefix requires --image-label/);
 });
@@ -286,12 +289,12 @@ test("down (fly) attempts every app, aggregates failures, and exits nonzero", ()
   const { result, logPath } = fly(["down"], cfg, { fail: "scale" });
   assert.equal(result.code, 1, result.out);
   assert.match(result.out, /down incomplete — failed to scale 2 apps to 0/);
-  assert.match(result.out, /qm-e2e-core.*qm-e2e-egress-proxy/s);
+  assert.match(result.out, /cos-e2e-core.*cos-e2e-egress-proxy/s);
   assert.doesNotMatch(result.out, /down — all apps scaled to 0/);
   const attempted = fakeFlyCommands(logPath)
     .filter((command) => command[0] === "scale")
     .map((command) => command[command.indexOf("-a") + 1]);
-  assert.deepEqual(attempted, ["qm-e2e-core", "qm-e2e-egress-proxy"]);
+  assert.deepEqual(attempted, ["cos-e2e-core", "cos-e2e-egress-proxy"]);
 });
 
 test("down (fly) exits nonzero when flyctl is missing instead of reporting a no-op as success", () => {
@@ -301,7 +304,7 @@ test("down (fly) exits nonzero when flyctl is missing instead of reporting a no-
     env: { FLY_BIN: "flyctl-not-installed-xyz" },
   });
   assert.equal(result.code, 1, result.out);
-  assert.match(result.out, /flyctl-not-installed-xyz scale count 0 -a qm-e2e-core/);
+  assert.match(result.out, /flyctl-not-installed-xyz scale count 0 -a cos-e2e-core/);
   assert.match(result.out, /down incomplete — flyctl is not installed, so no apps were scaled to 0/);
   assert.doesNotMatch(result.out, /down — all apps scaled to 0/);
 });
@@ -326,5 +329,5 @@ test("fly status with no flyctl installed prints the exact commands to run", () 
   });
   assert.equal(result.code, 0, result.out);
   assert.match(result.out, /flyctl not found — run:/);
-  assert.match(result.out, /flyctl-not-installed-xyz status -a qm-e2e-core/);
+  assert.match(result.out, /flyctl-not-installed-xyz status -a cos-e2e-core/);
 });
