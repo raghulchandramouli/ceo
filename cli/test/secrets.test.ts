@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { type QmConfig } from "../src/config.ts";
+import { type CosConfig } from "../src/config.ts";
 import {
   computedSecrets,
   missingRequiredSecrets,
@@ -13,7 +13,7 @@ import {
 } from "../src/secrets.ts";
 import { isReservedContainerName, pluginNameError, SERVICE_NAMES } from "../src/services.ts";
 
-function makeConfig(overrides: Partial<QmConfig> = {}): QmConfig {
+function makeConfig(overrides: Partial<CosConfig> = {}): CosConfig {
   return {
     contract: 1,
     orgId: "acme",
@@ -28,7 +28,7 @@ function makeConfig(overrides: Partial<QmConfig> = {}): QmConfig {
   };
 }
 
-function secretByName(config: QmConfig, name: string): ComputedSecret {
+function secretByName(config: CosConfig, name: string): ComputedSecret {
   const secret = computedSecrets(config).find((s) => s.name === name);
   assert.ok(secret, `computed secret ${name} exists`);
   return secret;
@@ -329,7 +329,7 @@ test("the invitation-email pair reaches core as optional secrets on every topolo
     const alone = secretByName(makeConfig(), name);
     assert.equal(alone.required, false);
     assert.deepEqual([...secretDestinations(alone).keys()], ["core"]);
-    assert.match(alone.description, /Users settings page or by chatting with QM/);
+    assert.match(alone.description, /Users settings page or by chatting with COS/);
     assert.match(renderEnvExample(makeConfig()), new RegExp(`^# ${name}=  # optional$`, "m"));
 
     const broker = makeConfig({
@@ -344,7 +344,7 @@ test("the invitation-email pair reaches core as optional secrets on every topolo
 
 test("the .env.example catalog names every secret exactly once", () => {
   for (const services of [["core"], ["core", "auth"], ["core", "slack", "auth"], SERVICE_NAMES] as const) {
-    const rendered = renderEnvExample(makeConfig({ services: [...services] as QmConfig["services"] }));
+    const rendered = renderEnvExample(makeConfig({ services: [...services] as CosConfig["services"] }));
     const declared = rendered
       .split("\n")
       .map((line) => /^#?\s*([A-Z0-9_]+)=/.exec(line)?.[1])
@@ -414,7 +414,7 @@ test("deployment control credentials are conditional and cannot be delivered to 
     computedSecrets(makeConfig()).some((secret) => secret.name === "DEPLOYMENT_CONTROL_SECRET"),
     false,
   );
-  const aws = { backgroundWorkControl: true } as NonNullable<QmConfig["aws"]>;
+  const aws = { backgroundWorkControl: true } as NonNullable<CosConfig["aws"]>;
   const config = makeConfig({ target: "aws", aws });
   const control = secretByName(config, "DEPLOYMENT_CONTROL_SECRET");
   assert.equal(control.required, true);
