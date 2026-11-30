@@ -5,7 +5,7 @@ import { slackAccountConfigsFromEnv, slackPluginConfigFromEnv } from "../src/sla
 import { testSurfaces } from "./support/single-process.ts";
 
 const rateLimit = { code: "slack_webapi_rate_limited_error", retryAfter: 59.1 };
-const setupUrl = "https://qm.example/admin/?setup=slack";
+const setupUrl = "https://cos.example/admin/?setup=slack";
 const options = { managed: true, setupUrl };
 
 function fixture() {
@@ -41,7 +41,7 @@ test("channel history failures notify requester in channel before a thread exist
   assert.deepEqual(ephemeral[0], {
     channel: "C1",
     user: "U1",
-    text: "Slack is temporarily limiting history reads, so I may be missing earlier context. Try again in 60 seconds, or <https://qm.example/admin/?setup=slack|set up your own Slack app>.",
+    text: "Slack is temporarily limiting history reads, so I may be missing earlier context. Try again in 60 seconds, or <https://cos.example/admin/?setup=slack|set up your own Slack app>.",
   });
   assert.equal(messages.length, 0);
 });
@@ -62,7 +62,7 @@ test("DM notice is a normal reply and concurrent channel requester stays isolate
 
 test("no shared URL, unsafe setup URL, non429 and background requests stay quiet", async () => {
   const { client, ephemeral, messages } = fixture();
-  for (const opts of [{ setupUrl }, { managed: true }, { managed: true, setupUrl: "http://qm.example" }]) {
+  for (const opts of [{ setupUrl }, { managed: true }, { managed: true, setupUrl: "http://cos.example" }]) {
     const notice = createSlackRateLimitNotice(opts);
     await notice.run(client, { target: "C1", user: "U1" }, () => notice.observe(rateLimit));
   }
@@ -94,13 +94,13 @@ test("notification failure does not replace history failure or retry repeatedly"
 });
 
 test("shared URL propagates for managed and own-app accounts without installation ID", () => {
-  const env = { SLACK_BOT_TOKEN: "bot", SLACK_APP_TOKEN: "app", QM_SLACK_SERVICE_URL: "https://slack.example" };
-  assert.equal(slackPluginConfigFromEnv(env)?.sharedServiceUrl, env.QM_SLACK_SERVICE_URL);
+  const env = { SLACK_BOT_TOKEN: "bot", SLACK_APP_TOKEN: "app", COS_SLACK_SERVICE_URL: "https://slack.example" };
+  assert.equal(slackPluginConfigFromEnv(env)?.sharedServiceUrl, env.COS_SLACK_SERVICE_URL);
   const [account] = slackAccountConfigsFromEnv({
     ...env,
     SLACK_ACCOUNTS: JSON.stringify([{ id: "other", botToken: "bot2", appToken: "app2" }]),
   });
-  assert.equal(account?.sharedServiceUrl, env.QM_SLACK_SERVICE_URL);
+  assert.equal(account?.sharedServiceUrl, env.COS_SLACK_SERVICE_URL);
 });
 
 test("explicit read tools notify only for human Slack turns, using their original destination", async () => {
