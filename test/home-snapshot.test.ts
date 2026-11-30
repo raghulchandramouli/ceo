@@ -242,7 +242,7 @@ test("scratch files that live inside the home never ride the snapshot or survive
     createHomeSnapshotOps<Box>({
       label: "test",
       homeDir: b.home,
-      homeTarPath: join(b.home, ".qm-home.tar"),
+      homeTarPath: join(b.home, ".cos-home.tar"),
       prunePaths: [],
       store: inner,
       io,
