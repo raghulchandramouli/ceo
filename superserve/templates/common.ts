@@ -5,7 +5,7 @@ import { Template, type TemplateInfo } from "@superserve/sdk";
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = join(HERE, "..", "..");
 
-const TEMPLATE_NAME_PREFIX = "qm-agent";
+const TEMPLATE_NAME_PREFIX = "cos-agent";
 
 export interface Connection {
   apiKey: string;
@@ -23,7 +23,7 @@ export function requireRelease(value?: string): string {
   const release = value?.trim();
   if (!release) {
     throw new Error(
-      "--release <qm-release> is required: the QM release tag the deployment runs, naming the template qm-agent-<release>",
+      "--release <cos-release> is required: the COS release tag the deployment runs, naming the template cos-agent-<release>",
     );
   }
   return release;
