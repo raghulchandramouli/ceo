@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
 import { adminLoginUrl } from "../src/commands/admin-login.ts";
 import { openAdminLogin } from "../../plugins/portal/src/admin-login.ts";
 
-const cli = join(dirname(fileURLToPath(import.meta.url)), "../bin/qm.ts");
+const cli = join(dirname(fileURLToPath(import.meta.url)), "../bin/cos.ts");
 const settings = {
-  publicUrl: "https://qm.example.com",
+  publicUrl: "https://cos.example.com",
   secret: "deployment-secret-".repeat(3),
   adminGrants: "Admin@example.com:org_admin",
 };
@@ -46,9 +46,9 @@ test("CLI refuses invalid signing keys and unsafe public URLs", () => {
   }
   for (const publicUrl of [
     "http://public.example.com",
-    "https://user:pass@qm.example.com",
-    "https://qm.example.com/x",
-    "https://qm.example.com?x=y",
+    "https://user:pass@cos.example.com",
+    "https://cos.example.com/x",
+    "https://cos.example.com?x=y",
   ]) {
     assert.throws(() => adminLoginUrl({ ...settings, publicUrl }), /HTTPS public URL/);
   }
@@ -59,10 +59,10 @@ test("CLI refuses invalid signing keys and unsafe public URLs", () => {
 });
 
 test("the command uses deployment config and local secrets without contacting a provider", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-admin-login-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-admin-login-"));
   try {
     writeFileSync(
-      join(dir, "qm.config.jsonc"),
+      join(dir, "cos.config.jsonc"),
       JSON.stringify({
         contract: 1,
         orgId: "acme",
@@ -93,7 +93,7 @@ test("the command uses deployment config and local secrets without contacting a 
 });
 
 test("the command runs inside a deployment using environment variables alone", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-admin-login-env-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-admin-login-env-"));
   try {
     const env = {
       ...process.env,
