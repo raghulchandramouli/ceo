@@ -453,7 +453,7 @@ test("verification fingerprints use a memory-hard credential-bound MAC key", asy
   const keyMaterial = "deployment-fingerprint-test-key";
   const candidate = parseModelOverlay(spec);
   const verifier = createModelVerifier({ credentials: built.modelCredentials, keyMaterial });
-  const salt = createHmac("sha256", keyMaterial).update("qm:model-verification:credential:v2").digest();
+  const salt = createHmac("sha256", keyMaterial).update("cos:model-verification:credential:v2").digest();
   const derived = scryptSync(JSON.stringify({ key: "fingerprint-test-key" }), salt, 32, {
     N: 131_072,
     r: 8,
