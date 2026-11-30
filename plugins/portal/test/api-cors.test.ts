@@ -20,9 +20,9 @@ const upstream = createServer((req: IncomingMessage, res) => {
 await new Promise<void>((r) => upstream.listen(0, r));
 const upstreamUrl = `http://localhost:${(upstream.address() as AddressInfo).port}`;
 
-const PUBLIC = "https://qm.test";
+const PUBLIC = "https://cos.test";
 const EMBEDDER = "https://internal.example.test";
-const STRANGER = "https://apps.qm.test";
+const STRANGER = "https://apps.cos.test";
 process.env.PUBLIC_WEB_URL = PUBLIC;
 process.env.PORTAL_SESSION_SECRET = "api-cors-test-portal-secret-0123456789";
 process.env.CORE_SIGNING_SECRET = "api-cors-test-core-secret";
@@ -166,7 +166,7 @@ test("the chat API route set is exact on method and shape", () => {
 
 test("boot refuses allowlist entries that would trust untrusted or downgraded origins", async () => {
   const command = "import('./src/index.ts').then(m => m.bootChecks())";
-  const baseEnv: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: "test", PUBLIC_WEB_URL: "https://qm.example.com" };
+  const baseEnv: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: "test", PUBLIC_WEB_URL: "https://cos.example.com" };
   delete baseEnv.PORTAL_COOKIE_DOMAIN;
   delete baseEnv.PORTAL_APPS_DOMAIN;
   delete baseEnv.DEPLOY_APPS_DOMAIN;
@@ -182,9 +182,9 @@ test("boot refuses allowlist entries that would trust untrusted or downgraded or
   const bad: Array<[NodeJS.ProcessEnv, RegExp]> = [
     [{ PORTAL_API_ALLOWED_ORIGINS: "https://internal.example.com/" }, /must be a bare origin/],
     [{ PORTAL_API_ALLOWED_ORIGINS: "http://internal.example.com" }, /must use https/],
-    [{ PORTAL_API_ALLOWED_ORIGINS: "https://qm.example.com" }, /portal's own origin/],
+    [{ PORTAL_API_ALLOWED_ORIGINS: "https://cos.example.com" }, /portal's own origin/],
     [
-      { PORTAL_API_ALLOWED_ORIGINS: "https://tool.apps.qm.example.com", DEPLOY_APPS_DOMAIN: "apps.qm.example.com" },
+      { PORTAL_API_ALLOWED_ORIGINS: "https://tool.apps.cos.example.com", DEPLOY_APPS_DOMAIN: "apps.cos.example.com" },
       /under the apps domain/,
     ],
   ];
