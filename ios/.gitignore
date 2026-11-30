@@ -1,12 +1,12 @@
 Local.xcconfig
-QM.xcodeproj/*
-!QM.xcodeproj/project.xcworkspace/
-QM.xcodeproj/project.xcworkspace/*
-!QM.xcodeproj/project.xcworkspace/xcshareddata/
-QM.xcodeproj/project.xcworkspace/xcshareddata/*
-!QM.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
-QM.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/*
-!QM.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+COS.xcodeproj/*
+!COS.xcodeproj/project.xcworkspace/
+COS.xcodeproj/project.xcworkspace/*
+!COS.xcodeproj/project.xcworkspace/xcshareddata/
+COS.xcodeproj/project.xcworkspace/xcshareddata/*
+!COS.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+COS.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/*
+!COS.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 .build/
 
 .DS_Store
