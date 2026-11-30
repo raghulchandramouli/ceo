@@ -82,10 +82,10 @@ export async function verifiedUrl(
   configured: string | undefined,
 ): Promise<string> {
   const origin = httpsOrigin(configured);
-  if (!origin) throw new CliError(`${service.name} has no HTTPS origin URL configured; run qm check`);
+  if (!origin) throw new CliError(`${service.name} has no HTTPS origin URL configured; run cos check`);
   if (assignedOrigin(origin)) {
     if (origin !== publicUrl(service))
-      throw new CliError("Configured Render URLs do not match the owned services; run qm up");
+      throw new CliError("Configured Render URLs do not match the owned services; run cos up");
     return origin;
   }
   const name = new URL(origin).hostname;
@@ -94,7 +94,7 @@ export async function verifiedUrl(
     domain = primaryDomain(await request<CustomDomain>(customDomainPath(service, name)), service);
   } catch (error) {
     if (error instanceof RenderApiError && error.status === 404)
-      throw new CliError(`${service.name} has no custom domain ${name}; run qm up`);
+      throw new CliError(`${service.name} has no custom domain ${name}; run cos up`);
     throw error;
   }
   if (domain.verificationStatus !== "verified")
