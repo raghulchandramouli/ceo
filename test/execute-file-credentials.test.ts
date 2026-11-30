@@ -26,7 +26,7 @@ const files = (value: string): CredentialFile[] => [
 ];
 
 async function fixture(t: TestContext) {
-  const root = await mkdtemp(join(tmpdir(), "qm-file-execution-test-"));
+  const root = await mkdtemp(join(tmpdir(), "cos-file-execution-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const keychain = createKeychain({
     lock: testAdvisoryLock(),
@@ -559,12 +559,12 @@ test("a background start that fails after launch leaves staging to the exit hook
 test("a background start that fails before launch removes its staging", async (t) => {
   const f = await fixture(t);
   const bg = background(f, { startFailure: true });
-  const before = (await run("sh", ["-c", "ls -d /tmp/qm-credentials.* 2>/dev/null | wc -l"])).stdout;
+  const before = (await run("sh", ["-c", "ls -d /tmp/cos-credentials.* 2>/dev/null | wc -l"])).stdout;
   await assert.rejects(
     bg.ctx().backgroundStart(refresh, { purpose: "Refresh a login", credentials: ["aws"] }),
     /sandbox refused/,
   );
-  assert.equal((await run("sh", ["-c", "ls -d /tmp/qm-credentials.* 2>/dev/null | wc -l"])).stdout, before);
+  assert.equal((await run("sh", ["-c", "ls -d /tmp/cos-credentials.* 2>/dev/null | wc -l"])).stdout, before);
 });
 
 test("a background login merges at exit with refreshes other commands saved while it ran", async (t) => {
