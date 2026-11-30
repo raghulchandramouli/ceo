@@ -55,6 +55,6 @@ test("cancellation never becomes a verified connection", () => {
 
 test("expired attempts cannot be resumed", () => {
   const attempt = preview.readPreviewAttempt("acme:alex")!;
-  values.set("qm-connection-preview:attempt", JSON.stringify({ ...attempt, expiresAt: Date.now() - 1 }));
+  values.set("cos-connection-preview:attempt", JSON.stringify({ ...attempt, expiresAt: Date.now() - 1 }));
   assert.equal(preview.readPreviewAttempt("acme:alex"), null);
 });
