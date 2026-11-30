@@ -141,7 +141,7 @@ export async function putMcpServer(ctx: ApiCtx): Promise<void> {
     return sendJson(ctx.res, 400, {
       error: "bad_request",
       message:
-        "attestActor requires catalog, shared credentials, and bearer or client-credentials auth, so only QM can assert the person",
+        "attestActor requires catalog, shared credentials, and bearer or client-credentials auth, so only COS can assert the person",
     });
   }
   const attestAudience = body.attestAudience ?? (attestActor ? existing?.attestAudience : undefined) ?? "personal";
