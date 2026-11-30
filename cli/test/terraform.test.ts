@@ -10,11 +10,11 @@ import {
   terraformVars,
   terraformVarsDrift,
 } from "../src/terraform.ts";
-import type { QmConfig } from "../src/config.ts";
+import type { CosConfig } from "../src/config.ts";
 
-const DEPLOY_IMAGE = "acme-qm-sandbox";
+const DEPLOY_IMAGE = "acme-cos-sandbox";
 
-const config: QmConfig = {
+const config: CosConfig = {
   contract: 1,
   orgId: "acme",
   publicUrl: "https://agent.acme.example",
@@ -28,13 +28,13 @@ const config: QmConfig = {
   aws: {
     accountId: "123456789012",
     region: "us-west-2",
-    cluster: "acme-qm",
+    cluster: "acme-cos",
     deployRoleArn: "arn:aws:iam::123456789012:role/deploy",
-    secretsPrefix: "acme/qm/",
+    secretsPrefix: "acme/cos/",
     imageLabel: "release",
     deployEnvironment: "production",
     networking: { cloudMapNamespace: "acme.internal" },
-    services: { core: { ecrRepository: "qm-core", ecsService: "acme-core", cpu: 2048, memory: 4096 } },
+    services: { core: { ecrRepository: "cos-core", ecsService: "acme-core", cpu: 2048, memory: 4096 } },
   },
 };
 
@@ -147,9 +147,9 @@ test("each AWS workload can assume configured roles through an isolated task rol
 });
 
 test("an active assume-role policy blocks task-role replacement", () => {
-  const service = { ecrRepository: "qm-signer", ecsService: "acme-signer", cpu: 256, memory: 512 };
+  const service = { ecrRepository: "cos-signer", ecsService: "acme-signer", cpu: 256, memory: 512 };
   const role = "arn:aws:iam::111122223333:role/model-gateway";
-  const configured: QmConfig = {
+  const configured: CosConfig = {
     ...config,
     aws: {
       ...config.aws!,
@@ -158,9 +158,9 @@ test("an active assume-role policy blocks task-role replacement", () => {
   };
   const rendered = terraformVars(configured, "", declared);
   assert.match(rendered, /"manage_task_role": true/);
-  const managedRole = "arn:aws:iam::123456789012:role/acme-qm-signer-task";
-  const replacementRole = "arn:aws:iam::123456789012:role/acme-qm-task";
-  const removed: QmConfig = {
+  const managedRole = "arn:aws:iam::123456789012:role/acme-cos-signer-task";
+  const replacementRole = "arn:aws:iam::123456789012:role/acme-cos-task";
+  const removed: CosConfig = {
     ...configured,
     aws: {
       ...configured.aws!,
@@ -168,7 +168,7 @@ test("an active assume-role policy blocks task-role replacement", () => {
     },
   };
   assert.throws(() => terraformVars(removed, rendered, declared), /cannot replace the Terraform-managed role/);
-  const staged: QmConfig = {
+  const staged: CosConfig = {
     ...configured,
     aws: {
       ...configured.aws!,
@@ -180,10 +180,10 @@ test("an active assume-role policy blocks task-role replacement", () => {
   };
   const stagedVars = terraformVars(staged, rendered, declared);
   assert.match(stagedVars, /"manage_task_role": true/);
-  assert.match(stagedVars, /"task_role_arn": "arn:aws:iam::123456789012:role\/acme-qm-signer-task"/);
+  assert.match(stagedVars, /"task_role_arn": "arn:aws:iam::123456789012:role\/acme-cos-signer-task"/);
   assert.throws(() => terraformVars(removed, stagedVars, declared), /cannot replace the Terraform-managed role/);
 
-  const explicit: QmConfig = {
+  const explicit: CosConfig = {
     ...configured,
     aws: {
       ...configured.aws!,
@@ -195,7 +195,7 @@ test("an active assume-role policy blocks task-role replacement", () => {
   };
   const explicitVars = terraformVars(explicit, "", declared);
   assert.doesNotMatch(explicitVars, /manage_task_role/);
-  const conventionallyNamedExternal: QmConfig = {
+  const conventionallyNamedExternal: CosConfig = {
     ...configured,
     aws: {
       ...configured.aws!,
@@ -229,7 +229,7 @@ test("an active assume-role policy blocks task-role replacement", () => {
       ),
     /taskRoleArn cannot change/,
   );
-  const deauthorized: QmConfig = {
+  const deauthorized: CosConfig = {
     ...explicit,
     aws: {
       ...explicit.aws!,
@@ -258,7 +258,7 @@ test("an active assume-role policy blocks task-role replacement", () => {
   );
 
   const coreRole = "arn:aws:iam::123456789012:role/existing-core";
-  const configuredCore: QmConfig = {
+  const configuredCore: CosConfig = {
     ...config,
     aws: {
       ...config.aws!,
@@ -291,13 +291,13 @@ test("an active assume-role policy blocks task-role replacement", () => {
 });
 
 test("rendering and deploying refuse a vendored AWS scaffold that predates the core front door", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-legacy-terraform-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-legacy-terraform-"));
   try {
     const infra = join(dir, "infra");
     mkdirSync(infra);
     writeFileSync(join(infra, "terraform.tfvars"), "services = {}\n");
     writeFileSync(join(infra, "variables.tf"), variablesTf);
-    writeFileSync(join(infra, "main.tf"), mainTf.replace(/qm_scaffold_version\s*=\s*\d+/, "qm_scaffold_version = 3"));
+    writeFileSync(join(infra, "main.tf"), mainTf.replace(/cos_scaffold_version\s*=\s*\d+/, "cos_scaffold_version = 3"));
     assert.throws(() => renderTerraformVars(config, dir), /predates core serving the public front door/);
     writeFileSync(join(infra, "main.tf"), mainTf);
     renderTerraformVars(config, dir);
@@ -467,7 +467,7 @@ test("terraform derives account-scoped infrastructure coordinates", () => {
   );
   assert.match(mainTf, /"\$\{local\.github_subject_prefix\}:ref:\$\{var\.github_ref\}"/);
   assert.match(rendered, new RegExp(`object_store_bucket\\s*= ${JSON.stringify(awsObjectStoreBucket(config))}`));
-  assert.match(awsObjectStoreBucket(config), /^qm-acme-[0-9a-f]{12}$/);
+  assert.match(awsObjectStoreBucket(config), /^cos-acme-[0-9a-f]{12}$/);
   assert.match(
     mainTf,
     /var\.github_environment != ""[\s\S]*\$\{local\.github_subject_prefix\}:environment:\$\{var\.github_environment\}/,
@@ -479,7 +479,7 @@ test("terraform derives account-scoped infrastructure coordinates", () => {
 });
 
 test("AWS Terraform renders valid reserved coordinates without an unused MicroVM image", () => {
-  const selected: QmConfig = {
+  const selected: CosConfig = {
     ...config,
     env: { core: { DEPLOY_PROVIDER: "fly", SANDBOX_BACKEND: "sprites" } },
   };
@@ -520,7 +520,7 @@ test("terraform owns secret containers but never creates operator-secret placeho
 });
 
 test("terraform routes a separate apiUrl host and apps domain to core's API port and drops a stale host list", () => {
-  const selected: QmConfig = {
+  const selected: CosConfig = {
     ...config,
     apiUrl: "https://api.agent.acme.example",
     env: { ...config.env, core: { ...config.env.core, AWS_DEPLOY_APPS_DOMAIN: "apps.agent.acme.example" } },
@@ -539,8 +539,8 @@ test("terraform routes a separate apiUrl host and apps domain to core's API port
 });
 
 test("rendering refuses core API host routing on a vendored scaffold without core_public_hosts", () => {
-  const dir = mkdtempSync(join(tmpdir(), "qm-core-hosts-terraform-"));
-  const selected: QmConfig = { ...config, apiUrl: "https://api.agent.acme.example" };
+  const dir = mkdtempSync(join(tmpdir(), "cos-core-hosts-terraform-"));
+  const selected: CosConfig = { ...config, apiUrl: "https://api.agent.acme.example" };
   try {
     const infra = join(dir, "infra");
     mkdirSync(infra);
@@ -657,7 +657,7 @@ test("AWS module provisions durable encrypted object storage and configurable sa
   assert.match(mainTf, /depends_on = \[aws_s3_bucket_versioning\.objects\]/);
   assert.match(
     mainTf,
-    /id\s*= "qm-transfer-expiry"[\s\S]*?prefix\s*= var\.transfer_lifecycle_prefix[\s\S]*?days\s*= 1/,
+    /id\s*= "cos-transfer-expiry"[\s\S]*?prefix\s*= var\.transfer_lifecycle_prefix[\s\S]*?days\s*= 1/,
   );
   assert.match(mainTf, /noncurrent_version_expiration\s*\{\s*noncurrent_days\s*= 1\s*\}/);
   assert.match(mainTf, /expiration\s*\{\s*expired_object_delete_marker\s*= true\s*\}/);
@@ -665,7 +665,7 @@ test("AWS module provisions durable encrypted object storage and configurable sa
   assert.match(mainTf, /"s3:ListBucketMultipartUploads"/);
   assert.match(
     mainTf,
-    /id\s*= "qm-transfer-expiry"[\s\S]*?abort_incomplete_multipart_upload\s*\{\s*days_after_initiation\s*= 1\s*\}/,
+    /id\s*= "cos-transfer-expiry"[\s\S]*?abort_incomplete_multipart_upload\s*\{\s*days_after_initiation\s*= 1\s*\}/,
   );
   assert.match(mainTf, /instance_class\s*= var\.db_instance_class/);
   assert.match(mainTf, /backup_retention_period\s*= var\.db_backup_retention_days/);
@@ -722,7 +722,7 @@ test("drift check flags wrong derived values but never operator formatting", () 
   assert.deepEqual(terraformVarsDrift(config, rendered), []);
   const reordered = `certificate_arn = "arn:x"\n# an operator comment\n${rendered}`;
   assert.deepEqual(terraformVarsDrift(config, reordered), [], "operator additions/formatting are not drift");
-  const wrongCluster = rendered.replace('"acme-qm"', '"other-cluster"');
+  const wrongCluster = rendered.replace('"acme-cos"', '"other-cluster"');
   assert.deepEqual(terraformVarsDrift(config, wrongCluster), ["cluster_name"]);
   const wrongServices = rendered.replace('"cpu": 2048', '"cpu": 1024');
   assert.deepEqual(terraformVarsDrift(config, wrongServices), ["services"]);
