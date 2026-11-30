@@ -237,7 +237,7 @@ function onPaletteKeydown(e: KeyboardEvent): void {
   }
   if (e.key === "Enter") {
     e.preventDefault();
-    if (e.metaKey || e.ctrlKey) return void askQm();
+    if (e.metaKey || e.ctrlKey) return void askCos();
     const resources = resourceHits();
     const resource = resources[searchState.sel];
     if (resource) return openResource(resource);
@@ -249,7 +249,7 @@ function onPaletteKeydown(e: KeyboardEvent): void {
       askRowShown() &&
       searchState.sel === resources.length + searchState.hits.length
     )
-      return void askQm();
+      return void askCos();
   }
 }
 
@@ -267,7 +267,7 @@ async function openHit(hit: ChatSearchHit): Promise<void> {
   );
 }
 
-function askQm(): void {
+function askCos(): void {
   const q = searchState.query.trim();
   if (!q) return;
   closeChatSearch();
@@ -323,7 +323,7 @@ function resultRows(): TemplateResult[] {
         }}
       >
         <span class="chat-search-who ${hit.entryType === "user" ? "user" : "agent"}" dir="auto"
-          >${(hit.entryType === "user" ? (hit.author ?? "You") : "QM").slice(0, 1).toUpperCase()}</span
+          >${(hit.entryType === "user" ? (hit.author ?? "You") : "COS").slice(0, 1).toUpperCase()}</span
         >
         <span class="chat-search-text">
           <span class="chat-search-snippet" dir="auto">${highlight(hitSnippet(hit))}</span>
@@ -373,7 +373,7 @@ function askRow(): TemplateResult {
     <button
       type="button"
       class="chat-search-row chat-search-ask ${searchState.sel === i ? "selected" : ""}"
-      @click=${() => askQm()}
+      @click=${() => askCos()}
       @pointermove=${() => {
         if (searchState.sel !== i) {
           searchState.selectionMoved = true;
@@ -384,8 +384,8 @@ function askRow(): TemplateResult {
     >
       <span class="chat-search-who ask">+</span>
       <span class="chat-search-text">
-        <span class="chat-search-snippet">Ask QM to find it: <b dir="auto">“${searchState.query.trim()}”</b></span>
-        <span class="chat-search-meta">starts a new chat where QM finds the matching resource and links it</span>
+        <span class="chat-search-snippet">Ask COS to find it: <b dir="auto">“${searchState.query.trim()}”</b></span>
+        <span class="chat-search-meta">starts a new chat where COS finds the matching resource and links it</span>
       </span>
       <span class="chat-search-kbd">${isMac ? "⌘" : "Ctrl"}${icon(CornerDownLeft, 11)}</span>
     </button>
@@ -415,7 +415,7 @@ function paletteTpl(): TemplateResult {
         if (e.target === e.currentTarget) closeChatSearch();
       }}
     >
-      <div class="chat-search-palette" role="dialog" aria-label="Search QM" @keydown=${onPaletteKeydown}>
+      <div class="chat-search-palette" role="dialog" aria-label="Search COS" @keydown=${onPaletteKeydown}>
         <div class="chat-search-inputrow">
           ${icon(Search, 16)}
           <input
@@ -441,7 +441,7 @@ function paletteTpl(): TemplateResult {
         <div class="chat-search-foot">
           <span><span class="chat-search-kbd">↑↓</span> navigate</span>
           <span><span class="chat-search-kbd">↵</span> open</span>
-          <span><span class="chat-search-kbd">${isMac ? "⌘↵" : "Ctrl+↵"}</span> ask QM in a new chat</span>
+          <span><span class="chat-search-kbd">${isMac ? "⌘↵" : "Ctrl+↵"}</span> ask COS in a new chat</span>
         </div>
       </div>
     </div>
