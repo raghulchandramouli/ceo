@@ -55,7 +55,7 @@ async function make(): Promise<{ provider: DeployProvider; store: DurableMap<Sto
   const provider = createE2bDeployProvider({
     ...singleProcessDeps(),
     client: fake.client,
-    namePrefix: "qmt",
+    namePrefix: "cost",
     appPort,
     readyWindowSec: 10,
     idleTimeoutSec: 300,
@@ -71,7 +71,7 @@ test("e2b deploy runs each app in its own auto-pausing, auto-resuming private sa
   const { provider, fake } = await make();
   const d = publishedApp("dep-aaaaaaaaaaaa");
   const endpoint = await provider.apply(d, version("1"));
-  const name = "qmt-app-dep-aaaaaaaa";
+  const name = "cost-app-dep-aaaaaaaa";
   const sandboxId = fake.current(name)!.sandboxId;
   assert.deepEqual(endpoint, {
     host: `${appPort}-${sandboxId}.e2b.test`,
@@ -84,7 +84,7 @@ test("e2b deploy runs each app in its own auto-pausing, auto-resuming private sa
     autoResume: true,
     timeoutMs: 300_000,
   });
-  assert.equal(fake.current(name)!.metadata["qm-deploy"], d.id);
+  assert.equal(fake.current(name)!.metadata["cos-deploy"], d.id);
   assert.equal(await get("/"), "v1");
   assert.equal(provider.profile.managedScaleToZero, true);
 });
@@ -96,7 +96,7 @@ test("e2b deploy updates in place, keeping the sandbox and its data directory", 
   assert.equal(await get("/write"), "ok");
   const second = await provider.apply(d, version("2"));
   assert.deepEqual(second, first);
-  assert.equal(fake.createdCount("qmt-app-dep-bbbbbbbb"), 1);
+  assert.equal(fake.createdCount("cost-app-dep-bbbbbbbb"), 1);
   assert.equal(await get("/"), "v2");
   assert.equal(await get("/data"), "kept");
 });
@@ -105,7 +105,7 @@ test("e2b deploy resolves a paused app without waking it and forgets a killed on
   const { provider, store, fake } = await make();
   const d = publishedApp("dep-cccccccccccc");
   const endpoint = await provider.apply(d, version("1"));
-  const name = "qmt-app-dep-cccccccc";
+  const name = "cost-app-dep-cccccccc";
   fake.pause(name);
   assert.deepEqual(await provider.resolveEndpoint!(d, version("1")), endpoint);
   assert.equal(fake.current(name)!.state, "paused");
@@ -118,14 +118,14 @@ test("e2b deploy kills the sandbox when the app never listens", async () => {
   const { provider, fake } = await make();
   const d = publishedApp("dep-dddddddddddd");
   await assert.rejects(provider.apply(d, version("1", "echo boom; exit 3")), /exited without binding port[\s\S]*boom/);
-  assert.equal(fake.current("qmt-app-dep-dddddddd"), null);
+  assert.equal(fake.current("cost-app-dep-dddddddd"), null);
 });
 
 test("e2b deploy keeps always-on apps up for the longest timeout and destroys cleanly", async () => {
   const { provider, store, fake } = await make();
   const d = publishedApp("dep-eeeeeeeeeeee", { alwaysOn: true });
   await provider.apply(d, version("1"));
-  const name = "qmt-app-dep-eeeeeeee";
+  const name = "cost-app-dep-eeeeeeee";
   assert.equal(fake.createOptions(name).timeoutMs, 24 * 3600_000);
   await provider.destroy(d);
   assert.equal(fake.current(name), null);
