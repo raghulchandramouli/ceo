@@ -1,4 +1,4 @@
-import { loadConfigAt, type QmConfig } from "../../cli/src/config.ts";
+import { loadConfigAt, type CosConfig } from "../../cli/src/config.ts";
 import { assertAwsCaller, awsJson, awsText, discoverCoreTask, requireAwsConfig, runCoreOneOff } from "./deployment.ts";
 
 const POSTGRES_IMAGE = "public.ecr.aws/docker/library/postgres:16";
@@ -46,7 +46,7 @@ function parseArgs(argv: string[]): Args {
   };
 }
 
-function sourceIdentifier(config: QmConfig): string {
+function sourceIdentifier(config: CosConfig): string {
   const aws = requireAwsConfig(config);
   return aws.rdsInstance ?? `${aws.cluster}-core`;
 }
@@ -78,12 +78,12 @@ export function verifyScript(host: string): string {
     'RESTORE_URL="${DATABASE_URL%%\\?*}?host=$RESTORE_HOST&sslmode=require"',
     `pg_isready --dbname="$RESTORE_URL"`,
     `test "$(psql "$RESTORE_URL" -Atc 'SELECT COUNT(*) FROM sessions')" -gt 0`,
-    `test "$(psql "$RESTORE_URL" -Atc "SELECT COUNT(*) FROM qm_schema_migrations")" -gt 0`,
+    `test "$(psql "$RESTORE_URL" -Atc "SELECT COUNT(*) FROM cos_schema_migrations")" -gt 0`,
     "echo RDS_RESTORE_DRILL_OK",
   ].join(" && ");
 }
 
-function sourceFacts(config: QmConfig): {
+function sourceFacts(config: CosConfig): {
   subnetGroup: string;
   securityGroups: string[];
   instanceClass: string;
@@ -129,7 +129,7 @@ function sourceFacts(config: QmConfig): {
   };
 }
 
-function currentRestorePoint(config: QmConfig): string {
+function currentRestorePoint(config: CosConfig): string {
   const aws = requireAwsConfig(config);
   const table = `${aws.cluster}-deploy-locks`;
   const pointer = awsJson<{ Item?: { manifestId?: { S?: string } } }>(config, [
@@ -168,7 +168,7 @@ function currentRestorePoint(config: QmConfig): string {
   return restorePoint;
 }
 
-function restore(config: QmConfig, identifier: string): string {
+function restore(config: CosConfig, identifier: string): string {
   const source = sourceIdentifier(config);
   const restorePoint = currentRestorePoint(config);
   const facts = sourceFacts(config);
@@ -217,7 +217,7 @@ function restore(config: QmConfig, identifier: string): string {
   return validateEndpoint(endpoint);
 }
 
-async function verify(config: QmConfig, host: string): Promise<void> {
+async function verify(config: CosConfig, host: string): Promise<void> {
   const facts = discoverCoreTask(config);
   await runCoreOneOff(config, facts, {
     label: "rds-restore-drill",
@@ -228,7 +228,7 @@ async function verify(config: QmConfig, host: string): Promise<void> {
   });
 }
 
-export function deleteDrill(config: QmConfig, identifier: string): void {
+export function deleteDrill(config: CosConfig, identifier: string): void {
   const described = awsJson<{
     DBInstances?: Array<{ DBInstanceIdentifier?: string }>;
   }>(config, ["rds", "describe-db-instances", "--filters", `Name=db-instance-id,Values=${identifier}`]);
