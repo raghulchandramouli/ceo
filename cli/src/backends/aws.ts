@@ -33,7 +33,7 @@ import {
   sandboxCoreEnv,
   securityScreenEnv,
   type AwsConfig,
-  type QmConfig,
+  type CosConfig,
 } from "../config.ts";
 import { manifestRef } from "../manifest.ts";
 import {
@@ -118,7 +118,7 @@ async function fetchCore(
 }
 
 export async function awsCoreRequest(
-  config: QmConfig,
+  config: CosConfig,
   url: URL,
   init: RequestInit,
   maxResponseBytes?: number,
@@ -232,7 +232,7 @@ export interface EcsTaskDefinition {
   containerDefinitions: Array<Record<string, unknown>>;
 }
 
-function requireAws(config: QmConfig): AwsConfig {
+function requireAws(config: CosConfig): AwsConfig {
   if (!config.aws) throw new CliError('target "aws" requires an aws block');
   return config.aws;
 }
@@ -246,7 +246,7 @@ function deployedAwsServices(aws: AwsConfig): string[] {
 }
 
 function awsTopology(
-  config: QmConfig,
+  config: CosConfig,
   configDir: string,
 ): { aws: AwsConfig; workloads: string[]; plugins: ResolvedPlugin[] } {
   const aws = requireAws(config);
@@ -291,7 +291,7 @@ function assertAwsCallerAccount(aws: AwsConfig): void {
   }
 }
 
-function registerTaskDefinition(config: QmConfig, file: string): string {
+function registerTaskDefinition(config: CosConfig, file: string): string {
   return awsText(config.aws!, [
     "ecs",
     "register-task-definition",
@@ -299,7 +299,7 @@ function registerTaskDefinition(config: QmConfig, file: string): string {
     `file://${file}`,
     "--tags",
     JSON.stringify([
-      { key: "ManagedBy", value: "qm-cli" },
+      { key: "ManagedBy", value: "cos-cli" },
       { key: "Deployment", value: config.orgId },
     ]),
     "--query",
@@ -307,7 +307,7 @@ function registerTaskDefinition(config: QmConfig, file: string): string {
   ]);
 }
 
-function deployImageCoordinates(config: QmConfig): { name: string; version: string } {
+function deployImageCoordinates(config: CosConfig): { name: string; version: string } {
   const name = config.env.core?.AWS_DEPLOY_IMAGE?.trim();
   const version = config.env.core?.AWS_DEPLOY_IMAGE_VERSION?.trim();
   if (!name || !version || isMissingOrPlaceholder(name) || isMissingOrPlaceholder(version)) {
@@ -325,7 +325,7 @@ export function guardLambdaMicrovms(e: unknown): never {
   throw e instanceof Error ? e : new Error(errMessage(e));
 }
 
-function assertAwsDeployImage(config: QmConfig): void {
+function assertAwsDeployImage(config: CosConfig): void {
   if (!requiresAwsMicrovmImage(config)) return;
   const aws = requireAws(config);
   const { name, version } = deployImageCoordinates(config);
@@ -359,13 +359,13 @@ function assertAwsDeployImage(config: QmConfig): void {
   }
 }
 
-function secretValueFrom(config: QmConfig, name: string, arns?: Record<string, string>): string {
+function secretValueFrom(config: CosConfig, name: string, arns?: Record<string, string>): string {
   if (arns?.[name]) return arns[name];
   const aws = requireAws(config);
   return `arn:aws:secretsmanager:${aws.region}:${aws.accountId}:secret:${aws.secretsPrefix}${name}`;
 }
 
-export function serviceEnvironment(config: QmConfig, service: ServiceName): Record<string, string> {
+export function serviceEnvironment(config: CosConfig, service: ServiceName): Record<string, string> {
   const aws = requireAws(config);
   const def = serviceDef(service);
   const coreUrl = `http://core.${aws.networking.cloudMapNamespace}:8080`;
@@ -436,7 +436,7 @@ export function serviceEnvironment(config: QmConfig, service: ServiceName): Reco
 }
 
 function workloadEnvironment(
-  config: QmConfig,
+  config: CosConfig,
   workload: string,
   backgroundDeploymentId?: string,
 ): Record<string, string> {
@@ -462,7 +462,7 @@ function workloadEnvironment(
   );
 }
 
-function workloadSecrets(config: QmConfig, workload: string, available?: Record<string, string>) {
+function workloadSecrets(config: CosConfig, workload: string, available?: Record<string, string>) {
   const secrets = secretsForService(config, workload).filter(
     (secret) => secret.required || Boolean(available?.[secret.name]),
   );
@@ -478,7 +478,7 @@ function workloadSecrets(config: QmConfig, workload: string, available?: Record<
   return secrets;
 }
 
-function workloadArchitecture(config: QmConfig, workload: string): "arm64" | "amd64" {
+function workloadArchitecture(config: CosConfig, workload: string): "arm64" | "amd64" {
   requireAws(config);
   return awsWorkloadArchitecture(config, workload);
 }
@@ -500,7 +500,7 @@ function coreStopTimeout(environment: Record<string, string>): number {
 }
 
 export function renderTaskDefinition(
-  config: QmConfig,
+  config: CosConfig,
   service: string,
   image: string,
   secretArns?: Record<string, string>,
@@ -599,14 +599,14 @@ function ecrHost(aws: AwsConfig): string {
   return `${aws.accountId}.dkr.ecr.${aws.region}.amazonaws.com`;
 }
 
-function expectedWorkloadImageRepository(config: QmConfig, workload: string): string {
+function expectedWorkloadImageRepository(config: CosConfig, workload: string): string {
   const aws = requireAws(config);
   const repository = aws.services[workload]?.ecrRepository;
   if (!repository) throw new CliError(`aws.services.${workload} is missing`);
   return `${ecrHost(aws)}/${repository}`;
 }
 
-export function isPinnedWorkloadImage(config: QmConfig, workload: string, image: string): boolean {
+export function isPinnedWorkloadImage(config: CosConfig, workload: string, image: string): boolean {
   const repository = expectedWorkloadImageRepository(config, workload).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`^${repository}@sha256:[0-9a-f]{64}$`).test(image);
 }
@@ -621,12 +621,12 @@ function dockerLogin(aws: AwsConfig): void {
   if (result.status !== 0) throw new CliError("docker login to ECR failed");
 }
 
-function sourceImage(config: QmConfig, service: ServiceName): string {
+function sourceImage(config: CosConfig, service: ServiceName): string {
   return config.imageOverrides[service] ?? manifestRef(service);
 }
 
 function workloadSourceImage(
-  config: QmConfig,
+  config: CosConfig,
   workload: string,
   plugin: ResolvedPlugin | undefined,
 ): string | undefined {
@@ -638,7 +638,7 @@ function workloadSourceImage(
 }
 
 function workloadImageProvenance(
-  config: QmConfig,
+  config: CosConfig,
   workload: string,
   plugin: ResolvedPlugin | undefined,
   opts: Pick<AwsUpOpts, "buildFrom" | "buildFromPath">,
@@ -683,13 +683,13 @@ function sourceImageDigest(source: string): string {
   return digest;
 }
 
-function plannedWorkloadImage(config: QmConfig, workload: string, plugin: ResolvedPlugin | undefined): string {
+function plannedWorkloadImage(config: CosConfig, workload: string, plugin: ResolvedPlugin | undefined): string {
   const source = workloadSourceImage(config, workload, plugin);
   if (!source) throw new CliError(`AWS workload ${workload} has no source image`);
   return `${expectedWorkloadImageRepository(config, workload)}@${sourceImageDigest(source)}`;
 }
 
-function workloadBuildArgs(config: QmConfig, workload: string): Record<string, string> {
+function workloadBuildArgs(config: CosConfig, workload: string): Record<string, string> {
   return { ...requireAws(config).services[workload]?.buildArgs };
 }
 
@@ -711,7 +711,7 @@ function buildCacheArgs(ref: string): string[] {
 }
 
 async function publishWorkloadImage(
-  config: QmConfig,
+  config: CosConfig,
   workload: string,
   plugin: ResolvedPlugin | undefined,
   label: string,
@@ -788,7 +788,7 @@ async function publishWorkloadImage(
   return `${ecrHost(aws)}/${spec.ecrRepository}@${digest}`;
 }
 
-function releaseCandidate(config: QmConfig, path: string): AwsReleaseCandidate {
+function releaseCandidate(config: CosConfig, path: string): AwsReleaseCandidate {
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(path, "utf8"));
@@ -858,7 +858,7 @@ function releaseCandidate(config: QmConfig, path: string): AwsReleaseCandidate {
   return candidate as AwsReleaseCandidate;
 }
 
-export async function awsMigrateCandidate(config: QmConfig, configDir: string, candidatePath: string): Promise<void> {
+export async function awsMigrateCandidate(config: CosConfig, configDir: string, candidatePath: string): Promise<void> {
   const { aws, workloads } = awsTopology(config, configDir);
   if (!workloads.includes("core")) throw new CliError("AWS migrations require the core workload");
   const candidate = releaseCandidate(config, candidatePath);
@@ -874,7 +874,7 @@ export async function awsMigrateCandidate(config: QmConfig, configDir: string, c
 }
 
 async function runAwsCandidateMigration(
-  config: QmConfig,
+  config: CosConfig,
   coreImage: string,
   label: string,
   existingTaskDefinition?: string,
@@ -899,7 +899,7 @@ async function runAwsCandidateMigration(
   ) {
     throw new CliError(`AWS core service ${spec.ecsService} does not expose a reusable Fargate network configuration`);
   }
-  const temp = mkdtempSync(join(tmpdir(), "qm-migration-task-"));
+  const temp = mkdtempSync(join(tmpdir(), "cos-migration-task-"));
   let taskDefinition: string | undefined;
   try {
     if (existingTaskDefinition) {
@@ -913,7 +913,7 @@ async function runAwsCandidateMigration(
       writeFileSync(definitionPath, JSON.stringify(definition));
       taskDefinition = registerTaskDefinition(config, definitionPath);
     }
-    header(`qm migrate — ${config.orgId} (AWS candidate ${label})`);
+    header(`cos migrate — ${config.orgId} (AWS candidate ${label})`);
     const started = awsJson<{
       tasks?: Array<{ taskArn?: string }>;
       failures?: Array<{ arn?: string; reason?: string; detail?: string }>;
@@ -932,7 +932,7 @@ async function runAwsCandidateMigration(
       "--overrides",
       JSON.stringify({ containerOverrides: [{ name: "core", command: ["node", "src/migrate-main.ts"] }] }),
       "--started-by",
-      "qm-migration",
+      "cos-migration",
     ]);
     const taskArn = started.tasks?.[0]?.taskArn;
     if (!taskArn || started.failures?.length) {
@@ -956,7 +956,7 @@ async function runAwsCandidateMigration(
   }
 }
 
-export function secretArns(config: QmConfig): Record<string, string> {
+export function secretArns(config: CosConfig): Record<string, string> {
   const aws = requireAws(config);
   const controlValues = new Map<string, string>();
   const pairs = computedSecrets(config).flatMap((secret) => {
@@ -998,7 +998,7 @@ export function secretArns(config: QmConfig): Record<string, string> {
   return Object.fromEntries(pairs);
 }
 
-function assertAwsPublicApiUrl(config: QmConfig): void {
+function assertAwsPublicApiUrl(config: CosConfig): void {
   if (!computedSecrets(config).some((secret) => secret.name === "PUBLIC_API_URL")) return;
   const aws = requireAws(config);
   const value = awsText(aws, [
@@ -1024,7 +1024,7 @@ function assertAwsPublicApiUrl(config: QmConfig): void {
   }
 }
 
-function liveTask(config: QmConfig, service: string): Record<string, unknown> | null {
+function liveTask(config: CosConfig, service: string): Record<string, unknown> | null {
   const aws = requireAws(config);
   const spec = aws.services[service]!;
   const described = awsJson<{ services?: Array<{ taskDefinition?: string }> }>(aws, [
@@ -1193,7 +1193,7 @@ interface EcsServiceRevision {
   taskDefinition?: string;
 }
 
-async function awsLiveSession(config: QmConfig, core: EcsServiceState): Promise<void> {
+async function awsLiveSession(config: CosConfig, core: EcsServiceState): Promise<void> {
   const aws = requireAws(config);
   if (!core.taskDefinition) throw new Error("core service has no live task definition");
   if (!core.networkConfiguration?.awsvpcConfiguration) throw new Error("core service has no VPC network configuration");
@@ -1270,8 +1270,8 @@ async function awsLiveSession(config: QmConfig, core: EcsServiceState): Promise<
 }
 
 async function awaitEcsTaskExit(aws: AwsConfig, taskArn: string, kind: string): Promise<void> {
-  const pollMs = envNum("QM_AWS_ROLLOUT_POLL_MS", 5_000);
-  const deadline = Date.now() + envNum("QM_AWS_ROLLOUT_DEADLINE_MS", 30 * 60_000);
+  const pollMs = envNum("COS_AWS_ROLLOUT_POLL_MS", 5_000);
+  const deadline = Date.now() + envNum("COS_AWS_ROLLOUT_DEADLINE_MS", 30 * 60_000);
   for (;;) {
     const described = awsJson<{
       tasks?: Array<{
@@ -1343,7 +1343,7 @@ function chunks<T>(values: T[], size: number): T[][] {
   return out;
 }
 
-function describedServices(config: QmConfig, workloads: string[]): Map<string, EcsServiceState> {
+function describedServices(config: CosConfig, workloads: string[]): Map<string, EcsServiceState> {
   const aws = requireAws(config);
   const byEcsName = new Map(workloads.map((name) => [aws.services[name]!.ecsService, name]));
   const out = new Map<string, EcsServiceState>();
@@ -1371,7 +1371,7 @@ function describedServices(config: QmConfig, workloads: string[]): Map<string, E
 }
 
 function nativeBlueGreenStatus(
-  config: QmConfig,
+  config: CosConfig,
   workload: string,
   taskDefinition: string | undefined,
 ): string | undefined {
@@ -1414,7 +1414,7 @@ function nativeBlueGreenStatus(
     .sort((a, b) => timestamp(b) - timestamp(a))[0]?.status;
 }
 
-function assertOwnedServices(config: QmConfig, states: Map<string, EcsServiceState>, workloads: string[]): void {
+function assertOwnedServices(config: CosConfig, states: Map<string, EcsServiceState>, workloads: string[]): void {
   for (const workload of workloads) {
     const service = states.get(workload)!;
     const tags = Object.fromEntries(
@@ -1438,7 +1438,7 @@ interface EcsTaskState {
   containers?: Array<{ networkInterfaces?: Array<{ privateIpv4Address?: string }> }>;
 }
 
-function serviceTaskInventory(config: QmConfig, workload: string): EcsTaskState[] {
+function serviceTaskInventory(config: CosConfig, workload: string): EcsTaskState[] {
   const aws = requireAws(config);
   const listed = new Set<string>();
   for (const desiredStatus of ["RUNNING", "STOPPED"]) {
@@ -1500,7 +1500,7 @@ function targetHealth(aws: AwsConfig, targetGroupArn: string): TargetHealthDescr
 }
 
 function onlyNewTasksServe(
-  config: QmConfig,
+  config: CosConfig,
   workload: string,
   state: EcsServiceState,
   deploymentId: string,
@@ -1551,12 +1551,12 @@ interface RolloutTarget {
 }
 
 async function awaitServiceTargets(
-  config: QmConfig,
+  config: CosConfig,
   expected: Record<string, RolloutTarget>,
   options: { timeoutMs?: number; inactive?: boolean } = {},
 ): Promise<void> {
-  const pollMs = envNum("QM_AWS_ROLLOUT_POLL_MS", 15_000);
-  const deadline = Date.now() + (options.timeoutMs ?? envNum("QM_AWS_ROLLOUT_DEADLINE_MS", 20 * 60_000));
+  const pollMs = envNum("COS_AWS_ROLLOUT_POLL_MS", 15_000);
+  const deadline = Date.now() + (options.timeoutMs ?? envNum("COS_AWS_ROLLOUT_DEADLINE_MS", 20 * 60_000));
   let failurePolls = new Map<string, number>();
   let describeFailures = 0;
   const failing = new Map<string, { polls: number; baseRunning: number }>();
@@ -1775,7 +1775,7 @@ function manifestTransaction(aws: AwsConfig, manifest: DeploymentManifest | unde
     }
   }
   throw new CliError(
-    `AWS deployment manifest write failed: ${errMessage(lastError)}; run \`qm check --live\` to establish the current manifest before deploying again`,
+    `AWS deployment manifest write failed: ${errMessage(lastError)}; run \`cos check --live\` to establish the current manifest before deploying again`,
   );
 }
 
@@ -1817,13 +1817,13 @@ function recordDeploymentManifest(
   return manifest;
 }
 
-function putDeploymentLayerArtifact(config: QmConfig, body: string): NonNullable<DeploymentManifest["layer"]> {
+function putDeploymentLayerArtifact(config: CosConfig, body: string): NonNullable<DeploymentManifest["layer"]> {
   if (Buffer.byteLength(body) > 1_000_000)
     throw new CliError("deployment layer exceeds the core API's 1 MB request limit");
   const aws = requireAws(config);
   const sha256 = createHash("sha256").update(body).digest("hex");
   const key = `deployment/layers/${sha256}.json`;
-  const dir = mkdtempSync(join(tmpdir(), "qm-layer-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-layer-"));
   const file = join(dir, "layer.json");
   try {
     writeFileSync(file, body);
@@ -1834,10 +1834,10 @@ function putDeploymentLayerArtifact(config: QmConfig, body: string): NonNullable
   return { key, sha256 };
 }
 
-function getDeploymentLayerArtifact(config: QmConfig, layer: DeploymentManifest["layer"]): string {
+function getDeploymentLayerArtifact(config: CosConfig, layer: DeploymentManifest["layer"]): string {
   if (!layer) throw new CliError("target AWS deployment manifest has no restorable deployment layer");
   const aws = requireAws(config);
-  const dir = mkdtempSync(join(tmpdir(), "qm-layer-"));
+  const dir = mkdtempSync(join(tmpdir(), "cos-layer-"));
   const file = join(dir, "layer.json");
   try {
     awsText(aws, ["s3api", "get-object", "--bucket", awsObjectStoreBucket(config), "--key", layer.key, file]);
@@ -1862,14 +1862,14 @@ function assertAwsLayerApplied(
 }
 
 async function retryLiveProbe<T>(probe: () => Promise<T>): Promise<T> {
-  const deadline = Date.now() + envNum("QM_AWS_LIVE_PROBE_DEADLINE_MS", 2 * 60_000);
+  const deadline = Date.now() + envNum("COS_AWS_LIVE_PROBE_DEADLINE_MS", 2 * 60_000);
   for (;;) {
     try {
       return await probe();
     } catch (error) {
       if (Date.now() >= deadline) throw error;
       note(`live probe failed (${errMessage(error)}); retrying while old tasks drain`);
-      await sleep(envNum("QM_AWS_LIVE_PROBE_POLL_MS", 5_000));
+      await sleep(envNum("COS_AWS_LIVE_PROBE_POLL_MS", 5_000));
     }
   }
 }
@@ -1889,12 +1889,12 @@ function throwAfterCompensation(error: unknown, failures: string[]): never {
   throw error;
 }
 
-function workloadDesiredCount(config: QmConfig, workload: string): number {
+function workloadDesiredCount(config: CosConfig, workload: string): number {
   return requireAws(config).services[workload]?.desiredCount ?? 1;
 }
 
 function serviceSnapshot(
-  config: QmConfig,
+  config: CosConfig,
   workloads: string[],
 ): {
   tasks: Record<string, string>;
@@ -1919,7 +1919,7 @@ function serviceSnapshotFromStates(
 }
 
 function trustedDeploymentBaseline(
-  config: QmConfig,
+  config: CosConfig,
   snapshot: ReturnType<typeof serviceSnapshot>,
   workloads: string[],
   action = "deploy --only",
@@ -1982,7 +1982,7 @@ function adoptMissingWorkloads(
 }
 
 async function applyServiceTargets(
-  config: QmConfig,
+  config: CosConfig,
   targets: Record<string, string>,
   desiredCounts?: Record<string, number>,
   options: {
@@ -2078,7 +2078,7 @@ async function applyServiceTargets(
 }
 
 function reportTaskChanges(
-  config: QmConfig,
+  config: CosConfig,
   services: string[],
   images: Record<string, string>,
   arns: Record<string, string>,
@@ -2101,7 +2101,7 @@ function reportTaskChanges(
   });
 }
 
-function promoteStagedImage(config: QmConfig, service: string, image: string, label: string): void {
+function promoteStagedImage(config: CosConfig, service: string, image: string, label: string): void {
   const aws = requireAws(config);
   const repository = aws.services[service]!.ecrRepository;
   const digest = image.split("@")[1];
@@ -2147,7 +2147,7 @@ function manifestDbRestoreHint(aws: AwsConfig, manifest: DeploymentManifest): st
   return undefined;
 }
 
-function assertPredeployDbRestorePoint(config: QmConfig): string {
+function assertPredeployDbRestorePoint(config: CosConfig): string {
   const aws = requireAws(config);
   const database = rdsInstanceIdentifier(aws);
   const instance = awsJson<{
@@ -2172,7 +2172,7 @@ function assertPredeployDbRestorePoint(config: QmConfig): string {
     );
   }
   const lagMs = Date.now() - latestRestorable;
-  const maxLagMs = envNum("QM_AWS_DB_MAX_RESTORE_LAG_MS", 10 * 60_000);
+  const maxLagMs = envNum("COS_AWS_DB_MAX_RESTORE_LAG_MS", 10 * 60_000);
   if (lagMs > maxLagMs) {
     throw new CliError(
       `database ${database} is restorable only up to ${instance.LatestRestorableTime} (${Math.round(lagMs / 1000)}s ago, above the allowed ${Math.round(maxLagMs / 1000)}s); its continuous backup stream is behind, refusing to deploy without a fresh restore point`,
@@ -2185,7 +2185,7 @@ function assertPredeployDbRestorePoint(config: QmConfig): string {
   return restorePoint;
 }
 
-function confirmDbRestorePointCovered(config: QmConfig, restorePoint: string): void {
+function confirmDbRestorePointCovered(config: CosConfig, restorePoint: string): void {
   const aws = requireAws(config);
   const database = rdsInstanceIdentifier(aws);
   let latestRestorable: string | undefined;
@@ -2203,7 +2203,7 @@ function confirmDbRestorePointCovered(config: QmConfig, restorePoint: string): v
   const latest = Date.parse(latestRestorable ?? "");
   if (Number.isFinite(latest) && latest >= Date.parse(restorePoint)) {
     ok(`pre-deploy database restore point ${restorePoint} is covered by continuous backups`);
-  } else if (Date.now() - Date.parse(restorePoint) <= envNum("QM_AWS_DB_MAX_RESTORE_LAG_MS", 10 * 60_000)) {
+  } else if (Date.now() - Date.parse(restorePoint) <= envNum("COS_AWS_DB_MAX_RESTORE_LAG_MS", 10 * 60_000)) {
     note(
       `pre-deploy database restore point ${restorePoint} is not covered by continuous backups yet (database ${database} is restorable up to ${latestRestorable ?? "an unknown time"}); the stream catches up within minutes — leave the instance intact until it does`,
     );
@@ -2215,15 +2215,15 @@ function confirmDbRestorePointCovered(config: QmConfig, restorePoint: string): v
 }
 
 function deploymentProgress(
-  config: QmConfig,
+  config: CosConfig,
   opts: AwsUpOpts,
 ): ((targets: Record<string, string>) => void) | undefined {
-  const file = process.env.QM_DEPLOY_PROGRESS_FILE;
-  const token = process.env.QM_DEPLOY_PROGRESS_TOKEN;
+  const file = process.env.COS_DEPLOY_PROGRESS_FILE;
+  const token = process.env.COS_DEPLOY_PROGRESS_TOKEN;
   if (file === undefined && token === undefined) return undefined;
   if (!file || !token || !isAbsolute(file) || !opts.candidate || !opts.yes || opts.dryRun || opts.buildOnly) {
     throw new CliError(
-      "deployment progress requires an absolute QM_DEPLOY_PROGRESS_FILE, QM_DEPLOY_PROGRESS_TOKEN, and candidate up --yes",
+      "deployment progress requires an absolute COS_DEPLOY_PROGRESS_FILE, COS_DEPLOY_PROGRESS_TOKEN, and candidate up --yes",
     );
   }
   if (existsSync(file)) throw new CliError("deployment progress file must not already exist");
@@ -2249,13 +2249,13 @@ function deploymentProgress(
   };
 }
 
-export async function awsUp(config: QmConfig, _configDir: string, opts: AwsUpOpts = {}): Promise<void> {
+export async function awsUp(config: CosConfig, _configDir: string, opts: AwsUpOpts = {}): Promise<void> {
   const reportProgress = deploymentProgress(config, opts);
   const topology = awsTopology(config, _configDir);
   const { aws } = topology;
   if (new URL(config.publicUrl).protocol !== "https:") {
     throw new CliError(
-      "AWS deploy requires an HTTPS publicUrl; configure an ACM certificate, update publicUrl, and rerender/apply Terraform before running `qm up`",
+      "AWS deploy requires an HTTPS publicUrl; configure an ACM certificate, update publicUrl, and rerender/apply Terraform before running `cos up`",
     );
   }
   const plugins = new Map(topology.plugins.map((plugin) => [plugin.name, plugin]));
@@ -2289,7 +2289,7 @@ export async function awsUp(config: QmConfig, _configDir: string, opts: AwsUpOpt
   if (opts.buildFrom) resolveBuildRepoRoot(opts.buildFromPath, services.filter(isServiceName));
   if (opts.buildOnly) {
     assertAwsCallerAccount(aws);
-    header(`qm ${opts.dryRun ? "plan" : "build"} — ${config.orgId} (aws candidate ${opts.imageLabel})`);
+    header(`cos ${opts.dryRun ? "plan" : "build"} — ${config.orgId} (aws candidate ${opts.imageLabel})`);
     if (opts.dryRun) {
       for (const service of services) step(`${service}: build immutable candidate image`);
       note(`Plan only. Candidate manifest would be written to ${opts.candidateOut}.`);
@@ -2350,13 +2350,13 @@ export async function awsUp(config: QmConfig, _configDir: string, opts: AwsUpOpt
   }
   const label = aws.imageLabel;
   if (!label) throw new CliError("aws.imageLabel is required");
-  if (!opts.dryRun && !opts.yes) throw new CliError("AWS deploy requires --yes after reviewing `qm plan`");
+  if (!opts.dryRun && !opts.yes) throw new CliError("AWS deploy requires --yes after reviewing `cos plan`");
   assertAwsCallerAccount(aws);
   assertAwsPublicFrontDoor(config);
   if (!opts.dryRun && !opts.inactive) await assertAwsPublicNetwork(config);
   assertAwsPublicApiUrl(config);
   assertAwsDeployImage(config);
-  header(`qm ${opts.dryRun ? "plan" : "up"} — ${config.orgId} (aws)`);
+  header(`cos ${opts.dryRun ? "plan" : "up"} — ${config.orgId} (aws)`);
   const allServices = topology.workloads;
   assertOwnedServices(config, describedServices(config, allServices), allServices);
   const arns = secretArns(config);
@@ -2412,13 +2412,13 @@ export async function awsUp(config: QmConfig, _configDir: string, opts: AwsUpOpt
       step("deployment layer: preserved (no sandbox directory selected for core)");
     }
     note(
-      `Plan only. Re-run \`qm up${opts.candidate ? ` --candidate ${opts.candidate}` : ""}${restart.size ? ` --restart ${[...restart].join(",")}` : ""} --yes\` to deploy.`,
+      `Plan only. Re-run \`cos up${opts.candidate ? ` --candidate ${opts.candidate}` : ""}${restart.size ? ` --restart ${[...restart].join(",")}` : ""} --yes\` to deploy.`,
     );
     return;
   }
   const lease = acquireLease(aws);
   const releaseId = randomUUID();
-  const stagingLabel = "qm-staging";
+  const stagingLabel = "cos-staging";
   const staged = new Set<string>();
   const promotedServices = new Set<string>();
   let before: ReturnType<typeof serviceSnapshot> | undefined;
@@ -2527,7 +2527,7 @@ export async function awsUp(config: QmConfig, _configDir: string, opts: AwsUpOpt
         targets[item.service] = before.tasks[item.service]!;
         continue;
       }
-      const file = join(mkdtempSync(join(tmpdir(), "qm-task-")), `${item.service}.json`);
+      const file = join(mkdtempSync(join(tmpdir(), "cos-task-")), `${item.service}.json`);
       writeFileSync(file, JSON.stringify(item.task));
       const taskDefinition = registerTaskDefinition(config, file);
       targets[item.service] = taskDefinition;
@@ -2620,7 +2620,7 @@ export async function awsUp(config: QmConfig, _configDir: string, opts: AwsUpOpt
         promotedServices.add(service);
       } catch (error) {
         warn(
-          `AWS deployment succeeded, but could not promote ${service}:${label}: ${errMessage(error)}; preserving staging tag ${stagingLabel} so the deployed digest remains pullable; rerun \`qm up --yes\` to retry promotion`,
+          `AWS deployment succeeded, but could not promote ${service}:${label}: ${errMessage(error)}; preserving staging tag ${stagingLabel} so the deployed digest remains pullable; rerun \`cos up --yes\` to retry promotion`,
         );
       }
     }
@@ -2677,11 +2677,11 @@ export async function awsUp(config: QmConfig, _configDir: string, opts: AwsUpOpt
   ok(`AWS services stable on ${label} (deployment ${recorded?.id ?? current?.id})`);
 }
 
-export function awsStatus(config: QmConfig, configDir = process.cwd()): void {
+export function awsStatus(config: CosConfig, configDir = process.cwd()): void {
   const { aws, workloads } = awsTopology(config, configDir);
   assertAwsCallerAccount(aws);
   const result = describedServices(config, workloads);
-  header(`qm status — ${config.orgId} (aws)`);
+  header(`cos status — ${config.orgId} (aws)`);
   for (const workload of workloads) {
     const service = result.get(workload)!;
     note(`${service.serviceName}: ${service.runningCount}/${service.desiredCount} running · ${service.taskDefinition}`);
@@ -2690,7 +2690,7 @@ export function awsStatus(config: QmConfig, configDir = process.cwd()): void {
 }
 
 export function awsLogs(
-  config: QmConfig,
+  config: CosConfig,
   service: string | undefined,
   opts: LogOpts,
   configDir = process.cwd(),
@@ -2721,7 +2721,7 @@ export function awsLogs(
   );
 }
 
-export async function awsDown(config: QmConfig, configDir = process.cwd()): Promise<void> {
+export async function awsDown(config: CosConfig, configDir = process.cwd()): Promise<void> {
   const { aws, workloads } = awsTopology(config, configDir);
   assertAwsCallerAccount(aws);
   assertOwnedServices(config, describedServices(config, workloads), workloads);
@@ -2764,7 +2764,7 @@ function firstRolledBackDbRestore(
 }
 
 export async function awsRollback(
-  config: QmConfig,
+  config: CosConfig,
   to?: string,
   layerOpts?: { configDir: string; envFile?: string },
 ): Promise<void> {
@@ -2829,7 +2829,7 @@ export async function awsRollback(
     if (targetLayerBody && layerOpts && layerNeedsSync) {
       if (targetCounts.core === 0) {
         note(
-          "deployment layer sync deferred: core is scaled to zero, so `check --live` will flag the layer until the next `qm up` applies it",
+          "deployment layer sync deferred: core is scaled to zero, so `check --live` will flag the layer until the next `cos up` applies it",
         );
       } else {
         layerAttempted = true;
@@ -2933,7 +2933,7 @@ export function taskDefinitionForBackgroundWork(
   };
 }
 
-function awsLiveSessionRequest(config: QmConfig): (body: string) => Promise<{ status: number; body: string }> {
+function awsLiveSessionRequest(config: CosConfig): (body: string) => Promise<{ status: number; body: string }> {
   const aws = requireAws(config);
   const secret = (name: string): string =>
     awsText(aws, [
@@ -2977,7 +2977,7 @@ function awsLiveSessionRequest(config: QmConfig): (body: string) => Promise<{ st
   };
 }
 
-export function awsBackgroundWorkBootState(config: QmConfig): { enabled: boolean; deploymentId?: string } | undefined {
+export function awsBackgroundWorkBootState(config: CosConfig): { enabled: boolean; deploymentId?: string } | undefined {
   const aws = requireAws(config);
   assertAwsCallerAccount(aws);
   const manifest = currentDeploymentManifest(aws);
@@ -3013,7 +3013,7 @@ export function awsBackgroundWorkBootState(config: QmConfig): { enabled: boolean
 }
 
 export async function awsSetBackgroundWork(
-  config: QmConfig,
+  config: CosConfig,
   configDir: string,
   enabled: boolean,
   candidatePath?: string,
@@ -3069,7 +3069,7 @@ export async function awsSetBackgroundWork(
     )!;
     const environment = (core.environment ?? []) as Array<{ name: string; value: string }>;
     const currentFlag = environment.find((entry) => entry.name === "BACKGROUND_WORK_ENABLED")?.value;
-    const timeoutMs = envNum("QM_AWS_ROLLOUT_DEADLINE_MS", 30 * 60_000);
+    const timeoutMs = envNum("COS_AWS_ROLLOUT_DEADLINE_MS", 30 * 60_000);
     if (currentFlag === (enabled ? "1" : "0")) {
       await awaitServiceTargets(
         config,
@@ -3080,7 +3080,7 @@ export async function awsSetBackgroundWork(
       );
       return;
     }
-    const dir = mkdtempSync(join(tmpdir(), "qm-background-work-"));
+    const dir = mkdtempSync(join(tmpdir(), "cos-background-work-"));
     try {
       const file = join(dir, "core.json");
       writeFileSync(file, JSON.stringify(desired));
@@ -3125,7 +3125,7 @@ function envValues(configDir: string, path: string | undefined): Map<string, str
   return readEnvFile(file);
 }
 
-export async function awsSecretsPush(config: QmConfig, configDir: string, envFile?: string): Promise<void> {
+export async function awsSecretsPush(config: CosConfig, configDir: string, envFile?: string): Promise<void> {
   validatedSecrets(config);
   const { aws, workloads } = awsTopology(config, configDir);
   assertAwsCallerAccount(aws);
@@ -3144,7 +3144,7 @@ export async function awsSecretsPush(config: QmConfig, configDir: string, envFil
           `${secret.name} must have a non-empty, non-placeholder value; signing keys must be at least 32 characters`,
         );
       }
-      const dir = mkdtempSync(join(tmpdir(), "qm-secret-"));
+      const dir = mkdtempSync(join(tmpdir(), "cos-secret-"));
       const file = join(dir, "value");
       writeFileSync(file, value, { mode: 0o600 });
       staged.push({ name: secret.name, id: `${aws.secretsPrefix}${secret.name}`, dir, file });
@@ -3192,7 +3192,7 @@ export async function awsSecretsPush(config: QmConfig, configDir: string, envFil
           const expected = workloadArchitecture(config, workload) === "arm64" ? "ARM64" : "X86_64";
           if (architecture !== expected)
             throw new CliError(
-              `cannot rotate secrets while ${workload} uses ${architecture} but its configuration selects ${expected}; set aws.services.${workload}.architecture to match the deployed image or rebuild it with qm up --build-from`,
+              `cannot rotate secrets while ${workload} uses ${architecture} but its configuration selects ${expected}; set aws.services.${workload}.architecture to match the deployed image or rebuild it with cos up --build-from`,
             );
         }
       }
@@ -3239,7 +3239,7 @@ export async function awsSecretsPush(config: QmConfig, configDir: string, envFil
         return;
       }
       if (aws.backgroundWorkControl && affected.includes("core")) {
-        note("core secret activation deferred: run qm up --restart core to allocate a new deployment identity");
+        note("core secret activation deferred: run cos up --restart core to allocate a new deployment identity");
         affected.splice(affected.indexOf("core"), 1);
       }
       const arns = secretArns(config);
@@ -3265,7 +3265,7 @@ export async function awsSecretsPush(config: QmConfig, configDir: string, envFil
         }
         const desired = renderTaskDefinition(config, workload, container.image, arns, baseline.backgroundDeploymentId);
         if (!taskDefinitionChanges(desired, live).length) continue;
-        const dir = mkdtempSync(join(tmpdir(), "qm-task-"));
+        const dir = mkdtempSync(join(tmpdir(), "cos-task-"));
         try {
           const file = join(dir, `${workload}.json`);
           writeFileSync(file, JSON.stringify(desired));
@@ -3482,7 +3482,7 @@ interface AwsPublicFrontDoor {
   listener: AwsPublicListener;
 }
 
-function awsPublicOrigin(config: QmConfig): URL {
+function awsPublicOrigin(config: CosConfig): URL {
   const value = config.env.core?.AWS_PUBLIC_ORIGIN_URL?.trim() || config.publicUrl;
   try {
     const url = new URL(value);
@@ -3537,7 +3537,7 @@ function awsServiceConnectConfiguration(
 }
 
 export function assertAwsServiceDiscovery(
-  config: QmConfig,
+  config: CosConfig,
   ecsServices: ReadonlyMap<string, AwsEcsRoutingService>,
 ): void {
   const aws = requireAws(config);
@@ -3583,7 +3583,7 @@ export function assertAwsServiceDiscovery(
   }
 }
 
-function awsEcsRoutingServices(config: QmConfig): ReadonlyMap<string, AwsEcsRoutingService> {
+function awsEcsRoutingServices(config: CosConfig): ReadonlyMap<string, AwsEcsRoutingService> {
   const aws = requireAws(config);
   const entries = deployedAwsServices(aws).map((name) => [name, aws.services[name]!] as const);
   const services: AwsEcsRoutingService[] = [];
@@ -3613,7 +3613,7 @@ function awsEcsRoutingServices(config: QmConfig): ReadonlyMap<string, AwsEcsRout
   );
 }
 
-function awsPublicFrontDoor(config: QmConfig): AwsPublicFrontDoor {
+function awsPublicFrontDoor(config: CosConfig): AwsPublicFrontDoor {
   const aws = requireAws(config);
   const albName =
     aws.alb ?? `${aws.cluster.slice(0, 23)}-${createHash("sha1").update(aws.cluster).digest("hex").slice(0, 8)}`;
@@ -3651,7 +3651,7 @@ function awsPublicFrontDoor(config: QmConfig): AwsPublicFrontDoor {
   return { loadBalancerArn: loadBalancer.LoadBalancerArn, dnsName: loadBalancer.DNSName, listener };
 }
 
-function assertCloudFrontLayerTarget(config: QmConfig, url: URL, target: string): void {
+function assertCloudFrontLayerTarget(config: CosConfig, url: URL, target: string): void {
   interface Distribution {
     DomainName?: string;
     Status?: string;
@@ -3710,7 +3710,7 @@ interface AwsIngressRoute {
 
 const CORE_API_ROUTE = "core";
 
-function awsIngressRoutes(config: QmConfig): ReadonlyMap<string, AwsIngressRoute> {
+function awsIngressRoutes(config: CosConfig): ReadonlyMap<string, AwsIngressRoute> {
   const aws = requireAws(config);
   const routes = new Map<string, AwsIngressRoute>();
   for (const [name, service] of Object.entries(aws.services)) {
@@ -3722,7 +3722,7 @@ function awsIngressRoutes(config: QmConfig): ReadonlyMap<string, AwsIngressRoute
   return routes;
 }
 
-export function awsTargetGroupName(config: QmConfig, route: string): string {
+export function awsTargetGroupName(config: CosConfig, route: string): string {
   const aws = requireAws(config);
   return (
     aws.services[route === CORE_PUBLIC_PORT_NAME ? "core" : route]?.targetGroup ??
@@ -3731,7 +3731,7 @@ export function awsTargetGroupName(config: QmConfig, route: string): string {
 }
 
 export function assertAwsPublicRouting(
-  config: QmConfig,
+  config: CosConfig,
   ecsServices?: ReadonlyMap<string, AwsEcsRoutingService>,
 ): ReadonlyMap<string, string> {
   const aws = requireAws(config);
@@ -4018,7 +4018,7 @@ export function assertAwsPublicRouting(
   return targets;
 }
 
-const AWS_OPERATOR_RULE_TAG = "qm:operator-managed";
+const AWS_OPERATOR_RULE_TAG = "cos:operator-managed";
 
 function operatorManagedRules(aws: AwsConfig, rules: Array<{ RuleArn?: string; IsDefault?: boolean }>): Set<string> {
   const arns = rules.filter((rule) => !rule.IsDefault && rule.RuleArn).map((rule) => rule.RuleArn!);
@@ -4039,7 +4039,7 @@ function operatorManagedRules(aws: AwsConfig, rules: Array<{ RuleArn?: string; I
   return tagged;
 }
 
-function assertAwsPublicFrontDoor(config: QmConfig): void {
+function assertAwsPublicFrontDoor(config: CosConfig): void {
   try {
     assertAwsPublicRouting(config);
   } catch (error) {
@@ -4047,7 +4047,7 @@ function assertAwsPublicFrontDoor(config: QmConfig): void {
   }
 }
 
-async function assertAwsPublicNetwork(config: QmConfig, rejectServerErrors = false): Promise<void> {
+async function assertAwsPublicNetwork(config: CosConfig, rejectServerErrors = false): Promise<void> {
   const originHostname = awsPublicOrigin(config).hostname.toLowerCase().replace(/\.$/, "");
   const albHostname = awsPublicFrontDoor(config).dnsName.toLowerCase().replace(/\.$/, "");
   if (originHostname !== albHostname) {
@@ -4080,7 +4080,7 @@ async function assertAwsPublicNetwork(config: QmConfig, rejectServerErrors = fal
   }
 }
 
-function assertAwsHealthyIngress(config: QmConfig, targets: ReadonlyMap<string, string>): void {
+function assertAwsHealthyIngress(config: CosConfig, targets: ReadonlyMap<string, string>): void {
   const aws = requireAws(config);
   for (const [name, targetGroupArn] of targets) {
     const health = targetHealth(aws, targetGroupArn);
@@ -4094,7 +4094,7 @@ function assertAwsHealthyIngress(config: QmConfig, targets: ReadonlyMap<string, 
   }
 }
 
-export function assertAwsDeploymentStorage(config: QmConfig): void {
+export function assertAwsDeploymentStorage(config: CosConfig): void {
   const aws = requireAws(config);
   const tableName = deployLocksTable(aws);
   const table = awsJson<{ Table?: { TableStatus?: string } }>(aws, [
@@ -4137,7 +4137,7 @@ export function probeAwsSecretStore(
       if (/ResourceNotFoundException/.test(errMessage(error))) {
         if (secret.required) {
           pending.push(secret.name);
-          step(`${label}: not pushed yet — run \`qm secrets push\` before the first deploy`);
+          step(`${label}: not pushed yet — run \`cos secrets push\` before the first deploy`);
         } else {
           warn(`${label}: not configured`);
         }
@@ -4150,9 +4150,9 @@ export function probeAwsSecretStore(
   return { values, pending, failures };
 }
 
-export async function awsDoctor(config: QmConfig, configDir: string): Promise<void> {
+export async function awsDoctor(config: CosConfig, configDir: string): Promise<void> {
   const { aws } = awsTopology(config, configDir);
-  header(`qm doctor — ${config.orgId} (aws)`);
+  header(`cos doctor — ${config.orgId} (aws)`);
   assertAwsCallerAccount(aws);
   step("AWS caller account: ok");
   const failures: string[] = [];
@@ -4181,7 +4181,7 @@ export async function awsDoctor(config: QmConfig, configDir: string): Promise<vo
       const existing = readFileSync(path, "utf8");
       const drift = terraformVarsDrift(config, existing);
       if (drift.length)
-        throw new Error(`terraform.tfvars drift (${drift.join(", ")}); run \`qm infra render\` and commit the result`);
+        throw new Error(`terraform.tfvars drift (${drift.join(", ")}); run \`cos infra render\` and commit the result`);
     });
   else step("Terraform coordinates: external infrastructure (no vendored infra/terraform.tfvars)");
   check("ECS cluster", () => {
@@ -4386,7 +4386,7 @@ export async function awsDoctor(config: QmConfig, configDir: string): Promise<vo
 }
 
 async function checkLive(
-  config: QmConfig,
+  config: CosConfig,
   opts: { report?: boolean; configDir?: string; envFile?: string; sandboxDir?: string } = {},
 ): Promise<void> {
   const configDir = opts.configDir ?? process.cwd();
@@ -4563,7 +4563,7 @@ async function checkLive(
 }
 
 export async function awsCheckLive(
-  config: QmConfig,
+  config: CosConfig,
   opts: { report?: boolean; configDir?: string; envFile?: string; sandboxDir?: string } = {},
 ): Promise<void> {
   try {
