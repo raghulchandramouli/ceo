@@ -218,7 +218,7 @@ function drawPersonasPage(): void {
   const visible = personasState.list.filter(
     (persona) => !term || `${persona.name} ${persona.description}`.toLowerCase().includes(term),
   );
-  let empty = "No bots yet. Create one to give QM a reusable role you can chat with anywhere.";
+  let empty = "No bots yet. Create one to give COS a reusable role you can chat with anywhere.";
   if (loading && !personasState.list.length) empty = "Loading bots…";
   else if (!personasState.enabled) empty = "Bots aren't turned on for you.";
   else if (term && personasState.list.length) empty = "No bots match your search.";
@@ -504,7 +504,7 @@ function skillsSection(persona: PersonaDetail): TemplateResult {
   const actions = canEditPersona(persona.role)
     ? html`${rowAction("New skill", Plus, () => startSkillCreateIn(scopeId, persona.name))}
       ${rowAction(
-        "Ask QM",
+        "Ask COS",
         Sparkles,
         () => void chatWithPrompt(persona, `Write a skill for the ${persona.name} bot that `),
       )}`
@@ -581,7 +581,7 @@ function channelsSection(persona: PersonaDetail): TemplateResult {
               >${icon(scopeGlyph(grant.scopeId, grant.label ?? null), 14)}</span
             >`,
             grantLabel(grant),
-            grant.pinned ? `Pinned: QM answers as ${persona.name} here` : "",
+            grant.pinned ? `Pinned: COS answers as ${persona.name} here` : "",
             owner ? `Remove ${grantLabel(grant)}` : null,
             () => void removeGrantee(persona, grant),
             owner
@@ -603,7 +603,7 @@ function channelsSection(persona: PersonaDetail): TemplateResult {
     "Channels and groups",
     owner ? rowAction("Add channel", Plus, () => void openGranteePicker(persona.id, "channels")) : nothing,
     html`${list}${flagNote}${granteePickerTpl(persona, "channels")}`,
-    `People in these channels and groups can ask QM to use ${persona.name} in a thread there; they can't edit ${persona.name}. Pin it in one to make every conversation there ${persona.name}; in Slack it posts under its name and icon. Pinned channels and groups share one memory: what QM remembers in one, it recalls wherever ${persona.name} is used.`,
+    `People in these channels and groups can ask COS to use ${persona.name} in a thread there; they can't edit ${persona.name}. Pin it in one to make every conversation there ${persona.name}; in Slack it posts under its name and icon. Pinned channels and groups share one memory: what COS remembers in one, it recalls wherever ${persona.name} is used.`,
   );
 }
 
