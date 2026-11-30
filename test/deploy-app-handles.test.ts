@@ -194,7 +194,7 @@ test("app hosts resolve by their full label, so a hyphenated company handle work
       name,
     });
   const hostTenant = async (label: string) =>
-    (await owner.q(`SELECT qm_tenant_for_app_host($1)::text AS tenant`, [label]))[0]?.tenant;
+    (await owner.q(`SELECT cos_tenant_for_app_host($1)::text AS tenant`, [label]))[0]?.tenant;
   try {
     await owner.q(`UPDATE tenants SET settings = settings || jsonb_build_object('handle', $2::text) WHERE id = $1`, [
       TEST_TENANT,
