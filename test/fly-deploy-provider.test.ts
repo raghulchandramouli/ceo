@@ -17,7 +17,7 @@ import { scopeId } from "../src/types.ts";
 import { testMap } from "./support/test-database.ts";
 
 const TOKEN = "FlyV1-test-token";
-const PREFIX = "qm-d";
+const PREFIX = "cos-d";
 const IMAGE = "registry.fly.io/acme-sandboxes@sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a";
 const ORG = "acme";
 const ID = "550e8400-e29b-41d4-a716-446655440000";
@@ -807,7 +807,7 @@ test("shared publishing rejects missing or permissive ingress isolation before c
     {
       networkPolicies: [
         {
-          netpolSelector: { all: true, metadata: { role: "not-qm" } },
+          netpolSelector: { all: true, metadata: { role: "not-cos" } },
           rules: [{ action: "allow", direction: "ingress", ports: [{ protocol: "tcp", port: 22 }] }],
         },
       ],
