@@ -351,9 +351,9 @@ test("actor attestation is opt-in and taken from capability claims", async (t) =
       }),
     );
     assert.equal(result.status, 200);
-    assert.equal(cap.calls[0]!.headers["x-qm-actor"], actor ? "actor-42" : undefined);
+    assert.equal(cap.calls[0]!.headers["x-cos-actor"], actor ? "actor-42" : undefined);
     assert.equal(
-      cap.calls[0]!.headers["x-qm-actor-aliases"],
+      cap.calls[0]!.headers["x-cos-actor-aliases"],
       actor ? JSON.stringify(["provider:stable-7"]) : undefined,
     );
     assert.equal(cap.calls[0]!.headers.Authorization, `Bearer ${SECRET}`);
@@ -362,7 +362,7 @@ test("actor attestation is opt-in and taken from capability claims", async (t) =
 
 test("callers cannot supply an actor header even when attestation is disabled", async () => {
   for (const actor of [false, true]) {
-    for (const key of ["x-qm-actor", "X-QM-Actor", "x-qm-actor-aliases", "X-QM-Actor-Aliases"]) {
+    for (const key of ["x-cos-actor", "X-COS-Actor", "x-cos-actor-aliases", "X-COS-Actor-Aliases"]) {
       const cap = captureFetch();
       const result = await brokerCredentialCall(
         base({
@@ -396,9 +396,9 @@ test("actor attestation fails closed for malformed identities and injection conf
   }
   for (const injection of [
     { actor: "yes" },
-    { header: "X-QM-Actor" },
-    { header: "X-QM-Actor-Aliases" },
-    { headers: { "x-qm-actor-aliases": "[]" } },
+    { header: "X-COS-Actor" },
+    { header: "X-COS-Actor-Aliases" },
+    { headers: { "x-cos-actor-aliases": "[]" } },
     { scheme: "Bearer\n" },
   ]) {
     const cap = captureFetch();
@@ -439,7 +439,7 @@ test("actor-attested credentials require exact host while legacy subdomain match
     appBorrows: async () => true,
   });
   assert.equal(result.status, 200);
-  assert.equal(cap.calls[0]!.headers["x-qm-actor"], "U1");
+  assert.equal(cap.calls[0]!.headers["x-cos-actor"], "U1");
 });
 
 test("actor attestation rejects alternate ports before sending credentials", async () => {
@@ -483,7 +483,7 @@ test("an actor-attested credential answers only to its person in their own priva
   }
   const own = await call(personalScope("U1"));
   assert.equal(own.result.status, 200);
-  assert.equal(own.calls[0]!.headers["x-qm-actor"], "U1");
+  assert.equal(own.calls[0]!.headers["x-cos-actor"], "U1");
   const published = {
     ...claims(["x-firehose"]),
     actorId: "publisher",
@@ -500,7 +500,7 @@ test("an actor-attested credential answers only to its person in their own priva
     }),
   );
   assert.equal(app.status, 200, "a published app's token attests its publisher");
-  assert.equal(appCalls.calls[0]!.headers["x-qm-actor"], "publisher");
+  assert.equal(appCalls.calls[0]!.headers["x-cos-actor"], "publisher");
   const unaddressed = claims(["x-firehose"]);
   delete unaddressed.audienceScopeId;
   const silent = captureFetch();
@@ -518,7 +518,7 @@ test("an actor-attested credential answers only to its person in their own priva
     base({ claims: { ...claims(["x-firehose"]), audienceScopeId: "channel:C1" }, fetchImpl: unattested.fetch }),
   );
   assert.equal(plain.status, 200);
-  assert.equal(unattested.calls[0]!.headers["x-qm-actor"], undefined);
+  assert.equal(unattested.calls[0]!.headers["x-cos-actor"], undefined);
 });
 
 test("an actor-attested credential set to any audience serves the person who asked in shared conversations", async () => {
@@ -534,7 +534,7 @@ test("an actor-attested credential set to any audience serves the person who ask
     return {
       status: result.status,
       error: (result.json as { error?: string }).error,
-      actor: cap.calls[0]?.headers["x-qm-actor"],
+      actor: cap.calls[0]?.headers["x-cos-actor"],
     };
   };
   const any = { actor: true, audience: "any" };
