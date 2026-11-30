@@ -26,6 +26,6 @@ export function tellEmbedderOfFinishedTools(): (work: WorkBlock) => void {
     const finished = activityItems(work.activity).findLast((item) => item.kind === "ToolResult");
     if (!finished || finished.seq <= toldThrough) return;
     toldThrough = finished.seq;
-    tellEmbedder({ type: "qm:app-check" });
+    tellEmbedder({ type: "cos:app-check" });
   };
 }
