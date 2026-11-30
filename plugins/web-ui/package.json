@@ -1,9 +1,9 @@
 {
-  "name": "qm-web-ui-plugin",
+  "name": "cos-web-ui-plugin",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Web UI surface plugin for qm. Custom chat shell over a thin node:http transport that talks only to the core HTTP API.",
+  "description": "Web UI surface plugin for cos. Custom chat shell over a thin node:http transport that talks only to the core HTTP API.",
   "engines": {
     "node": ">=24.0.0"
   },
