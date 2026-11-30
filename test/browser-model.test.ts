@@ -58,7 +58,7 @@ test("company browser inference runs on the session route through the gateway", 
       url: req.url!,
       auth: req.headers.authorization,
       model: JSON.parse(raw).model,
-      context: Object.fromEntries(Object.entries(req.headers).filter(([name]) => name.startsWith("x-qm-"))),
+      context: Object.fromEntries(Object.entries(req.headers).filter(([name]) => name.startsWith("x-cos-"))),
     });
     if (status !== 200) {
       res.writeHead(status, { "content-type": "application/json" });
@@ -112,11 +112,11 @@ test("company browser inference runs on the session route through the gateway", 
     auth: `Bearer ${key}`,
     model: "anthropic/claude-opus-5",
     context: {
-      "x-qm-session-id": "session-browser",
-      "x-qm-actor": gatewayActorId("U1", built.modelRoutes.gateway!.actorKey!),
-      "x-qm-scope": `personal:${gatewayActorId("U1", built.modelRoutes.gateway!.actorKey!)}`,
-      "x-qm-purpose": "browser",
-      "x-qm-origin": "conversation",
+      "x-cos-session-id": "session-browser",
+      "x-cos-actor": gatewayActorId("U1", built.modelRoutes.gateway!.actorKey!),
+      "x-cos-scope": `personal:${gatewayActorId("U1", built.modelRoutes.gateway!.actorKey!)}`,
+      "x-cos-purpose": "browser",
+      "x-cos-origin": "conversation",
     },
   });
   for (const invalid of [
