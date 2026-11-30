@@ -36,7 +36,7 @@ export function parseRenderSandboxImage(ref: string): RenderBaseImage {
   const tag = repository ? source.slice(colon + 1) : "";
   if (!tag || !/^sha256:[0-9a-f]{64}$/.test(digest))
     throw new Error(`Render sandbox image must be <repository>:<tag>@sha256:<digest>, got ${ref}`);
-  return { ref, source, digest, name: `qm-${repository.slice(repository.lastIndexOf("/") + 1)}-${tag.slice(0, 7)}` };
+  return { ref, source, digest, name: `cos-${repository.slice(repository.lastIndexOf("/") + 1)}-${tag.slice(0, 7)}` };
 }
 
 export function renderEgressAllowlist(egressProxyUrl: string): string[] {
